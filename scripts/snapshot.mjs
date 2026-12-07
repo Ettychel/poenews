@@ -7,3 +7,11 @@ const html=read("index.html")
  .replace('<script type="module" src="./app.js"></script>',"")
  .replace('</body>',()=>'<script type="application/json" id="embedded-data">'+json+'</script><script type="module">'+read("app.js")+'</script></body>');
 fs.writeFileSync("atlas.html",html);
+
+const summary=read("summary.html")
+ .replace('<link rel="stylesheet" href="./styles.css">',()=>'<style>'+read("styles.css")+'</style>')
+ .replace('<link rel="stylesheet" href="./summary.css">',()=>'<style>'+read("summary.css")+'</style>')
+ .replace('<script type="module" src="./summary.js"></script>',()=>'<script type="module">'+read("summary.js")+'</script>')
+ .replaceAll('href="./#changes"', 'href="./atlas.html#changes"')
+ .replaceAll('href="./"', 'href="./atlas.html"');
+fs.writeFileSync("summary.html",summary);
