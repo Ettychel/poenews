@@ -1,9 +1,10 @@
+import { createSearch } from "./search.js";
+
 const byId = (id) => document.getElementById(id);
 const state = new URLSearchParams(location.search);
 const query = byId("query"), source = byId("source"), more = byId("more");
 const changeKinds = { "":"Все типы",new:"Новое",buff:"Усиления",nerf:"Ослабления",closed:"Закрытые абузы",rework:"Переработки",fix:"Исправления",index:"Указатель" };
 const sourceLabels = { patch:"Предварительный патчноут",demo:"Демонстрация",leak:"Не подтверждено" };
-const normalize = (s) => String(s ?? "").toLowerCase().replaceAll("ё","е").normalize("NFKC");
 const pageSize = 32;
 let category = state.get("category") ?? "", kind = state.get("kind") ?? "", limit = pageSize;
 let view = state.get("view") === "index" || kind === "index" ? "index" : "summary";
@@ -51,7 +52,7 @@ function separateRows(data,indexData) {
 async function load(url,fallback) {
   try {const r=await fetch(url); if(!r.ok) return fallback; return await r.json();} catch {return fallback;}
 }
-function draw(data,indexData) {
+function draw(data,indexData,aliases) {
   const {summary,catalog}=separateRows(data,indexData);
   const stats=byId("stats");
   for(const [key,label] of [["cards","Карточки с объяснением"],["names","Имена в указателе"],["leak","Записи утечек"]]){
@@ -61,7 +62,8 @@ function draw(data,indexData) {
     stats.append(metric);
   }
   const names = new Map(data.categories ?? []);
-  const search = (rows,includeText) => rows.map(r => [r,normalize([r.title,r.en,includeText?r.text:null,r.tags,r.typeLabel,names.get(r.category)].flat().join(" "))]);
+  const searchCards=createSearch(summary,aliases,names,true);
+  const searchCatalog=createSearch(catalog,aliases,names);
   const allRows=[...summary,...catalog];
   for(const {title, text, label, filter} of data.highlights) {
     const card=el("article",null,"spot");card.append(el("p",label,"eyebrow"),el("h3",title),el("p",text));
@@ -117,10 +119,12 @@ function draw(data,indexData) {
     return article;
   }
   function render() {
-    const words=normalize(query.value).trim().split(/\s+/).filter(Boolean);
-    const matches=(rows,includeText)=>search(rows,includeText).filter(([row,terms])=>(!category||row.category===category)&&(!source.value||row.source===source.value)&&words.every(word=>terms.includes(word))).map(([row])=>row);
-    const main=matches(summary,true).filter(row=>!kind||row.kind===kind);
-    const indexed=matches(catalog);
+    const withinFilters=(row)=>(!category||row.category===category)&&(!source.value||row.source===source.value);
+    const {rows:main,labels}=searchCards(query.value,(row)=>withinFilters(row)&&(!kind||row.kind===kind));
+    const {rows:indexed}=searchCatalog(query.value,withinFilters);
+    const aliasHint=byId("search-alias-hint");
+    aliasHint.textContent=labels.length?"Ищем также по названию: "+labels.join(" · "):"";
+    aliasHint.hidden=!labels.length;
     const chosen=view==="index"?indexed:main;
     for(const [id,key,count] of [["show-summary","summary",main.length],["show-index","index",indexed.length]]){
       const button=byId(id);
@@ -134,8 +138,23 @@ function draw(data,indexData) {
     const output=byId("results");
     output.classList.toggle("catalog-results",view==="index");
     if(!chosen.length){
-      const fallback=el("p",view==="summary" && indexed.length?"Нашлись упоминания в указателе. Переключись на него выше.":"Попробуй другое название или сбрось фильтры.","empty");
-      const clear=el("button","Сбросить фильтры","more");clear.addEventListener("click",()=>{category="";kind="";source.value="";query.value="";reset();});output.replaceChildren(fallback,clear);
+      const alternate=view==="index"?main:indexed;
+      const fallback=el("p",alternate.length?"Есть совпадения в другой вкладке.":"Попробуй другое название или сбрось фильтры.","empty");
+      const clear=el("button","Сбросить фильтры","more");
+      clear.addEventListener("click",()=>{category="";kind="";source.value="";query.value="";reset();});
+      output.replaceChildren(fallback);
+      if(alternate.length){
+        const open=el("button",view==="index"?"Открыть разбор":"Открыть указатель","more");
+        open.addEventListener("click",()=>{
+          view=view==="index"?"summary":"index";
+          kind="";
+          reset();
+          byId(view==="index"?"show-index":"show-summary").focus();
+        });
+        output.append(open);
+      }else{
+        output.append(clear);
+      }
     }else{
       const items=chosen.slice(0,limit);
       output.replaceChildren(...items.map(view==="summary"?rowCard:row=>{
@@ -167,10 +186,10 @@ function draw(data,indexData) {
 }
 const inline=byId("embedded-data");
 if(inline) {
-  const {data,index}=JSON.parse(inline.textContent); draw(data,index);
+  const {data,index,aliases}=JSON.parse(inline.textContent); draw(data,index,aliases ?? []);
 } else {
-  const [data,index]=await Promise.all([load("./data.json",{entries:[],highlights:[],categories:[]}),load("./index.json",{})]);
-  draw(data,index);
+  const [data,index,aliases]=await Promise.all([load("./data.json",{entries:[],highlights:[],categories:[]}),load("./index.json",{}),load("./search-aliases.json",[])]);
+  draw(data,index,aliases);
   let revision;
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     setInterval(async ()=>{
