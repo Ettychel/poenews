@@ -1,0 +1,180 @@
+const byId = (id) => document.getElementById(id);
+const state = new URLSearchParams(location.search);
+const query = byId("query"), source = byId("source"), more = byId("more");
+const changeKinds = { "":"Все типы",new:"Новое",buff:"Усиления",nerf:"Ослабления",closed:"Закрытые абузы",rework:"Переработки",fix:"Исправления",index:"Указатель" };
+const sourceLabels = { patch:"Предварительный патчноут",demo:"Демонстрация",leak:"Не подтверждено" };
+const normalize = (s) => String(s ?? "").toLowerCase().replaceAll("ё","е").normalize("NFKC");
+const pageSize = 32;
+let category = state.get("category") ?? "", kind = state.get("kind") ?? "", limit = pageSize;
+let view = state.get("view") === "index" || kind === "index" ? "index" : "summary";
+if(kind==="index") kind="";
+query.value = state.get("q") ?? "";
+source.value = state.get("source") ?? "";
+function el(tag, value, className) {
+  const node = document.createElement(tag); if (value) node.textContent = value; if (className) node.className = className;
+  return node;
+}
+function makeLink(label, url, className) {
+  const a = el("a",label,className);
+  a.href = url; a.target="_blank"; a.rel="noopener noreferrer"; return a;
+}
+function badge(label,tone){const b=el("span",label,"tag");b.dataset.tone=tone;return b;}
+function updateURL(){
+  const url = new URL(location.href);
+  for(const [k,v] of Object.entries({q:query.value.trim(),source:source.value,category,kind,view:view==="index"?"index":""})) {
+    if(v) url.searchParams.set(k,v); else url.searchParams.delete(k);
+  }
+  if(location.protocol !== "file:") history.replaceState(null,"",url);
+}
+const indexTypes = new Map([
+  ["Добавлен игровой класс.", "Игровой класс"],
+  ["Добавлен уникальный предмет.", "Уникальный предмет"],
+  ["Добавлен вставляемый предмет.", "Вставляемый предмет"],
+  ["Добавлено умение.", "Активное умение"],
+  ["Добавлен камень поддержки.", "Камень поддержки"],
+  ["Добавлен наследственный камень поддержки.", "Наследственный камень поддержки"],
+]);
+function separateRows(data,indexData) {
+  // Imported names are never explanations, even if the importer attaches a sentence.
+  const summary = data.entries;
+  const catalogNames = new Set();
+  const catalog = (indexData.entries ?? []).filter(row=>{
+    if(row.placeholder || row.category==="s1" || !row.title || row.title.length > 78) return false;
+    if(/^(?:Added|Fixed|Removed|Reworked|The following|You can)\b/i.test(row.title))return false;
+    const key=[row.source,row.category,row.title.toLowerCase(),indexTypes.get(row.text)].join("|");
+    if(catalogNames.has(key))return false;
+    catalogNames.add(key);
+    return true;
+  }).map(row=>({...row, typeLabel:indexTypes.get(row.text)}));
+  return {summary,catalog};
+}
+async function load(url,fallback) {
+  try {const r=await fetch(url); if(!r.ok) return fallback; return await r.json();} catch {return fallback;}
+}
+function draw(data,indexData) {
+  const {summary,catalog}=separateRows(data,indexData);
+  const stats=byId("stats");
+  for(const [key,label] of [["cards","Карточки с объяснением"],["names","Имена в указателе"],["leak","Записи утечек"]]){
+    const total = {cards:summary.length,names:catalog.length,leak:catalog.filter(row=>row.source==="leak").length}[key];
+    const metric=el("div",null,"metric");
+    metric.append(el("strong",total.toLocaleString("ru")),el("span",label));
+    stats.append(metric);
+  }
+  const names = new Map(data.categories ?? []);
+  const search = (rows,includeText) => rows.map(r => [r,normalize([r.title,r.en,includeText?r.text:null,r.tags,r.typeLabel,names.get(r.category)].flat().join(" "))]);
+  const allRows=[...summary,...catalog];
+  for(const {title, text, label, filter} of data.highlights) {
+    const card=el("article",null,"spot");card.append(el("p",label,"eyebrow"),el("h3",title),el("p",text));
+    if(filter){
+      const a=el("a","Смотреть →","link");a.href="#changes";
+      a.addEventListener("click",()=>{category=filter.category ?? "";kind=filter.kind ?? "";source.value=filter.source ?? "";query.value=filter.query ?? "";view=source.value==="demo"?"index":"summary";reset();});
+      card.append(a);
+    }
+    byId("overview").append(card);
+  }
+  function setButtons() {
+    const sidebar=byId("categories");
+    const currentRows=view==="index"?catalog:summary;
+    const sums=new Map();for(const r of currentRows)sums.set(r.category,(sums.get(r.category)??0)+1);
+    sidebar.replaceChildren();
+    for(const [key,label] of [["","Все разделы"],...names]){
+      if(key&&!allRows.some(row=>row.category===key))continue;
+      const button=el("button");button.type="button";button.setAttribute("aria-pressed",String(key===category));
+      button.append(el("span",label),el("span",String(key?sums.get(key)??0:currentRows.length)));
+      button.addEventListener("click",()=>{category=key;reset();});sidebar.append(button);
+    }
+    const group=byId("kinds");group.hidden=view==="index";group.replaceChildren();
+    for(const [key,label] of Object.entries(changeKinds).filter(([key])=>key!=="index")){
+      const button=el("button",label);button.type="button";button.setAttribute("aria-pressed",String(key===kind));
+      button.addEventListener("click",()=>{kind=key;reset();});group.append(button);
+    }
+  }
+  function rowCard(row) {
+    const article=el("article",null,"entry");article.id=row.id;
+    const head=el("div",null,"entry-head");
+    head.append(badge(names.get(row.category)??row.category,"category"));
+    if(row.kind!=="index")head.append(badge(changeKinds[row.kind],row.kind));
+    head.append(badge(sourceLabels[row.source],row.source),el("h3",row.title));
+    article.append(head);
+    if(row.text)article.append(el("p",row.text));
+    if(row.delta?.length) {
+      const deltas=el("div",null,"deltas");
+      for(const delta of row.delta)deltas.append(el("span",delta,"delta"));
+      article.append(deltas);
+    }
+    if(row.indexQuery){
+      const jump=el("button",row.indexLabel,"link index-jump");
+      jump.type="button";
+      jump.addEventListener("click",()=>{
+        view="index";category=row.category;kind="";source.value=row.source;query.value=row.indexQuery;reset();
+        byId("show-index").focus();
+      });
+      article.append(jump);
+    }
+    if(row.url)article.append(makeLink(row.source==="patch"?"Раздел в патчноуте ↗":"Карточка / видео ↗",row.url,"link"));
+    if(row.locale)article.append(makeLink("PoE2DB ↗",row.locale,"link local-link"));
+    for(const [label,url] of row.links??[]) article.append(makeLink(label+" ↗",url,"link local-link"));
+    return article;
+  }
+  function render() {
+    const words=normalize(query.value).trim().split(/\s+/).filter(Boolean);
+    const matches=(rows,includeText)=>search(rows,includeText).filter(([row,terms])=>(!category||row.category===category)&&(!source.value||row.source===source.value)&&words.every(word=>terms.includes(word))).map(([row])=>row);
+    const main=matches(summary,true).filter(row=>!kind||row.kind===kind);
+    const indexed=matches(catalog);
+    const chosen=view==="index"?indexed:main;
+    for(const [id,key,count] of [["show-summary","summary",main.length],["show-index","index",indexed.length]]){
+      const button=byId(id);
+      button.setAttribute("aria-pressed",String(view===key));
+      button.querySelector("span").textContent=String(count);
+    }
+    byId("view-explanation").textContent=view==="index"
+      ? "Указатель ведёт к названиям в источниках. Строка здесь не означает, что механика проверена или разобрана в карточке."
+      : "Здесь разбор изменений. Если источник сообщает только название, оно остаётся в указателе.";
+    byId("count").textContent=chosen.length ? "Показано "+Math.min(chosen.length,limit).toLocaleString("ru")+" из "+chosen.length.toLocaleString("ru") : "Нет результатов в этой вкладке.";
+    const output=byId("results");
+    output.classList.toggle("catalog-results",view==="index");
+    if(!chosen.length){
+      const fallback=el("p",view==="summary" && indexed.length?"Нашлись упоминания в указателе. Переключись на него выше.":"Попробуй другое название или сбрось фильтры.","empty");
+      const clear=el("button","Сбросить фильтры","more");clear.addEventListener("click",()=>{category="";kind="";source.value="";query.value="";reset();});output.replaceChildren(fallback,clear);
+    }else{
+      const items=chosen.slice(0,limit);
+      output.replaceChildren(...items.map(view==="summary"?rowCard:row=>{
+        const item=el("div",null,"catalog-row");
+        item.append(makeLink(row.title+" ↗",row.url,"catalog-name"),el("span",row.typeLabel??names.get(row.category),"catalog-category"),badge(sourceLabels[row.source],row.source));
+        return item;
+      }));
+    }
+    more.hidden=limit>=chosen.length;
+    const linkArea=byId("section-original");
+    linkArea.replaceChildren();
+    if (/^s[0-9]+$/.test(category) && (!source.value || source.value==="patch")) {
+      linkArea.append(makeLink("Весь раздел «"+names.get(category)+"» в исходном патчноуте ↗",
+        "https://poe2db.tw/ru/Version_1.0.0#"+category,"link"));
+    }
+    linkArea.hidden = !linkArea.firstChild;
+  }
+  function reset() {limit=pageSize;updateURL();setButtons();render();}
+  query.addEventListener("input",reset);
+  source.addEventListener("change",()=>{
+    if(source.value==="demo" && view==="summary"){view="index";kind="";}
+    reset();
+  });
+  for(const [id,key] of [["show-summary","summary"],["show-index","index"]]){
+    byId(id).addEventListener("click",()=>{view=key;kind="";reset();});
+  }
+  more.addEventListener("click",()=>{limit+=pageSize;render();});
+  setButtons();render();
+}
+const inline=byId("embedded-data");
+if(inline) {
+  const {data,index}=JSON.parse(inline.textContent); draw(data,index);
+} else {
+  const [data,index]=await Promise.all([load("./data.json",{entries:[],highlights:[],categories:[]}),load("./index.json",{})]);
+  draw(data,index);
+  let revision;
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    setInterval(async ()=>{
+      try {const response=await fetch("./__revision");if(!response.ok)return;const next=await response.text();if(revision&&revision!==next)location.reload();revision=next;}catch{}
+    },700);
+  }
+}

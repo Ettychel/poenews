@@ -1,0 +1,1486 @@
+{
+  "categories": [
+    [
+      "builds",
+      "Билды и абузы"
+    ],
+    [
+      "s1",
+      "Кампания"
+    ],
+    [
+      "s2",
+      "Новый контент"
+    ],
+    [
+      "s3",
+      "Лига"
+    ],
+    [
+      "s4",
+      "Эндгейм и Атлас"
+    ],
+    [
+      "s5",
+      "Механики лиг"
+    ],
+    [
+      "s6",
+      "Удобство игры"
+    ],
+    [
+      "s7",
+      "Персонаж и бой"
+    ],
+    [
+      "s8",
+      "Восхождения"
+    ],
+    [
+      "s9",
+      "Пассивное дерево"
+    ],
+    [
+      "s10",
+      "Активные умения"
+    ],
+    [
+      "s11",
+      "Камни поддержки"
+    ],
+    [
+      "s12",
+      "Уникальные предметы"
+    ],
+    [
+      "s13",
+      "Предметы и крафт"
+    ],
+    [
+      "s14",
+      "Монстры"
+    ],
+    [
+      "s15",
+      "Задания"
+    ],
+    [
+      "s16",
+      "Интерфейс"
+    ],
+    [
+      "s17",
+      "Косметика"
+    ],
+    [
+      "s18",
+      "Исправления"
+    ]
+  ],
+  "highlights": [
+    {
+      "label": "01 / СБОРКИ",
+      "title": "Что стало слабее, а что осталось рабочим",
+      "text": "Криты, Лич через «Разлад», арбалеты и садовод: что сломалось в старых сборках и какие варианты стоит проверить.",
+      "filter": {
+        "category": "builds"
+      }
+    },
+    {
+      "label": "02 / ПРАВИЛО ЗАКРЫТО",
+      "title": "Газ и преобразующие расплавы",
+      "text": "Подожжённый враг больше сам не детонирует газ. Преобразующие расплавы меняют одно случайное свойство.",
+      "filter": {
+        "kind": "closed"
+      }
+    },
+    {
+      "label": "03 / ДЕМОНСТРАЦИИ",
+      "title": "Мечи, ловушки и новые пассивки",
+      "text": "Для увиденного на показах у каждого пункта свой источник; утечки вынесены отдельно.",
+      "filter": {
+        "source": "demo"
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "review-1",
+      "category": "builds",
+      "kind": "closed",
+      "title": "Мгновенный взрыв газового облака",
+      "text": "По предварительным заметкам горящий противник больше не подрывает облако при касании. Схема «поджечь заранее → кинуть газ → получить мгновенный взрыв» теряет автоматическую детонацию; это не удаление взрыва из навыка.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Gas Arrow Gas Grenade Ignited Detonation"
+    },
+    {
+      "id": "review-2",
+      "category": "builds",
+      "kind": "closed",
+      "title": "Преобразующие расплавы",
+      "text": "Представь кольцо с отдельными сопротивлениями огню, холоду и молнии. Старый крафт Пустотным расплавом превращал несколько таких свойств в сопротивление хаосу, и они складывались на одном кольце. По предварительному патчноуту расплав меняет только одно случайное подходящее свойство и не может создать второе свойство того же типа. Ограничения касаются всех четырёх преобразующих расплавов.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13",
+      "en": "Void Flux Chilling Flux Blazing Flux Crackling Flux",
+      "locale": "https://poe2db.tw/ru/Void_Flux"
+    },
+    {
+      "id": "review-3",
+      "category": "builds",
+      "kind": "closed",
+      "title": "Раскалывающая сфера: очернённые свойства",
+      "text": "Нужно минимум четыре свойства, которые разрешено разделять. На предмете из четырёх свойств одно очернённое больше не позволяет пройти этот порог.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13",
+      "en": "Fracturing Orb Split Desecrated",
+      "locale": "https://poe2db.tw/ru/Fracturing_Orb"
+    },
+    {
+      "id": "review-4",
+      "category": "builds",
+      "kind": "closed",
+      "title": "Руна из одноимённого уникального предмета",
+      "text": "Руну из наследия Алдура нельзя вставить обратно в одноимённый уникальный предмет, который её дал.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13",
+      "en": "Aldur's Legacies"
+    },
+    {
+      "id": "review-5",
+      "category": "builds",
+      "kind": "nerf",
+      "title": "Сборки через высокий шанс критического удара",
+      "text": "Многие источники шанса на дереве пропадают, а самоцветы больше его не получают. Модификатор на оружии меняется с плоской прибавки на локальный процент. Билд с низкой базой критов пострадает сильнее; это вывод, а не утверждение, что все критовые сборки умерли.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s9",
+      "en": "Critical Hit Chance crit самоцветы криты оружие"
+    },
+    {
+      "id": "review-6",
+      "category": "builds",
+      "kind": "nerf",
+      "title": "Тотемы с дорогими умениями",
+      "text": "Теперь игрок платит за каждое применение тотема; такие объекты пользуются его перезарядками и могут тратить его заряды и насыщения. Развилка для билдов: стоимость и восстановление нужно считать заново.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Totem charges infusions cooldown"
+    },
+    {
+      "id": "review-7",
+      "category": "builds",
+      "kind": "nerf",
+      "title": "Смерч",
+      "text": "Коэффициент урона атаки уменьшен на обоих концах диапазона уровней камня. Это прямой нерф Смерча, но не доказательство, что билд мёртв.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Twister",
+      "delta": [
+        "ур. 1: 80% → 65%",
+        "ур. 20: 232% → 171%"
+      ],
+      "entity": "Twister",
+      "locale": "https://poe2db.tw/ru/Twister"
+    },
+    {
+      "id": "review-8",
+      "category": "builds",
+      "kind": "rework",
+      "title": "Похищение сущности",
+      "text": "По коэффициенту самого камня старт слабее, на 20-м уровне урон от хаоса в секунду немного выше. Не переносим вывод на весь билд без учёта камней поддержки.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Essence Drain DoT хаос Essence Drain",
+      "delta": [
+        "ур. 1: 9,2 → 7,8",
+        "ур. 20: 443,5 → 454,8"
+      ],
+      "entity": "Essence_Drain",
+      "locale": "https://poe2db.tw/ru/Essence_Drain"
+    },
+    {
+      "id": "review-9",
+      "category": "builds",
+      "kind": "rework",
+      "title": "Яд: дольше, но сложнее набрать шанс",
+      "text": "Базовая длительность выше, зато шанс наложить яд уходит с пассивного дерева, самоцветов и осквернённых свойств баз. Удобство теперь сильнее зависит от самого умения и оставшихся источников.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7",
+      "en": "Poison яд chance to poison",
+      "delta": [
+        "2 с → 3 с"
+      ]
+    },
+    {
+      "id": "review-10",
+      "category": "builds",
+      "kind": "rework",
+      "title": "Арбалет: чередование боеприпасов и гранат",
+      "text": "Неактивные боеприпасы восстанавливаются в фоне; каждая дополнительная граната тратит заряд перезарядки. Билды с ротацией выигрывают в удобстве, спам гранат надо пересчитывать.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Crossbow Grenade",
+      "links": [
+        [
+          "Демонстрация фоновой перезарядки",
+          "https://vaal.tools/release-1-0/#:~:text=Mercenary%20Reloading%20in%20background"
+        ]
+      ]
+    },
+    {
+      "category": "builds",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11",
+      "id": "build-derange",
+      "kind": "closed",
+      "title": "Лич через интеллект и «Разлад»",
+      "text": "У «Разлада» убрали 8% больше постепенного урона не от состояний за каждые 100 интеллекта. Взамен он даёт фиксированные 30% больше такого урона и расходует столько же энергетического щита, сколько умение расходует маны. Интеллект больше не разгоняет урон через этот камень; сам Лич от этого не становится неиграбельным.",
+      "en": "Lich Derange",
+      "locale": "https://poe2db.tw/ru/Derange"
+    },
+    {
+      "category": "builds",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11",
+      "id": "build-doom",
+      "kind": "closed",
+      "title": "«Обречённость» через короткие проклятия",
+      "text": "Роковой взрыв теперь срабатывает после убийства проклятой цели, а не по истечении проклятия. Быстро снять или закончить проклятие уже недостаточно. Против одиночного босса без прислужников так не запустить взрыв во время боя.",
+      "en": "Impending Doom Doom Blast",
+      "locale": "https://poe2db.tw/ru/Impending_Doom"
+    },
+    {
+      "category": "builds",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "id": "build-plague",
+      "kind": "rework",
+      "title": "«Носитель чумы»: повторное усиление яда",
+      "text": "Модификаторы урона больше не усиливают выброс поверх уже рассчитанного урона яда. При этом запас растёт быстрее: сохраняется 6% ожидаемого урона вместо 4%, а предел запаса выше. Старый способ дважды применить бонус урона не работает; само умение не убрали.",
+      "en": "Plague Bearer",
+      "locale": "https://poe2db.tw/ru/Plague_Bearer"
+    },
+    {
+      "category": "builds",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11",
+      "id": "build-garden",
+      "kind": "nerf",
+      "title": "Оракул-садовод через «Ядовитые споры»",
+      "text": "В предварительном патчноуте перезарядка поддержки выросла с 0,1 до 1 секунды, а взрыв пустулы на 20-м уровне снижен со 119% до 110% урона от атаки. На ExileCon показали Spring Forest: использование флакона заставляет союзные растения рядом разрастаться. Это другой способ усилить растения, а не отмена перезарядки «Ядовитых спор».",
+      "en": "Poison Spores Spring Forest Oracle",
+      "locale": "https://poe2db.tw/ru/Poison_Spores",
+      "links": [
+        [
+          "Spring Forest: демонстрация ExileCon",
+          "https://vaal.tools/passives/spring_forest/"
+        ]
+      ]
+    },
+    {
+      "category": "builds",
+      "source": "demo",
+      "url": "https://vaal.tools/passives/tawhoa_s_overgrowth/",
+      "id": "build-melee",
+      "kind": "buff",
+      "title": "Тотемы ближнего боя: разрастание",
+      "text": "На показе Tawhoa’s Overgrowth позволяет разращивать тотемы ближнего боя. Разросшиеся тотемы получают дополнительное разветвление трещин, урон по области от ударов и шанс дополнительного повторного толчка. Это повод испытать тотемы с «Вулканической трещиной», а не подтверждение, что несколько толчков попадут в одного босса.",
+      "en": "Tawhoa's Overgrowth Volcanic Fissure"
+    },
+    {
+      "category": "builds",
+      "source": "demo",
+      "url": "https://vaal.tools/passives/unnamed_heartwood/",
+      "id": "build-totem-cost",
+      "kind": "new",
+      "title": "Оракул-тотемщик: снижение затрат маны",
+      "text": "На записи пятого акта у узла с временной меткой Unnamed Heartwood видны +1 к максимуму тотемов, 100% повышение эффективности затрат маны на их умения и задержка смерти тотема на 6 секунд после обнуления жизни. Это может помочь с маной, но не вернёт независимые перезарядки.",
+      "en": "Unnamed Heartwood Oracle totems"
+    },
+    {
+      "id": "review-11",
+      "category": "s1",
+      "kind": "new",
+      "title": "Акты 5 и 6",
+      "text": "Финал кампании проходит в разрушенном Ориате. В двух актах более 24 областей, 18 уникальных боссов и свыше 20 боёв с элитными редкими врагами.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s1",
+      "en": "Oriath campaign Acts"
+    },
+    {
+      "id": "review-12",
+      "category": "s2",
+      "kind": "new",
+      "title": "Дуэлянт и Бандит",
+      "text": "Добавлены два игровых класса. У Дуэлянта два Восхождения: Knight и Master-at-Arms. У Бандита тоже два: Assassin и Infiltrator. Сам список есть в предварительном патчноуте; ссылки ниже отличают показ от неподтверждённой утечки.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s2",
+      "en": "Duelist Shadow Knight Master-at-Arms Assassin Infiltrator",
+      "links": [
+        [
+          "Infiltrator: демонстрация",
+          "https://vaal.tools/release-1-0/infiltrator/"
+        ],
+        [
+          "Assassin: неподтверждённые узлы",
+          "https://vaal.tools/release-1-0/assassin/"
+        ]
+      ]
+    },
+    {
+      "category": "s2",
+      "kind": "new",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s2",
+      "id": "new-bases",
+      "title": "Новые базовые типы",
+      "text": "Более 40 баз мечей, более 20 баз кинжалов и более 20 баз ловушек. Помимо них заявлено более 120 других новых базовых типов."
+    },
+    {
+      "category": "s2",
+      "kind": "new",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s2",
+      "id": "new-uniques",
+      "title": "Новые уникальные предметы",
+      "text": "Предварительный патчноут перечисляет 66 разных названий, среди них Aegis Aurora, Windripper и The Leviathan. В этом списке нет свойств этих предметов.",
+      "indexQuery": "уникальный предмет",
+      "indexLabel": "Найти уникальные предметы в указателе"
+    },
+    {
+      "category": "s2",
+      "kind": "new",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s2",
+      "id": "new-skills",
+      "title": "Новые активные умения",
+      "text": "В предварительном патчноуте перечислено 51 умение. Среди них Cyclone, Blade Vortex и ловушки Fire Trap, Freezing Trap и Cluster Trap. Сам перечень не раскрывает их коэффициенты.",
+      "indexQuery": "активное умение",
+      "indexLabel": "Найти умения в указателе"
+    },
+    {
+      "category": "s2",
+      "kind": "new",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s2",
+      "id": "new-supports",
+      "title": "Новые камни поддержки",
+      "text": "В предварительном патчноуте 68 записей обычных поддержек и отдельно 12 наследственных. Некоторые поддержки указаны в нескольких ступенях: например, Impaling Blades I, II и III. Это число записей, а не число разных механик.",
+      "indexQuery": "камень поддержки",
+      "indexLabel": "Найти поддержки в указателе"
+    },
+    {
+      "category": "s2",
+      "kind": "new",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s2",
+      "id": "new-ea-realm",
+      "title": "Персонажи раннего доступа",
+      "text": "После релиза нельзя создать нового персонажа в мире раннего доступа. Уже созданные персонажи и заработанные предметы останутся доступны. Начать заново можно в новой лиге или в Стандарте."
+    },
+    {
+      "category": "s2",
+      "kind": "new",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s2",
+      "id": "new-controls",
+      "title": "Управление и локальная игра вдвоём",
+      "text": "Между интерфейсами клавиатуры с мышью и геймпада можно переключаться прямо в игре. В локальном кооперативе каждый из двух игроков может использовать свой аккаунт Path of Exile."
+    },
+    {
+      "category": "s2",
+      "kind": "new",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s2",
+      "id": "new-platforms",
+      "title": "macOS, DirectX 12 и язык",
+      "text": "На macOS заявлены отдельный клиент и версия в Steam. Для DirectX 12 добавлена поддержка доставки шейдеров Advanced Shader Delivery (ASD); в настройках языка появится турецкий."
+    },
+    {
+      "id": "review-13",
+      "category": "s3",
+      "kind": "new",
+      "title": "Conquerors of Wraeclast",
+      "text": "Игрок собирает снабжение, вербует бойцов, выбирает состав войска и сражается вместе с ним. В эндгейме у лиги отдельная сюжетная цепочка.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s3",
+      "en": "Warrick units recruits fortifications"
+    },
+    {
+      "id": "review-14",
+      "category": "s4",
+      "kind": "nerf",
+      "title": "Очки дерева лиги за босса",
+      "text": "За победу над ключевым боссом механики дают вдвое меньше очков соответствующей ветки Атласа. Экспедиция в это изменение не входит.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s4",
+      "en": "Atlas Passive Points pinnacle Expedition",
+      "delta": [
+        "Очки за босса: 6 → 3"
+      ]
+    },
+    {
+      "id": "review-15",
+      "category": "s4",
+      "kind": "nerf",
+      "title": "Фрагменты и свойства планшетов",
+      "text": "Бонус планшета на выпадение путевых камней не увеличивает шанс некоторых фрагментов боссов. Соответствующее свойство самого путевого камня ещё может его увеличить.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s4",
+      "en": "Tablets Waystones Crisis Fragment"
+    },
+    {
+      "id": "review-16",
+      "category": "s4",
+      "kind": "rework",
+      "title": "Одноразовые попытки на отдельных картах",
+      "text": "После смерти больше нет повторной попытки на The Jade Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch Halls и The Matriarch Halls.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s4",
+      "en": "maps death retry"
+    },
+    {
+      "id": "review-17",
+      "category": "s5",
+      "kind": "nerf",
+      "title": "Постоянный Делириум",
+      "text": "Grand Mirror и карты с постоянным Делириумом дают меньше планшетов Делириума. Это ослабляет самообеспечение этих маршрутов.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s5",
+      "en": "Delirium Tablets Grand Mirror"
+    },
+    {
+      "id": "review-18",
+      "category": "s5",
+      "kind": "nerf",
+      "title": "Знамения в пустоте Аманаму",
+      "text": "Выпадение больше не гарантировано. Новый шанс не указан.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s5",
+      "en": "Amanamu's Void Omens",
+      "delta": [
+        "Гарантированное выпадение: убрано"
+      ]
+    },
+    {
+      "id": "review-19",
+      "category": "s6",
+      "kind": "buff",
+      "title": "Улучшение камня прямо в гнезде",
+      "text": "Создание более высокой ступени камня поддержки из выбранной вкладки пытается улучшить уже вставленный камень. Меню умений лучше учитывает экипированное оружие.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s6",
+      "en": "support gemcutting upgrade"
+    },
+    {
+      "id": "review-20",
+      "category": "s7",
+      "kind": "rework",
+      "title": "Осквернённая кровь",
+      "text": "Эффект хранит накопленный запас: часть потери жизни от следующего урона дополнительно списывается из него. Предел по умолчанию — половина максимума жизни.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7",
+      "en": "Corrupted Blood",
+      "locale": "https://poe2db.tw/ru/Corrupted_Blood"
+    },
+    {
+      "id": "review-21",
+      "category": "s7",
+      "kind": "buff",
+      "title": "Ячейки для оберегов",
+      "text": "Потолок ячеек вырос. Это предел, а не обещание, что все шесть доступны сразу.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7",
+      "en": "Charm Slots",
+      "delta": [
+        "3 → 6"
+      ]
+    },
+    {
+      "id": "review-22",
+      "category": "s7",
+      "kind": "rework",
+      "title": "Критическая уязвимость",
+      "text": "Дебафф даёт плоскую прибавку к шансу, не к базовому шансу; живёт дольше, но потолок стаков вдвое ниже.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7",
+      "en": "Critical Weakness",
+      "delta": [
+        "4 → 8 с",
+        "20 → 10 стаков"
+      ],
+      "locale": "https://poe2db.tw/ru/Critical_Weakness"
+    },
+    {
+      "id": "review-23",
+      "category": "s7",
+      "kind": "rework",
+      "title": "Прокол",
+      "text": "Наложить эффект проще, но предел стаков сильно ниже. Удар, который способен наложить эффект, больше не снимает существующие стаки.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7",
+      "en": "Impale пронзание Impale",
+      "delta": [
+        "60 → 20 стаков"
+      ],
+      "locale": "https://poe2db.tw/ru/Impale"
+    },
+    {
+      "id": "review-24",
+      "category": "s8",
+      "kind": "rework",
+      "title": "Оракул",
+      "text": "Узел даёт эффективность затрат тотемам, а Forced Outcome сильнее штрафует критический урон за предыдущие некритические удары. Это разные изменения, а не общий бафф.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s8",
+      "en": "Oracle Totems Forced Outcome Oracle",
+      "entity": "Oracle",
+      "locale": "https://poe2db.tw/ru/Oracle"
+    },
+    {
+      "id": "review-25",
+      "category": "s8",
+      "kind": "nerf",
+      "title": "Охотник на ведьм",
+      "text": "Верхняя граница барьера от стихийного урона у Sorcery Ward резко падает. По-прежнему учитываются броня и уклонение.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s8",
+      "en": "Witchhunter Sorcery Ward Witchhunter",
+      "delta": [
+        "Максимум барьера: 32 000 → 5 000"
+      ],
+      "entity": "Witchhunter",
+      "locale": "https://poe2db.tw/ru/Witchhunter"
+    },
+    {
+      "id": "review-26",
+      "category": "s8",
+      "kind": "rework",
+      "title": "Маг крови",
+      "text": "Добавляется временный контроль побеждённых проклятых монстров; переработаны умения через кровь и убран Gore Spike. Старую схему набора урона от критов надо проверять заново.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s8",
+      "en": "Blood Mage Blood Dominion Gore Spike Blood Mage",
+      "delta": [],
+      "entity": "Blood_Mage",
+      "locale": "https://poe2db.tw/ru/Blood_Mage"
+    },
+    {
+      "id": "review-27",
+      "category": "s8",
+      "kind": "rework",
+      "title": "Инферналист",
+      "text": "Pyromantic Pact связывает цену немедленного заклинания с максимумом маны и бонус урона с текущей маной. Адские гончие перестают считаться спутниками; появляются команда на взрыв и узел Loyal Pack на две дополнительные гончие, если уже взят Loyal Hellhound.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s8",
+      "en": "Infernalist Pyromantic Pact Loyal Hellhound Loyal Pack Infernalist",
+      "delta": [],
+      "entity": "Infernalist",
+      "locale": "https://poe2db.tw/ru/Infernalist",
+      "links": [
+        [
+          "Дерево Инферналиста с показа",
+          "https://vaal.tools/release-1-0/infernalist/"
+        ]
+      ]
+    },
+    {
+      "id": "review-28",
+      "category": "s8",
+      "kind": "new",
+      "title": "Служитель Чаюлы",
+      "text": "Новый спутник использует вставленный боевой посох. Связанный узел позволяет поменяться с ним местом и взорвать оставленное тело; совместные удары усиливают урон хаосом.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s8",
+      "en": "Acolyte of Chayula Flamekeeper Shared Teachings Acolyte of Chayula",
+      "delta": [],
+      "entity": "Acolyte_of_Chayula",
+      "locale": "https://poe2db.tw/ru/Acolyte_of_Chayula"
+    },
+    {
+      "id": "review-29",
+      "category": "s8",
+      "kind": "buff",
+      "title": "Тактик",
+      "text": "Whoever Pays Best позволяет хранить до двойного максимума Glory. Отсутствие общего лимита знамен становится базовым правилом, хотя лимит на каждый тип остаётся.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s8",
+      "en": "Tactician Whoever Pays Best Glory Tactician",
+      "delta": [],
+      "entity": "Tactician",
+      "locale": "https://poe2db.tw/ru/Tactician"
+    },
+    {
+      "id": "review-30",
+      "category": "s9",
+      "kind": "new",
+      "title": "Перестройка дерева",
+      "text": "Персонажам дают бесплатный сброс. В районе Дуэлянта и Наёмника добавлено 140 узлов, в районе Бандита и Монаха — 166. Это не число всех новых пассивок.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s9",
+      "en": "passive tree reset Duelist Shadow",
+      "delta": [
+        "Дуэлянт и Наёмник: +140 узлов",
+        "Бандит и Монах: +166 узлов"
+      ]
+    },
+    {
+      "id": "review-31",
+      "category": "s9",
+      "kind": "new",
+      "title": "Withering Collapse",
+      "text": "Вариант для билдов, бьющих хаосом: наложенный эффект усиливает хаос-урон от ударов, но персонаж лишается урона со временем.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s9",
+      "en": "Withering Collapse Chaos Damage Hit DoT"
+    },
+    {
+      "id": "review-32",
+      "category": "s9",
+      "kind": "new",
+      "title": "Embrace the Night",
+      "text": "Без Духа. Новый ресурс Nightguard принимает часть входящего урона через резервирование, остаток идёт в жизнь или энергетический щит.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s9",
+      "en": "Embrace the Night Nightguard Spirit"
+    },
+    {
+      "id": "review-33",
+      "category": "s10",
+      "kind": "buff",
+      "title": "Газовая стрела",
+      "text": "Урон взрыва и ядовитого облака по цифрам растёт. При этом правило подрыва горящим врагом закрыто; усиление коэффициентов не возвращает старую комбинацию.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Gas Arrow poison cloud Gas Arrow",
+      "delta": [
+        "взрыв, ур. 20: 281% → 876%",
+        "облако, ур. 20: 218% → 779%"
+      ],
+      "entity": "Gas_Arrow",
+      "locale": "https://poe2db.tw/ru/Gas_Arrow"
+    },
+    {
+      "id": "review-34",
+      "category": "s10",
+      "kind": "rework",
+      "title": "Газовая граната",
+      "text": "Базовый радиус теперь постоянный. Облако распространяется быстрее, заряды перезарядки растут с уровнем. Автоматический подрыв от горящих целей не возвращается.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Gas Grenade",
+      "delta": [
+        "заряды на ур. 20: 3 → 6"
+      ],
+      "entity": "Gas_Grenade",
+      "locale": "https://poe2db.tw/ru/Gas_Grenade"
+    },
+    {
+      "id": "review-35",
+      "category": "s10",
+      "kind": "buff",
+      "title": "Сотрясающий тотем",
+      "text": "Расход маны самого навыка уменьшен на 70%. Это не исключение из общего правила оплаты применений тотема.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Shockwave Totem",
+      "delta": [
+        "−70% к расходу маны"
+      ],
+      "entity": "Shockwave_Totem",
+      "locale": "https://poe2db.tw/ru/Shockwave_Totem"
+    },
+    {
+      "id": "review-36",
+      "category": "s10",
+      "kind": "rework",
+      "title": "Знамёна",
+      "text": "Общий лимит исчезает: можно иметь по одному знамени каждого типа. Цена по Glory вдвое ниже, но прирост Glory от удара тоже вдвое меньше.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10",
+      "en": "Banners Glory",
+      "delta": [
+        "Расход Glory: 200 → 100"
+      ],
+      "links": [
+        [
+          "Знамёна в дереве Knight на показе",
+          "https://vaal.tools/release-1-0/knight/"
+        ]
+      ]
+    },
+    {
+      "id": "review-37",
+      "category": "s11",
+      "kind": "rework",
+      "title": "Срабатывающие эффекты поддержки",
+      "text": "У части камней сняли ограничение «только атаки» или «только чары». Эффект теперь наносит урон атаки или чар в зависимости от поддерживаемого умения. Среди затронутых — «Вспышка маны» и «Живая молния» I–II.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11",
+      "en": "trigger support gems trap Hollow Form Mana Flare Living Lightning"
+    },
+    {
+      "id": "review-38",
+      "category": "s11",
+      "kind": "nerf",
+      "title": "Сверхкритический удар",
+      "text": "Множитель критического урона поддерживаемых навыков снижен.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11",
+      "en": "Supercritical",
+      "delta": [
+        "Множитель критического урона: 100% → 75%"
+      ],
+      "entity": "Supercritical",
+      "locale": "https://poe2db.tw/ru/Supercritical"
+    },
+    {
+      "id": "review-39",
+      "category": "s11",
+      "kind": "buff",
+      "title": "Расщепляющийся тотем I и II",
+      "text": "При разделении тотемы больше не теряют скорость умений и максимальное здоровье за каждое деление.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11",
+      "en": "Splinter Totem I II",
+      "delta": [],
+      "locale": "https://poe2db.tw/ru/Splinter_Totem_I"
+    },
+    {
+      "id": "review-40",
+      "category": "s12",
+      "kind": "nerf",
+      "title": "Чёрное пламя",
+      "text": "Дополнительная уязвимость к огню ограничена уроном от ударов. Горение от этого бонуса больше не выигрывает.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s12",
+      "en": "Blackflame Withered fire Ignite Blackflame",
+      "delta": [],
+      "entity": "Blackflame",
+      "locale": "https://poe2db.tw/ru/Blackflame"
+    },
+    {
+      "id": "review-41",
+      "category": "s12",
+      "kind": "rework",
+      "title": "Кровавая цена",
+      "text": "Новая версия даёт броню и жизнь, резервирует часть жизни ближайшим врагам и связывает добавленный физический урон атаки с расходом жизни. Старые предметы не меняются.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s12",
+      "en": "Blood Price Blood Magic Blood Price",
+      "delta": [],
+      "entity": "Blood_Price",
+      "locale": "https://poe2db.tw/ru/Blood_Price"
+    },
+    {
+      "id": "review-42",
+      "category": "s12",
+      "kind": "nerf",
+      "title": "Плетёный язык",
+      "text": "Диапазон прибавки к шансу критического удара ниже.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s12",
+      "en": "Tangletongue",
+      "delta": [
+        "Шанс критического удара: +5–8% → +4–6%"
+      ],
+      "entity": "Tangletongue",
+      "locale": "https://poe2db.tw/ru/Tangletongue"
+    },
+    {
+      "id": "review-43",
+      "category": "s13",
+      "kind": "buff",
+      "title": "Руна неба Сакаваля",
+      "text": "На жезлах и посохах добавляет больше урона каждого элемента.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13",
+      "en": "Saqawal's Rune of the Sky",
+      "delta": [
+        "Урон каждой стихии: 5% → 7%"
+      ],
+      "entity": "Saqawals_Rune_of_the_Sky",
+      "locale": "https://poe2db.tw/ru/Saqawals_Rune_of_the_Sky"
+    },
+    {
+      "id": "review-44",
+      "category": "s13",
+      "kind": "rework",
+      "title": "Базовое двуручное оружие",
+      "text": "Разница в уроне с одноручками сокращается. У ряда баз пересмотрены урон, скорость и крит, поэтому смотреть нужно конкретную базу.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13",
+      "en": "Two-Handed Martial Weapons",
+      "delta": [
+        "Относительный урон: ≈1,4× → ≈1,3×"
+      ]
+    },
+    {
+      "id": "review-45",
+      "category": "s14",
+      "kind": "buff",
+      "title": "Кровотечение на монстрах",
+      "text": "Базовая длительность эффекта на монстрах увеличена. На игроков и приспешников новое время не распространяется.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s14",
+      "en": "Bleeding monsters",
+      "delta": [
+        "Базовая длительность: 5 → 8 с"
+      ]
+    },
+    {
+      "id": "review-46",
+      "category": "s14",
+      "kind": "nerf",
+      "title": "Mighty Silverfist",
+      "text": "У приручённого зверя ниже базовый шанс критического удара и нет дополнительного бонуса к критическому урону.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s14",
+      "en": "Mighty Silverfist tame companion",
+      "delta": [
+        "Базовый шанс критического удара: 25% → 15%"
+      ]
+    },
+    {
+      "id": "review-47",
+      "category": "s15",
+      "kind": "rework",
+      "title": "Интерлюдии и квесты",
+      "text": "После удаления интерлюдий связанные с ними задания больше недоступны.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s15",
+      "en": "Interludes Finding the Forge Renly"
+    },
+    {
+      "id": "review-48",
+      "category": "s16",
+      "kind": "buff",
+      "title": "Характеристики навыков от поддержек",
+      "text": "Умение, выдаваемое поддержкой, можно выбрать в панели и посмотреть собственные характеристики. Для надписей ларцов меняется вызов подсказок.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s16",
+      "en": "UI support tooltip Strongbox"
+    },
+    {
+      "id": "review-49",
+      "category": "s17",
+      "kind": "new",
+      "title": "Косметика из первой игры",
+      "text": "Добавлена поддержка оставшихся эффектов следов и убежища ExileCon 2023; отдельный эффект переименован вслед за умением.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s17",
+      "en": "Footprint ExileCon Hideout"
+    },
+    {
+      "id": "review-50",
+      "category": "s18",
+      "kind": "fix",
+      "title": "Исправления умений",
+      "text": "Среди исправлений: наследование уровня основной способности, слияние осколков на враге, влияние скорости на умения не из категорий атак и чар.",
+      "source": "patch",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s18",
+      "en": "Skipping Stone Galvanic Shards Skill Speed"
+    },
+    {
+      "id": "review-51",
+      "category": "s8",
+      "kind": "new",
+      "title": "Infiltrator",
+      "text": "Сборка ветки по демонстрации: 7 крупных пассивок. Из увиденного выделяются подготовка операции, выбор объекта и серия наград; не все финальные значения известны.",
+      "source": "demo",
+      "url": "https://vaal.tools/release-1-0/infiltrator/",
+      "en": "Shadow Heist Target",
+      "locale": "https://poe2db.tw/ru/Infiltrator"
+    },
+    {
+      "id": "review-52",
+      "category": "s8",
+      "kind": "index",
+      "title": "Assassin",
+      "text": "Сам класс назван в предварительном патчноуте. Конкретные четыре пассивки здесь происходят из отдельной неподтверждённой утечки; не стоит переносить их в план билда как факт.",
+      "source": "leak",
+      "url": "https://vaal.tools/release-1-0/assassin/",
+      "en": "Soul Collector Reaper's Touch Prospero's Blade Lethal Venom"
+    },
+    {
+      "id": "review-53",
+      "category": "s8",
+      "kind": "new",
+      "title": "Knight",
+      "text": "Дерево с демонстрации: знамёна, блок, броня и уклонение, поддержка спутника. Подборка описывает увиденные узлы, а не гарантирует финальный баланс.",
+      "source": "demo",
+      "url": "https://vaal.tools/release-1-0/knight/",
+      "en": "Duelist Bannerlord Oathsworn"
+    },
+    {
+      "id": "review-54",
+      "category": "s10",
+      "kind": "new",
+      "title": "Кинжалы и ловушки",
+      "text": "Показаны варианты под яд, заморозку, электризацию и огонь. Для нового умения без проверенного русского названия в индексе сохраняется название с показа.",
+      "source": "demo",
+      "url": "https://vaal.tools/release-1-0/dagger-trap-skills/",
+      "en": "Dagger Trap Poison Trap Freezing Trap"
+    },
+    {
+      "id": "review-55",
+      "category": "s10",
+      "kind": "new",
+      "title": "Мечи",
+      "text": "Подборка с показа: рывки, кровотечение, удары из стойки и непрерывные атаки. Это наблюдения по демонстрационным сборкам.",
+      "source": "demo",
+      "url": "https://vaal.tools/release-1-0/sword-skills/",
+      "en": "Sword Cyclone Rending Dash"
+    },
+    {
+      "id": "review-56",
+      "category": "s9",
+      "kind": "new",
+      "title": "Новые ветки на демонстрациях",
+      "text": "Среди видимых кластеров: ловушки и перезарядка, парирование мечом, засады, некромантия и спутники. Список узлов можно найти фильтром «Демонстрации».",
+      "source": "demo",
+      "url": "https://vaal.tools/release-1-0/#:~:text=Passive%20Tree",
+      "en": "Passive tree nodes"
+    },
+    {
+      "id": "audit-1",
+      "source": "patch",
+      "category": "s3",
+      "kind": "new",
+      "title": "Снабжение и вербовка",
+      "en": "Warrick supplies recruitment",
+      "text": "Перехватывай припасы у охраны в кампании. Более 70 точек интереса позволяют взять бойцов в армию или пройти отдельное задание.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s3"
+    },
+    {
+      "id": "audit-2",
+      "source": "patch",
+      "category": "s3",
+      "kind": "new",
+      "title": "Три фракции и крепости",
+      "en": "factions strongholds armies",
+      "text": "После кампании выбираешь одну из трёх фракций. У каждой свои крепости и доступные для найма войска.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s3"
+    },
+    {
+      "id": "audit-3",
+      "source": "patch",
+      "category": "s3",
+      "kind": "new",
+      "title": "Перековка из замковых хранилищ",
+      "en": "reforging fractured castle vault",
+      "text": "Из захваченных крепостей можно вынести материал для перековки: нежелательные свойства заменяются случайными расколотыми свойствами.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s3"
+    },
+    {
+      "id": "audit-4",
+      "source": "patch",
+      "category": "s3",
+      "kind": "new",
+      "title": "Командиры ходят по Атласу",
+      "en": "waystone commander Atlas real time",
+      "text": "Передаёшь командиру бойцов и путевые камни. Войска проходят карты со временем и привозят награды.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s3"
+    },
+    {
+      "id": "audit-5",
+      "source": "patch",
+      "category": "s3",
+      "kind": "new",
+      "title": "Территориальная война после эндгейма",
+      "en": "castles item rarity",
+      "text": "Завершив сюжет Атласа, можно участвовать в захвате более ста замков для своей фракции. Захват даёт фракционные бонусы, включая редкость предметов.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s3"
+    },
+    {
+      "id": "audit-6",
+      "source": "patch",
+      "category": "s3",
+      "kind": "new",
+      "title": "Награды за испытания лиги",
+      "en": "challenges Oathsworn Guard Totem",
+      "text": "Части комплекта Oathsworn Guard открываются за 2, 4, 6 и 8 испытаний. Отдельно с первого испытания растёт декоративный тотем для убежища.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s3"
+    },
+    {
+      "id": "audit-7",
+      "source": "patch",
+      "category": "s3",
+      "kind": "rework",
+      "title": "Смерть персонажа в хардкорной лиге",
+      "en": "Hardcore Standard SSF",
+      "text": "После смерти персонажа можно перенести в стандартную версию этой же лиги и продолжить им играть.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s3"
+    },
+    {
+      "id": "audit-8",
+      "source": "patch",
+      "category": "s4",
+      "kind": "rework",
+      "title": "Первые карты меньше перегружены лигами",
+      "en": "Tablet Waystone league chance",
+      "text": "Случайные встречи с механиками лиг реже до тех пор, пока не используешь планшеты вместе с путевыми камнями.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s4"
+    },
+    {
+      "id": "audit-9",
+      "source": "patch",
+      "category": "s4",
+      "kind": "rework",
+      "title": "Опции Дориани",
+      "en": "Doryani Damming the River Aged Corruption",
+      "text": "Damming the River даёт +15% редкости предметов с монстров под влиянием духов. Aged Corruption добавляет 13% шанса дополнительного осквернения сущности.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s4"
+    },
+    {
+      "id": "audit-10",
+      "source": "patch",
+      "category": "s4",
+      "kind": "rework",
+      "title": "Высвобождение духов на Атласе",
+      "en": "Atlas spirits Sacred Sap",
+      "text": "Улучшения теперь дают собственные бонусы, а при успешном высвобождении появляется соответствующий дух. Вариант Sacred Sap с дополнительным духом снижает шанс их высвобождения при смерти на 20%.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s4"
+    },
+    {
+      "id": "audit-11",
+      "source": "patch",
+      "category": "s5",
+      "kind": "nerf",
+      "title": "Редкость добычи от рунических свойств",
+      "en": "rune item rarity normal magic monster",
+      "text": "От прежней прибавки редкости обычным монстрам остаётся треть, магическим — половина.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s5"
+    },
+    {
+      "id": "audit-12",
+      "source": "patch",
+      "category": "s6",
+      "kind": "buff",
+      "title": "Вход в город вместо убежища",
+      "en": "hideout town Shift",
+      "text": "Если персонаж не может войти в убежище, удерживай Shift при его выборе: игра попробует загрузить город.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s6"
+    },
+    {
+      "id": "audit-13",
+      "source": "patch",
+      "category": "s6",
+      "kind": "rework",
+      "title": "Подсказки камней поддержки",
+      "en": "tooltips support gems",
+      "text": "Для камня, который выдаёт несколько умений, подсказка яснее указывает, какие именно умения он может поддерживать.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s6"
+    },
+    {
+      "id": "audit-14",
+      "source": "patch",
+      "category": "s6",
+      "kind": "rework",
+      "title": "Малая дистанция",
+      "en": "Close Range",
+      "text": "В описаниях вместо термина Close Range указывают 2 метра. Саму механику не меняли.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s6"
+    },
+    {
+      "id": "audit-15",
+      "source": "patch",
+      "category": "s7",
+      "kind": "buff",
+      "title": "Разрушение брони: дольше и сильнее",
+      "en": "Armour Break Fully Broken Armour",
+      "text": "Разрушение брони держится 15 секунд вместо 12. У полностью лишённой брони цели модификатор получаемого физического урона вырос с +20% до +25%. Сборкам, которые сначала снимают броню, проще успеть нанести усиленный удар.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7"
+    },
+    {
+      "id": "audit-16",
+      "source": "patch",
+      "category": "s7",
+      "kind": "new",
+      "title": "Прокол на отравленной цели",
+      "en": "Impale Poison splash",
+      "text": "Снятие прокола с отравленного противника вызывает физический взрыв в радиусе 1,5 м. Его базовый урон равен запасённому урону снятого прокола; модификаторы урона его не масштабируют.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7"
+    },
+    {
+      "id": "audit-17",
+      "source": "patch",
+      "category": "s7",
+      "kind": "rework",
+      "title": "Истощение усиливает урон со временем",
+      "en": "Withered Damage over Time",
+      "text": "За стак теперь 5% получаемого урона со временем любого типа вместо 5% получаемого урона хаосом. Предел — 10 стаков.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7",
+      "locale": "https://poe2db.tw/ru/Withered"
+    },
+    {
+      "id": "audit-18",
+      "source": "patch",
+      "category": "s7",
+      "kind": "rework",
+      "title": "Расход заморозки и пригвождения",
+      "en": "Freeze Pin consumed Immobilised",
+      "text": "На редкой цели заморозку или пригвождение можно израсходовать дважды, на уникальной — трижды, прежде чем обездвиживание закончится. На обычной или магической цели — один раз.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7"
+    },
+    {
+      "id": "audit-19",
+      "source": "patch",
+      "category": "s7",
+      "kind": "nerf",
+      "title": "Archon of Undeath",
+      "en": "Minions Archon of Undeath",
+      "text": "Бонус урона теперь действует только на нежить, а восстановление перезарядки её приказов уменьшено. Смешанные армии не получают прежней прибавки.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7"
+    },
+    {
+      "id": "audit-20",
+      "source": "patch",
+      "category": "s7",
+      "kind": "rework",
+      "title": "Скорость удара двумя оружиями",
+      "en": "Dual Wielding Attack Speed",
+      "text": "При одновременном ударе обоими оружиями используется средняя скорость обоих. Правило не относится к умениям, которые чередуют оружие.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s7"
+    },
+    {
+      "id": "audit-21",
+      "source": "patch",
+      "category": "s9",
+      "kind": "new",
+      "title": "Emergency Aid",
+      "en": "Companions Low Life Flasks",
+      "text": "Спутник на малом запасе жизни теперь может использовать твои флаконы жизни, если взят этот ключевой узел.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s9"
+    },
+    {
+      "id": "audit-22",
+      "source": "patch",
+      "category": "s9",
+      "kind": "new",
+      "title": "Indomitable Will",
+      "en": "Mana Energy Shield Stun Ailment Threshold",
+      "text": "Узел переносит расчёт порогов оглушения и состояний с максимума энергетического щита на максимум маны, если свойство исходно считается в процентах от щита.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s9"
+    },
+    {
+      "id": "audit-23",
+      "source": "patch",
+      "category": "s9",
+      "kind": "new",
+      "title": "Тотемы, флаконы и распад на дереве",
+      "en": "Totem Flask Decay Physical Spell Pin",
+      "text": "В области Воина и Друида добавили 37 пассивок тотемов. У Ведьмы и Волшебницы по 23 узла под флаконы маны и под физические чары с пригвождением, а также 12 узлов распада.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s9"
+    },
+    {
+      "id": "audit-24",
+      "source": "patch",
+      "category": "s9",
+      "kind": "rework",
+      "title": "Unwavering Stance",
+      "en": "Stun Sprint",
+      "text": "Лёгкое оглушение больше не действует. Удар во время спринта даёт 35% накопления тяжёлого оглушения вместо немедленного оглушения, но бонусы спринта делятся пополам.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s9"
+    },
+    {
+      "id": "audit-25",
+      "source": "patch",
+      "category": "s10",
+      "kind": "rework",
+      "title": "Булава: скорость и добавленное время атаки",
+      "en": "Mace Added Attack Time",
+      "text": "У ряда умений убран штраф к скорости атаки и добавлено отдельное время атаки. Особенно меняется темп с двуручными булавами; результат зависит от конкретного умения.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10"
+    },
+    {
+      "id": "audit-26",
+      "source": "patch",
+      "category": "s10",
+      "kind": "rework",
+      "title": "Удары с усилением предков",
+      "en": "Ancestral Boosted Strikes Channelling",
+      "text": "Теперь появляются два предка. Их урон считается твоим, но каждый наносит на 50% меньше урона; усиление доступно и для поддерживаемых длительных ударов.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10"
+    },
+    {
+      "id": "audit-27",
+      "source": "patch",
+      "category": "s10",
+      "kind": "buff",
+      "title": "Качество камней приспешников",
+      "en": "quality Command Minions",
+      "text": "Качество постоянного камня теперь действует и на умения приспешника по команде, а не только на само умение призыва.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10"
+    },
+    {
+      "id": "audit-28",
+      "source": "patch",
+      "category": "s10",
+      "kind": "buff",
+      "title": "Парирование и поднятие щита",
+      "en": "Parry Raise Shield",
+      "text": "У встроенных умений появляется прогрессия с 1-го до 20-го уровня. Существующие предметы патч не меняет.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10"
+    },
+    {
+      "id": "audit-29",
+      "source": "patch",
+      "category": "s10",
+      "kind": "buff",
+      "title": "Тотем-воин предков",
+      "en": "Ancestral Warrior Totem",
+      "text": "Установка тотема больше не расходует ману. Это не отменяет оплату умений, которые он применяет.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s10"
+    },
+    {
+      "id": "audit-30",
+      "source": "patch",
+      "category": "s11",
+      "kind": "rework",
+      "title": "Ловушки и поддержки попаданий",
+      "en": "Trap Support Hits Hollow Form",
+      "text": "Сам бросок ловушки не считается попаданием, поэтому камни, которым необходимо попадание, могут больше не поддерживать бросок. Это не запрещает им поддерживать подходящее умение, которое срабатывает из ловушки.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11"
+    },
+    {
+      "id": "audit-31",
+      "source": "patch",
+      "category": "s11",
+      "kind": "rework",
+      "title": "Acrimony: дороже, но полезнее для урона со временем",
+      "en": "Acrimony Damage over Time",
+      "text": "Множитель стоимости 100% → 120%. Поддерживаемый урон со временем не от состояний получает 20% больше урона; подавление регенерации цели усиливается с 50% до 100%.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11"
+    },
+    {
+      "id": "audit-32",
+      "source": "patch",
+      "category": "s11",
+      "kind": "buff",
+      "title": "Behead I: дольше действует украденное свойство",
+      "en": "Behead I rare modifier",
+      "text": "Когда поддерживаемое умение-удар убивает редкого монстра, украденное свойство держится 30 секунд вместо 20.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11"
+    },
+    {
+      "id": "audit-33",
+      "source": "patch",
+      "category": "s11",
+      "kind": "rework",
+      "title": "Blind I и Blind II разошлись по ролям",
+      "en": "Blind Ambush Blind Efficacy",
+      "text": "Первый камень переименован в Ambush и ослепляет при попадании по цели с полным здоровьем. Второй, Blind Efficacy, не накладывает ослепление сам, зато усиливает его эффект.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s11"
+    },
+    {
+      "id": "audit-34",
+      "source": "patch",
+      "category": "s12",
+      "kind": "buff",
+      "title": "Базовые типы Runemaster",
+      "en": "Ab Aeterno All Alone Sine Aequo",
+      "text": "Усилены базовые типы Ab Aeterno, All Alone и Sine Aequo. У Ab Aeterno скорость передвижения теперь фиксирована на +30% вместо диапазона 15–30%.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s12"
+    },
+    {
+      "id": "audit-35",
+      "source": "patch",
+      "category": "s12",
+      "kind": "rework",
+      "title": "Охотник за головами",
+      "en": "Headhunter attributes Divine Orb",
+      "text": "Бонусы силы и ловкости уменьшены с +20–40 до +10–20 каждый. Обновление старого экземпляра Божественной сферой может ухудшить значения.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s12",
+      "locale": "https://poe2db.tw/ru/Headhunter"
+    },
+    {
+      "id": "audit-36",
+      "source": "patch",
+      "category": "s12",
+      "kind": "rework",
+      "title": "Перстень ледяного клыка",
+      "en": "Icefang Orbit Poison",
+      "text": "Шанс отравить при попадании убран. Взамен кольцо усиливает действие накладываемого тобой отравления на 25–35%.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s12",
+      "locale": "https://poe2db.tw/ru/Icefang_Orbit"
+    },
+    {
+      "id": "audit-37",
+      "source": "patch",
+      "category": "s12",
+      "kind": "rework",
+      "title": "Наследие труса",
+      "en": "Coward's Legacy Despair Low Life",
+      "text": "Новый пояс всегда считает персонажа на малом запасе жизни, накладывает на него Отчаяние и даёт 5% скорости передвижения. Старые версии не меняются.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s12",
+      "locale": "https://poe2db.tw/ru/Cowards_Legacy"
+    },
+    {
+      "id": "audit-38",
+      "source": "patch",
+      "category": "s13",
+      "kind": "rework",
+      "title": "Celestial Alloy на оружии",
+      "en": "Celestial Alloy Martial Weapons",
+      "text": "У боевого оружия прибавка 5–8% теперь даётся к шансу критического удара, а не к скорости атаки.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13"
+    },
+    {
+      "id": "audit-39",
+      "source": "patch",
+      "category": "s13",
+      "kind": "nerf",
+      "title": "Swift Alloy на поясе",
+      "en": "Swift Alloy Flask Charges",
+      "text": "Пояс больше не получает 0,75–1 заряда флакона в секунду от этого сплава.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13"
+    },
+    {
+      "id": "audit-40",
+      "source": "patch",
+      "category": "s13",
+      "kind": "rework",
+      "title": "Очернённые свойства нельзя разделять",
+      "en": "Desecrated Modifiers Split Fracturing Orb",
+      "text": "Это ограничение теперь явно написано в описании. Оно важно при проверке, набирает ли предмет четыре пригодных свойства для Раскалывающей сферы.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13"
+    },
+    {
+      "id": "audit-41",
+      "source": "patch",
+      "category": "s13",
+      "kind": "rework",
+      "title": "Щиты поделили на типы",
+      "en": "Tower Crest Round Shields Parry",
+      "text": "Появилось деление на башенные, геральдические и круглые щиты; существующие предметы пересортированы. Круглый щит даёт парирование вместо поднятия щита.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s13"
+    },
+    {
+      "id": "audit-42",
+      "source": "patch",
+      "category": "s14",
+      "kind": "new",
+      "title": "Награда за первого Rattlecage",
+      "en": "Uncut Spirit Gem Trial of the Sekhemas",
+      "text": "За первую победу над Rattlecage, the Earthbreaker в Испытании Сехем дают необработанный камень духа.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s14"
+    },
+    {
+      "id": "audit-43",
+      "source": "patch",
+      "category": "s14",
+      "kind": "nerf",
+      "title": "Приручённые звери с урезанным критом",
+      "en": "Mighty Silverfist Zekoa Quadrilla Sergeants",
+      "text": "Правка 25% → 15% базового шанса и удаление дополнительного критического урона также относятся к Zekoa, the Headcrusher и Quadrilla Sergeants.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s14"
+    },
+    {
+      "id": "audit-44",
+      "source": "patch",
+      "category": "s14",
+      "kind": "buff",
+      "title": "Искра призраков",
+      "en": "Spark Powered Zealots Spectre",
+      "text": "Искра у призванных монстров вроде Powered Zealots теперь может попадать по летающим целям.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s14"
+    },
+    {
+      "id": "audit-45",
+      "source": "patch",
+      "category": "s15",
+      "kind": "rework",
+      "title": "Задание Ренли на кузницу",
+      "en": "Finding the Forge Hooded One Renly",
+      "text": "После лечения Закутанного в первом акте Ренли уже может выдать Finding the Forge. Освобождения из Древа душ ждать больше не нужно.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s15"
+    },
+    {
+      "id": "audit-46",
+      "source": "patch",
+      "category": "s16",
+      "kind": "buff",
+      "title": "Внутриигровой рынок",
+      "en": "Trade Market Search Enter",
+      "text": "При открытии фокус сразу стоит в поле поиска; Enter запускает поиск. Фильтры можно включать и выключать.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s16"
+    },
+    {
+      "id": "audit-47",
+      "source": "patch",
+      "category": "s16",
+      "kind": "rework",
+      "title": "Порядок расходования валюты",
+      "en": "currency stack inventory",
+      "text": "При повторном применении расходуется одна стопка целиком, затем следующая. Первыми берутся стопки, попавшие в инвентарь последними.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s16"
+    },
+    {
+      "id": "audit-48",
+      "source": "patch",
+      "category": "s16",
+      "kind": "new",
+      "title": "Уровень монстров на путевом камне",
+      "en": "Waystone area monster level",
+      "text": "Подсказка путевого камня теперь показывает уровень монстров в области назначения.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s16"
+    },
+    {
+      "id": "audit-49",
+      "source": "patch",
+      "category": "s16",
+      "kind": "new",
+      "title": "Здоровье и энергетический щит по отдельности",
+      "en": "Life globe Energy Shield",
+      "text": "В интерфейсе клавиатуры и мыши появилась настройка, разделяющая индикаторы жизни и энергетического щита.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s16"
+    },
+    {
+      "id": "audit-50",
+      "source": "patch",
+      "category": "s16",
+      "kind": "rework",
+      "title": "Панели геймпада принимают мышь",
+      "en": "Controller UI trade currency mouse",
+      "text": "Мышь работает в контроллерном интерфейсе дерева, инвентаря, персонажа, умений, рынка и обмена валюты.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s16"
+    },
+    {
+      "id": "audit-51",
+      "source": "patch",
+      "category": "s18",
+      "kind": "fix",
+      "title": "Расход ресурсов у умений с поддержанием",
+      "en": "Channeling Channelling Mana Attack Speed",
+      "text": "Скорость атаки снова учитывается в стоимости ряда атак с поддержанием. Ещё исправили отдельную ошибку, при которой базовая скорость атаки неверно меняла расход маны в секунду.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s18"
+    },
+    {
+      "id": "audit-52",
+      "source": "patch",
+      "category": "s18",
+      "kind": "fix",
+      "title": "Исправления щитов и барьеров",
+      "en": "Voltaic Barrier Magma Barrier Fortifying Cry Sorcery Ward",
+      "text": "Исправлены уклонение от попаданий Voltaic Barrier, классификация Magma Barrier и Fortifying Cry как умений щита и редкий сбой обновления ёмкости Sorcery Ward.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s18"
+    },
+    {
+      "id": "audit-53",
+      "source": "patch",
+      "category": "s18",
+      "kind": "fix",
+      "title": "Выпущенные духи Азмири",
+      "en": "Azmeri Spirit empowerment",
+      "text": "Минимальное усиление теперь только доводит силу духа до порога, а не прибавляется поверх уже набранного усиления.",
+      "url": "https://poe2db.tw/ru/Version_1.0.0#s18"
+    }
+  ],
+  "stats": {
+    "patch": 945,
+    "demo": 449,
+    "leak": 7,
+    "localized": 223
+  }
+}

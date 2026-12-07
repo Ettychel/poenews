@@ -1,0 +1,9 @@
+import fs from "node:fs";
+const read=(path)=>fs.readFileSync("public/"+path,"utf8");
+const escape=(s)=>s.replaceAll("<","\\u003c");
+const json=escape(JSON.stringify({data:JSON.parse(read("data.json")),index:JSON.parse(read("index.json"))}));
+const html=read("index.html")
+ .replace('<link rel="stylesheet" href="./styles.css">',()=>'<style>'+read("styles.css")+'</style>')
+ .replace('<script type="module" src="./app.js"></script>',"")
+ .replace('</body>',()=>'<script type="application/json" id="embedded-data">'+json+'</script><script type="module">'+read("app.js")+'</script></body>');
+fs.writeFileSync("atlas.html",html);
