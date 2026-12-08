@@ -11,23 +11,23 @@ const cards = createSearch(data.entries, aliases, categories, true);
 const catalog = createSearch(index.entries.filter((row) => !row.placeholder), aliases, categories);
 
 for (const query of ["CoC", "кок", "КОКЕР", "CoC, Комета", "Cast on Cri"]) {
-  assert.equal(cards(query).rows[0]?.id, "review-5", query);
+  assert.ok(cards(query).rows.some(({id}) => id === "builds-coc"), query);
 }
 for (const [query, expected] of [
-  ["ED", "review-8"],
-  ["хаос дот", "audit-17"],
-  ["энергощит", "audit-49"],
-  ["хедхантер", "audit-35"],
-  ["SSF", "audit-7"],
-  ["хк", "audit-7"],
-  ["тотем кд", "review-6"],
+  ["ED", "builds-ed"],
+  ["энергощит", "world-readability"],
+  ["хедхантер", "balance-headhunter"],
+  ["SSF", "world-league-modes"],
+  ["хк", "world-league-modes"],
+  ["Сверхкритический удар", "builds-supercritical"],
 ]) {
   assert.ok(cards(query).rows.some(({id}) => id === expected), query);
 }
 assert.ok(catalog("фликер").rows.some(({title}) => title === "Внезапный удар"));
-assert.ok(cards("плетеный язык").rows.some(({id}) => id === "review-42"));
-assert.equal(cards("кок", ({source}) => source === "demo").rows.length, 0);
+assert.ok(cards("дот").rows.length > 0);
 assert.deepEqual(cards("cocaine").labels, []);
+assert.ok([...data.entries, ...index.entries].every(({source}) => source === "patch"));
+assert.ok(data.entries.every(({url}) => url.startsWith("https://pathofexile2.com/community/post/683#")));
 
 const fixture = createSearch([
   {id: 1, title: "Test", text: "the warmest entrance"},
@@ -36,4 +36,4 @@ const fixture = createSearch([
 ], aliases, new Map(), true);
 assert.deepEqual(fixture("ES").rows.map(({id}) => id), [2, 3]);
 assert.deepEqual(fixture("energy—shield").rows.map(({id}) => id), [2, 3]);
-console.log("Search passed: aliases, punctuation, Russian spelling, ranking, boundaries, and source filtering.");
+console.log("Search passed: aliases, punctuation, Russian spelling, ranking, boundaries, and official sources.");

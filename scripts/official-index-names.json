@@ -1,0 +1,923 @@
+{
+  "ab aeterno": {
+    "en": "Ab Aeterno",
+    "title": "Извечные",
+    "url": "https://poe2db.tw/ru/Ab_Aeterno",
+    "classification": "unique"
+  },
+  "against the darkness": {
+    "en": "Against the Darkness",
+    "title": "Противление тьме",
+    "url": "https://poe2db.tw/ru/Against_the_Darkness",
+    "classification": "item"
+  },
+  "ancestral spirits": {
+    "en": "Ancestral Spirits",
+    "title": "Духи предков",
+    "url": "https://poe2db.tw/ru/Ancestral_Spirits",
+    "classification": "skill"
+  },
+  "ancestral warrior totem": {
+    "en": "Ancestral Warrior Totem",
+    "title": "Тотем-воин предков",
+    "url": "https://poe2db.tw/ru/Ancestral_Warrior_Totem",
+    "classification": "skill"
+  },
+  "archon of chayula": {
+    "en": "Archon of Chayula",
+    "title": "Архонт Чаюлы",
+    "url": "https://poe2db.tw/ru/Archon_of_Chayula",
+    "classification": "skill"
+  },
+  "arctic armour": {
+    "en": "Arctic Armour",
+    "title": "Северная броня",
+    "url": "https://poe2db.tw/ru/Arctic_Armour",
+    "classification": "skill"
+  },
+  "armour breaker": {
+    "en": "Armour Breaker",
+    "title": "Разрушитель брони",
+    "url": "https://poe2db.tw/ru/Armour_Breaker",
+    "classification": "skill"
+  },
+  "artillery ballista": {
+    "en": "Artillery Ballista",
+    "title": "Артиллерийская баллиста",
+    "url": "https://poe2db.tw/ru/Artillery_Ballista",
+    "classification": "skill"
+  },
+  "ball lightning": {
+    "en": "Ball Lightning",
+    "title": "Шаровая молния",
+    "url": "https://poe2db.tw/ru/Ball_Lightning",
+    "classification": "skill"
+  },
+  "berserk": {
+    "en": "Berserk",
+    "title": "Берсерк",
+    "url": "https://poe2db.tw/ru/Berserk",
+    "classification": "skill"
+  },
+  "birth of fury": {
+    "en": "Birth of Fury",
+    "title": "Рождение ярости",
+    "url": "https://poe2db.tw/ru/Birth_of_Fury",
+    "classification": "unique"
+  },
+  "blood price": {
+    "en": "Blood Price",
+    "title": "Кровавая цена",
+    "url": "https://poe2db.tw/ru/Blood_Price",
+    "classification": "unique"
+  },
+  "bone cage": {
+    "en": "Bone Cage",
+    "title": "Костяная клетка",
+    "url": "https://poe2db.tw/ru/Bone_Cage",
+    "classification": "skill"
+  },
+  "bone offering": {
+    "en": "Bone Offering",
+    "title": "Подношение костей",
+    "url": "https://poe2db.tw/ru/Bone_Offering",
+    "classification": "skill"
+  },
+  "boneshatter": {
+    "en": "Boneshatter",
+    "title": "Дробление костей",
+    "url": "https://poe2db.tw/ru/Boneshatter",
+    "classification": "skill"
+  },
+  "bonestorm": {
+    "en": "Bonestorm",
+    "title": "Буря костей",
+    "url": "https://poe2db.tw/ru/Bonestorm",
+    "classification": "skill"
+  },
+  "briarpatch": {
+    "en": "Briarpatch",
+    "title": "Терновники",
+    "url": "https://poe2db.tw/ru/Briarpatch",
+    "classification": "skill"
+  },
+  "bristleboar": {
+    "en": "Bristleboar",
+    "title": "Ощетинившийся вепрь",
+    "url": "https://poe2db.tw/ru/Bristleboar",
+    "classification": "item"
+  },
+  "candlemaker": {
+    "en": "Candlemaker",
+    "title": "Свечеделы",
+    "url": "https://poe2db.tw/ru/Candlemaker",
+    "classification": "unique"
+  },
+  "cast on critical": {
+    "en": "Cast on Critical",
+    "title": "Сотворение чар при критическом попадании",
+    "url": "https://poe2db.tw/ru/Cast_on_Critical",
+    "classification": "skill"
+  },
+  "charge regulation": {
+    "en": "Charge Regulation",
+    "title": "Управление зарядами",
+    "url": "https://poe2db.tw/ru/Charge_Regulation",
+    "classification": "skill"
+  },
+  "cluster grenade": {
+    "en": "Cluster Grenade",
+    "title": "Кластерная граната",
+    "url": "https://poe2db.tw/ru/Cluster_Grenade",
+    "classification": "skill"
+  },
+  "conductive runes": {
+    "en": "Conductive Runes",
+    "title": "Проводящие руны",
+    "url": "https://poe2db.tw/ru/Conductive_Runes",
+    "classification": "skill"
+  },
+  "conquerors of wraeclast": {
+    "en": "Conquerors of Wraeclast",
+    "title": "Завоеватели Рэкласта",
+    "classification": "league"
+  },
+  "contagion": {
+    "en": "Contagion",
+    "title": "Инфекция",
+    "url": "https://poe2db.tw/ru/Contagion",
+    "classification": "skill"
+  },
+  "corona of the red sun": {
+    "en": "Corona of the Red Sun",
+    "title": "Корона красного солнца",
+    "url": "https://poe2db.tw/ru/Corona_of_the_Red_Sun",
+    "classification": "unique"
+  },
+  "cull the weak": {
+    "en": "Cull The Weak",
+    "title": "Добивание слабых",
+    "url": "https://poe2db.tw/ru/Cull_The_Weak",
+    "classification": "skill"
+  },
+  "dark effigy": {
+    "en": "Dark Effigy",
+    "title": "Тёмное чучело",
+    "url": "https://poe2db.tw/ru/Dark_Effigy",
+    "classification": "skill"
+  },
+  "demon magus": {
+    "en": "Demon Magus",
+    "title": "Демон-маг",
+    "url": "https://poe2db.tw/ru/Demon_Magus",
+    "classification": "ascendancyPassive"
+  },
+  "derange": {
+    "en": "Derange",
+    "title": "Разлад",
+    "url": "https://poe2db.tw/ru/Derange",
+    "classification": "ascendancyPassive"
+  },
+  "desecrated modifiers": {
+    "en": "Desecrated Modifiers",
+    "title": "Очернённые свойства",
+    "url": "https://poe2db.tw/ru/Desecrated_Modifiers",
+    "classification": "item"
+  },
+  "despair": {
+    "en": "Despair",
+    "title": "Отчаяние",
+    "url": "https://poe2db.tw/ru/Despair",
+    "classification": "item"
+  },
+  "detonate living": {
+    "en": "Detonate Living",
+    "title": "Взрывная агония",
+    "url": "https://poe2db.tw/ru/Detonate_Living",
+    "classification": "skill"
+  },
+  "detonating arrow": {
+    "en": "Detonating Arrow",
+    "title": "Взрывная стрела",
+    "url": "https://poe2db.tw/ru/Detonating_Arrow",
+    "classification": "skill"
+  },
+  "duelist": {
+    "en": "Duelist",
+    "title": "Дуэлянт",
+    "classification": "class"
+  },
+  "earthquake": {
+    "en": "Earthquake",
+    "title": "Землетрясение",
+    "url": "https://poe2db.tw/ru/Earthquake",
+    "classification": "skill"
+  },
+  "earthshatter": {
+    "en": "Earthshatter",
+    "title": "Разлом земли",
+    "url": "https://poe2db.tw/ru/Earthshatter",
+    "classification": "skill"
+  },
+  "elemental sundering": {
+    "en": "Elemental Sundering",
+    "title": "Стихийный раскол",
+    "url": "https://poe2db.tw/ru/Elemental_Sundering",
+    "classification": "skill"
+  },
+  "ember fusillade": {
+    "en": "Ember Fusillade",
+    "title": "Янтарный шквал",
+    "url": "https://poe2db.tw/ru/Ember_Fusillade",
+    "classification": "skill"
+  },
+  "enfeeble": {
+    "en": "Enfeeble",
+    "title": "Слабость",
+    "url": "https://poe2db.tw/ru/Enfeeble",
+    "classification": "skill"
+  },
+  "essence drain": {
+    "en": "Essence Drain",
+    "title": "Похищение сущности",
+    "url": "https://poe2db.tw/ru/Essence_Drain",
+    "classification": "skill"
+  },
+  "explosive grenade": {
+    "en": "Explosive Grenade",
+    "title": "Взрывная граната",
+    "url": "https://poe2db.tw/ru/Explosive_Grenade",
+    "classification": "skill"
+  },
+  "explosive shot": {
+    "en": "Explosive Shot",
+    "title": "Взрывной выстрел",
+    "url": "https://poe2db.tw/ru/Explosive_Shot",
+    "classification": "skill"
+  },
+  "explosive spear": {
+    "en": "Explosive Spear",
+    "title": "Взрывное копьё",
+    "url": "https://poe2db.tw/ru/Explosive_Spear",
+    "classification": "skill"
+  },
+  "exsanguinate": {
+    "en": "Exsanguinate",
+    "title": "Обескровливание",
+    "url": "https://poe2db.tw/ru/Exsanguinate",
+    "classification": "skill"
+  },
+  "falling thunder": {
+    "en": "Falling Thunder",
+    "title": "Раскаты грома",
+    "url": "https://poe2db.tw/ru/Falling_Thunder",
+    "classification": "skill"
+  },
+  "ferocious roar": {
+    "en": "Ferocious Roar",
+    "title": "Свирепый рёв",
+    "url": "https://poe2db.tw/ru/Ferocious_Roar",
+    "classification": "skill"
+  },
+  "flameblast": {
+    "en": "Flameblast",
+    "title": "Пламенный взрыв",
+    "url": "https://poe2db.tw/ru/Flameblast",
+    "classification": "skill"
+  },
+  "flicker strike": {
+    "en": "Flicker Strike",
+    "title": "Внезапный удар",
+    "url": "https://poe2db.tw/ru/Flicker_Strike",
+    "classification": "skill"
+  },
+  "forge hammer": {
+    "en": "Forge Hammer",
+    "title": "Молот кузни",
+    "url": "https://poe2db.tw/ru/Forge_Hammer",
+    "classification": "skill"
+  },
+  "foxshade": {
+    "en": "Foxshade",
+    "title": "Лисья тень",
+    "url": "https://poe2db.tw/ru/Foxshade",
+    "classification": "unique"
+  },
+  "fragmentation rounds": {
+    "en": "Fragmentation Rounds",
+    "title": "Осколочные снаряды",
+    "url": "https://poe2db.tw/ru/Fragmentation_Rounds",
+    "classification": "skill"
+  },
+  "freezing mark": {
+    "en": "Freezing Mark",
+    "title": "Морозная метка",
+    "url": "https://poe2db.tw/ru/Freezing_Mark",
+    "classification": "skill"
+  },
+  "frost wall": {
+    "en": "Frost Wall",
+    "title": "Стена льда",
+    "url": "https://poe2db.tw/ru/Frost_Wall",
+    "classification": "skill"
+  },
+  "frostbolt": {
+    "en": "Frostbolt",
+    "title": "Морозный шар",
+    "url": "https://poe2db.tw/ru/Frostbolt",
+    "classification": "skill"
+  },
+  "frostflame nova": {
+    "en": "Frostflame Nova",
+    "title": "Кольцо морозного пламени",
+    "url": "https://poe2db.tw/ru/Frostflame_Nova",
+    "classification": "skill"
+  },
+  "fury of the mountain": {
+    "en": "Fury of the Mountain",
+    "title": "Ярость горы",
+    "url": "https://poe2db.tw/ru/Fury_of_the_Mountain",
+    "classification": "skill"
+  },
+  "galvanic shards": {
+    "en": "Galvanic Shards",
+    "title": "Электризующие осколки",
+    "url": "https://poe2db.tw/ru/Galvanic_Shards",
+    "classification": "skill"
+  },
+  "gas arrow": {
+    "en": "Gas Arrow",
+    "title": "Газовая стрела",
+    "url": "https://poe2db.tw/ru/Gas_Arrow",
+    "classification": "skill"
+  },
+  "gas grenade": {
+    "en": "Gas Grenade",
+    "title": "Газовая граната",
+    "url": "https://poe2db.tw/ru/Gas_Grenade",
+    "classification": "skill"
+  },
+  "glacial bolt": {
+    "en": "Glacial Bolt",
+    "title": "Леденящий болт",
+    "url": "https://poe2db.tw/ru/Glacial_Bolt",
+    "classification": "skill"
+  },
+  "glacial cascade": {
+    "en": "Glacial Cascade",
+    "title": "Ледяной каскад",
+    "url": "https://poe2db.tw/ru/Glacial_Cascade",
+    "classification": "skill"
+  },
+  "glacial lance": {
+    "en": "Glacial Lance",
+    "title": "Леденящее копьё",
+    "url": "https://poe2db.tw/ru/Glacial_Lance",
+    "classification": "skill"
+  },
+  "gloomform": {
+    "en": "Gloomform",
+    "title": "Мрачная форма",
+    "url": "https://poe2db.tw/ru/Gloomform",
+    "classification": "unique"
+  },
+  "hailstorm rounds": {
+    "en": "Hailstorm Rounds",
+    "title": "Град снарядов",
+    "url": "https://poe2db.tw/ru/Hailstorm_Rounds",
+    "classification": "skill"
+  },
+  "hammer of the gods": {
+    "en": "Hammer of the Gods",
+    "title": "Молот богов",
+    "url": "https://poe2db.tw/ru/Hammer_of_the_Gods",
+    "classification": "skill"
+  },
+  "hand of chayula": {
+    "en": "Hand of Chayula",
+    "title": "Длань Чаюлы",
+    "url": "https://poe2db.tw/ru/Hand_of_Chayula",
+    "classification": "skill"
+  },
+  "headhunter": {
+    "en": "Headhunter",
+    "title": "Охотник за головами",
+    "url": "https://poe2db.tw/ru/Headhunter",
+    "classification": "unique"
+  },
+  "herald of ash": {
+    "en": "Herald of Ash",
+    "title": "Вестник пепла",
+    "url": "https://poe2db.tw/ru/Herald_of_Ash",
+    "classification": "skill"
+  },
+  "herald of blood": {
+    "en": "Herald of Blood",
+    "title": "Вестник крови",
+    "url": "https://poe2db.tw/ru/Herald_of_Blood",
+    "classification": "skill"
+  },
+  "high velocity rounds": {
+    "en": "High Velocity Rounds",
+    "title": "Высокоскоростные снаряды",
+    "url": "https://poe2db.tw/ru/High_Velocity_Rounds",
+    "classification": "skill"
+  },
+  "hoghunt": {
+    "en": "Hoghunt",
+    "title": "Кабаний промысел",
+    "url": "https://poe2db.tw/ru/Hoghunt",
+    "classification": "item"
+  },
+  "ice nova": {
+    "en": "Ice Nova",
+    "title": "Кольцо льда",
+    "url": "https://poe2db.tw/ru/Ice_Nova",
+    "classification": "skill"
+  },
+  "ice-tipped arrows": {
+    "en": "Ice-Tipped Arrows",
+    "title": "Льдистые стрелы",
+    "url": "https://poe2db.tw/ru/Ice-Tipped_Arrows",
+    "classification": "skill"
+  },
+  "icefang orbit": {
+    "en": "Icefang Orbit",
+    "title": "Перстень ледяного клыка",
+    "url": "https://poe2db.tw/ru/Icefang_Orbit",
+    "classification": "unique"
+  },
+  "impale": {
+    "en": "Impale",
+    "title": "Прокол",
+    "url": "https://poe2db.tw/ru/Impale",
+    "classification": "passive"
+  },
+  "impending doom": {
+    "en": "Impending Doom",
+    "title": "Обречённость",
+    "url": "https://poe2db.tw/ru/Impending_Doom",
+    "classification": "support"
+  },
+  "incendiary shot": {
+    "en": "Incendiary Shot",
+    "title": "Поджигающий выстрел",
+    "url": "https://poe2db.tw/ru/Incendiary_Shot",
+    "classification": "skill"
+  },
+  "infernal cry": {
+    "en": "Infernal Cry",
+    "title": "Клич преисподней",
+    "url": "https://poe2db.tw/ru/Infernal_Cry",
+    "classification": "skill"
+  },
+  "infernalist": {
+    "en": "Infernalist",
+    "title": "Инферналист",
+    "url": "https://poe2db.tw/ru/Infernalist",
+    "classification": "ascendancyPassive"
+  },
+  "killing palm": {
+    "en": "Killing Palm",
+    "title": "Смертельная длань",
+    "url": "https://poe2db.tw/ru/Killing_Palm",
+    "classification": "skill"
+  },
+  "killjoy": {
+    "en": "Killjoy",
+    "title": "Брюзга",
+    "url": "https://poe2db.tw/ru/Killjoy",
+    "classification": "unique"
+  },
+  "kingsguard": {
+    "en": "Kingsguard",
+    "title": "Хранитель царей",
+    "url": "https://poe2db.tw/ru/Kingsguard",
+    "classification": "item"
+  },
+  "leylines": {
+    "en": "Leylines",
+    "title": "Силовые линии",
+    "url": "https://poe2db.tw/ru/Leylines",
+    "classification": "skill"
+  },
+  "lightning conduit": {
+    "en": "Lightning Conduit",
+    "title": "Проводник молнии",
+    "url": "https://poe2db.tw/ru/Lightning_Conduit",
+    "classification": "skill"
+  },
+  "lightning rod": {
+    "en": "Lightning Rod",
+    "title": "Громоотвод",
+    "url": "https://poe2db.tw/ru/Lightning_Rod",
+    "classification": "skill"
+  },
+  "lightning warp": {
+    "en": "Lightning Warp",
+    "title": "Грозовой переход",
+    "url": "https://poe2db.tw/ru/Lightning_Warp",
+    "classification": "skill"
+  },
+  "lunar assault": {
+    "en": "Lunar Assault",
+    "title": "Лунное нападение",
+    "url": "https://poe2db.tw/ru/Lunar_Assault",
+    "classification": "skill"
+  },
+  "magma barrier": {
+    "en": "Magma Barrier",
+    "title": "Магматический барьер",
+    "url": "https://poe2db.tw/ru/Magma_Barrier",
+    "classification": "skill"
+  },
+  "malice": {
+    "en": "Malice",
+    "title": "Злость",
+    "url": "https://poe2db.tw/ru/Malice",
+    "classification": "item"
+  },
+  "mantra of destruction": {
+    "en": "Mantra of Destruction",
+    "title": "Мантра разрушения",
+    "url": "https://poe2db.tw/ru/Mantra_of_Destruction",
+    "classification": "skill"
+  },
+  "melting maelstrom": {
+    "en": "Melting Maelstrom",
+    "title": "Тающая круговерть",
+    "url": "https://poe2db.tw/ru/Melting_Maelstrom",
+    "classification": "unique"
+  },
+  "mirage archer": {
+    "en": "Mirage Archer",
+    "title": "Призрачный лучник",
+    "url": "https://poe2db.tw/ru/Mirage_Archer",
+    "classification": "skill"
+  },
+  "mirror of refraction": {
+    "en": "Mirror of Refraction",
+    "title": "Преломляющее зеркало",
+    "url": "https://poe2db.tw/ru/Mirror_of_Refraction",
+    "classification": "skill"
+  },
+  "molten blast": {
+    "en": "Molten Blast",
+    "title": "Магмовый взрыв",
+    "url": "https://poe2db.tw/ru/Molten_Blast",
+    "classification": "skill"
+  },
+  "mortar cannon": {
+    "en": "Mortar Cannon",
+    "title": "Мортира",
+    "url": "https://poe2db.tw/ru/Mortar_Cannon",
+    "classification": "skill"
+  },
+  "myris uxor": {
+    "en": "Myris Uxor",
+    "title": "Мирис Уксор",
+    "url": "https://poe2db.tw/ru/Myris_Uxor",
+    "classification": "unique"
+  },
+  "nightscale": {
+    "en": "Nightscale",
+    "title": "Хваты ночи",
+    "url": "https://poe2db.tw/ru/Nightscale",
+    "classification": "unique"
+  },
+  "oil barrage": {
+    "en": "Oil Barrage",
+    "title": "Масляная очередь",
+    "url": "https://poe2db.tw/ru/Oil_Barrage",
+    "classification": "skill"
+  },
+  "overwhelming presence": {
+    "en": "Overwhelming Presence",
+    "title": "Подавляющее присутствие",
+    "url": "https://poe2db.tw/ru/Overwhelming_Presence",
+    "classification": "skill"
+  },
+  "parry": {
+    "en": "Parry",
+    "title": "Парирование",
+    "url": "https://poe2db.tw/ru/Parry",
+    "classification": "item"
+  },
+  "perfect strike": {
+    "en": "Perfect Strike",
+    "title": "Совершенный удар",
+    "url": "https://poe2db.tw/ru/Perfect_Strike",
+    "classification": "skill"
+  },
+  "plague bearer": {
+    "en": "Plague Bearer",
+    "title": "Носитель чумы",
+    "url": "https://poe2db.tw/ru/Plague_Bearer",
+    "classification": "skill"
+  },
+  "plasma blast": {
+    "en": "Plasma Blast",
+    "title": "Плазменный заряд",
+    "url": "https://poe2db.tw/ru/Plasma_Blast",
+    "classification": "skill"
+  },
+  "poison": {
+    "en": "Poison",
+    "title": "Отравление",
+    "url": "https://poe2db.tw/ru/Poison",
+    "classification": "item"
+  },
+  "poison spores": {
+    "en": "Poison Spores",
+    "title": "Ядовитые споры",
+    "url": "https://poe2db.tw/ru/Poison_Spores",
+    "classification": "skill"
+  },
+  "rapid shot": {
+    "en": "Rapid Shot",
+    "title": "Быстрый выстрел",
+    "url": "https://poe2db.tw/ru/Rapid_Shot",
+    "classification": "skill"
+  },
+  "redemption": {
+    "en": "Redemption",
+    "title": "Искупление",
+    "url": "https://poe2db.tw/ru/Redemption",
+    "classification": "unique"
+  },
+  "refutation": {
+    "en": "Refutation",
+    "title": "Отвержение",
+    "url": "https://poe2db.tw/ru/Refutation",
+    "classification": "skill"
+  },
+  "remnants of kalguur": {
+    "en": "Remnants of Kalguur",
+    "title": "Реликты Калгуура",
+    "url": "https://poe2db.tw/ru/Remnants_of_Kalguur",
+    "classification": "skill"
+  },
+  "righteous descent": {
+    "en": "Righteous Descent",
+    "title": "Праведное нисхождение",
+    "url": "https://poe2db.tw/ru/Righteous_Descent",
+    "classification": "skill"
+  },
+  "seed of cataclysm": {
+    "en": "Seed of Cataclysm",
+    "title": "Семя Катаклизма",
+    "url": "https://poe2db.tw/ru/Seed_of_Cataclysm",
+    "classification": "unique"
+  },
+  "shadow": {
+    "en": "Shadow",
+    "title": "Тень",
+    "classification": "class"
+  },
+  "shockburst rounds": {
+    "en": "Shockburst Rounds",
+    "title": "Электровспышечные снаряды",
+    "url": "https://poe2db.tw/ru/Shockburst_Rounds",
+    "classification": "skill"
+  },
+  "shockchain arrow": {
+    "en": "Shockchain Arrow",
+    "title": "Стрела цепной молнии",
+    "url": "https://poe2db.tw/ru/Shockchain_Arrow",
+    "classification": "skill"
+  },
+  "shockwave totem": {
+    "en": "Shockwave Totem",
+    "title": "Сотрясающий тотем",
+    "url": "https://poe2db.tw/ru/Shockwave_Totem",
+    "classification": "skill"
+  },
+  "shroud": {
+    "en": "Shroud",
+    "title": "Покров",
+    "url": "https://poe2db.tw/ru/Shroud",
+    "classification": "skill"
+  },
+  "siege ballista": {
+    "en": "Siege Ballista",
+    "title": "Осадная баллиста",
+    "url": "https://poe2db.tw/ru/Siege_Ballista",
+    "classification": "skill"
+  },
+  "skyfall": {
+    "en": "Skyfall",
+    "title": "Падение небес",
+    "url": "https://poe2db.tw/ru/Skyfall",
+    "classification": "skill"
+  },
+  "snap": {
+    "en": "Snap",
+    "title": "Подрыв",
+    "url": "https://poe2db.tw/ru/Snap",
+    "classification": "skill"
+  },
+  "snipe": {
+    "en": "Snipe",
+    "title": "Прицельный выстрел",
+    "url": "https://poe2db.tw/ru/Snipe",
+    "classification": "skill"
+  },
+  "sorcery ward": {
+    "en": "Sorcery Ward",
+    "title": "Чародейский барьер",
+    "url": "https://poe2db.tw/ru/Sorcery_Ward",
+    "classification": "ascendancyPassive"
+  },
+  "spark": {
+    "en": "Spark",
+    "title": "Искра",
+    "url": "https://poe2db.tw/ru/Spark",
+    "classification": "support"
+  },
+  "spearfield": {
+    "en": "Spearfield",
+    "title": "Поле копий",
+    "url": "https://poe2db.tw/ru/Spearfield",
+    "classification": "skill"
+  },
+  "spiral volley": {
+    "en": "Spiral Volley",
+    "title": "Спиральный залп",
+    "url": "https://poe2db.tw/ru/Spiral_Volley",
+    "classification": "skill"
+  },
+  "splinter totem i": {
+    "en": "Splinter Totem I",
+    "title": "Расщепляющийся тотем I",
+    "url": "https://poe2db.tw/ru/Splinter_Totem_I",
+    "classification": "support"
+  },
+  "storm wave": {
+    "en": "Storm Wave",
+    "title": "Штормовая волна",
+    "url": "https://poe2db.tw/ru/Storm_Wave",
+    "classification": "skill"
+  },
+  "stormblast bolts": {
+    "en": "Stormblast Bolts",
+    "title": "Штормовой болт",
+    "url": "https://poe2db.tw/ru/Stormblast_Bolts",
+    "classification": "skill"
+  },
+  "sunder": {
+    "en": "Sunder",
+    "title": "Раскол",
+    "url": "https://poe2db.tw/ru/Sunder",
+    "classification": "skill"
+  },
+  "supercharged slam": {
+    "en": "Supercharged Slam",
+    "title": "Сверхмощный удар",
+    "url": "https://poe2db.tw/ru/Supercharged_Slam",
+    "classification": "skill"
+  },
+  "supercritical": {
+    "en": "Supercritical",
+    "title": "Сверхкритический удар",
+    "url": "https://poe2db.tw/ru/Supercritical",
+    "classification": "support"
+  },
+  "tangletongue": {
+    "en": "Tangletongue",
+    "title": "Плетёный язык",
+    "url": "https://poe2db.tw/ru/Tangletongue",
+    "classification": "unique"
+  },
+  "the infinite pursuit": {
+    "en": "The Infinite Pursuit",
+    "title": "Бесконечная погоня",
+    "url": "https://poe2db.tw/ru/The_Infinite_Pursuit",
+    "classification": "unique"
+  },
+  "the knight-errant": {
+    "en": "The Knight-errant",
+    "title": "Странствующий рыцарь",
+    "url": "https://poe2db.tw/ru/The_Knight-errant",
+    "classification": "unique"
+  },
+  "the ordained": {
+    "en": "The Ordained",
+    "title": "Рукоположенные",
+    "url": "https://poe2db.tw/ru/The_Ordained",
+    "classification": "unique"
+  },
+  "the sentry": {
+    "en": "The Sentry",
+    "title": "Часовой",
+    "url": "https://poe2db.tw/ru/The_Sentry",
+    "classification": "unique"
+  },
+  "the unborn lich": {
+    "en": "The Unborn Lich",
+    "title": "Нерождённый лич",
+    "url": "https://poe2db.tw/ru/The_Unborn_Lich",
+    "classification": "unique"
+  },
+  "thunderous leap": {
+    "en": "Thunderous Leap",
+    "title": "Грозовой скачок",
+    "url": "https://poe2db.tw/ru/Thunderous_Leap",
+    "classification": "skill"
+  },
+  "tidebreaker": {
+    "en": "Tidebreaker",
+    "title": "Волнолом",
+    "url": "https://poe2db.tw/ru/Tidebreaker",
+    "classification": "unique"
+  },
+  "tornado": {
+    "en": "Tornado",
+    "title": "Торнадо",
+    "url": "https://poe2db.tw/ru/Tornado",
+    "classification": "skill"
+  },
+  "toxic domain": {
+    "en": "Toxic Domain",
+    "title": "Отравляющее поле",
+    "url": "https://poe2db.tw/ru/Toxic_Domain",
+    "classification": "skill"
+  },
+  "toxic growth": {
+    "en": "Toxic Growth",
+    "title": "Ядовитое цветение",
+    "url": "https://poe2db.tw/ru/Toxic_Growth",
+    "classification": "skill"
+  },
+  "twister": {
+    "en": "Twister",
+    "title": "Смерч",
+    "url": "https://poe2db.tw/ru/Twister",
+    "classification": "skill"
+  },
+  "unearth": {
+    "en": "Unearth",
+    "title": "Эксгумация",
+    "url": "https://poe2db.tw/ru/Unearth",
+    "classification": "skill"
+  },
+  "venopuncture": {
+    "en": "Venopuncture",
+    "title": "Ядовитый надрез",
+    "url": "https://poe2db.tw/ru/Venopuncture",
+    "classification": "unique"
+  },
+  "volcanic fissure": {
+    "en": "Volcanic Fissure",
+    "title": "Вулканический разлом",
+    "url": "https://poe2db.tw/ru/Volcanic_Fissure",
+    "classification": "skill"
+  },
+  "voltaic mark": {
+    "en": "Voltaic Mark",
+    "title": "Громовая метка",
+    "url": "https://poe2db.tw/ru/Voltaic_Mark",
+    "classification": "skill"
+  },
+  "vulnerability": {
+    "en": "Vulnerability",
+    "title": "Беззащитность",
+    "url": "https://poe2db.tw/ru/Vulnerability",
+    "classification": "skill"
+  },
+  "walking calamity": {
+    "en": "Walking Calamity",
+    "title": "Ходячее бедствие",
+    "url": "https://poe2db.tw/ru/Walking_Calamity",
+    "classification": "skill"
+  },
+  "wardbound minions": {
+    "en": "Wardbound Minions",
+    "title": "Барьерные приспешники",
+    "url": "https://poe2db.tw/ru/Wardbound_Minions",
+    "classification": "support"
+  },
+  "whirling assault": {
+    "en": "Whirling Assault",
+    "title": "Вихревой налёт",
+    "url": "https://poe2db.tw/ru/Whirling_Assault",
+    "classification": "skill"
+  },
+  "whirling slash": {
+    "en": "Whirling Slash",
+    "title": "Вихревой удар",
+    "url": "https://poe2db.tw/ru/Whirling_Slash",
+    "classification": "skill"
+  },
+  "whirlwind lance": {
+    "en": "Whirlwind Lance",
+    "title": "Вихревое копьё",
+    "url": "https://poe2db.tw/ru/Whirlwind_Lance",
+    "classification": "skill"
+  },
+  "wind dancer": {
+    "en": "Wind Dancer",
+    "title": "Танцующий с ветром",
+    "url": "https://poe2db.tw/ru/Wind_Dancer",
+    "classification": "skill"
+  }
+}

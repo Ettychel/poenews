@@ -2,15 +2,14 @@ import { createSearch } from "./search.js";
 
 const byId = (id) => document.getElementById(id);
 const state = new URLSearchParams(location.search);
-const query = byId("query"), source = byId("source"), more = byId("more");
+const query = byId("query"), more = byId("more");
+const OFFICIAL_PATCH = "https://pathofexile2.com/community/post/683";
 const changeKinds = { "":"Все типы",new:"Новое",buff:"Усиления",nerf:"Ослабления",closed:"Закрытые абузы",rework:"Переработки",fix:"Исправления",index:"Указатель" };
-const sourceLabels = { patch:"Предварительный патчноут",demo:"Демонстрация",leak:"Не подтверждено" };
 const pageSize = 32;
 let category = state.get("category") ?? "", kind = state.get("kind") ?? "", limit = pageSize;
 let view = state.get("view") === "index" || kind === "index" ? "index" : "summary";
 if(kind==="index") kind="";
 query.value = state.get("q") ?? "";
-source.value = state.get("source") ?? "";
 function el(tag, value, className) {
   const node = document.createElement(tag); if (value) node.textContent = value; if (className) node.className = className;
   return node;
@@ -22,7 +21,8 @@ function makeLink(label, url, className) {
 function badge(label,tone){const b=el("span",label,"tag");b.dataset.tone=tone;return b;}
 function updateURL(){
   const url = new URL(location.href);
-  for(const [k,v] of Object.entries({q:query.value.trim(),source:source.value,category,kind,view:view==="index"?"index":""})) {
+  url.searchParams.delete("source");
+  for(const [k,v] of Object.entries({q:query.value.trim(),category,kind,view:view==="index"?"index":""})) {
     if(v) url.searchParams.set(k,v); else url.searchParams.delete(k);
   }
   if(location.protocol !== "file:") history.replaceState(null,"",url);
@@ -37,29 +37,51 @@ const indexTypes = new Map([
 ]);
 function separateRows(data,indexData) {
   // Imported names are never explanations, even if the importer attaches a sentence.
-  const summary = data.entries;
+  const summary = data.entries.filter(row=>row.source==="patch");
   const catalogNames = new Set();
   const catalog = (indexData.entries ?? []).filter(row=>{
-    if(row.placeholder || row.category==="s1" || !row.title || row.title.length > 78) return false;
+    if(row.source!=="patch" || row.placeholder || !row.title) return false;
     if(/^(?:Added|Fixed|Removed|Reworked|The following|You can)\b/i.test(row.title))return false;
-    const key=[row.source,row.category,row.title.toLowerCase(),indexTypes.get(row.text)].join("|");
+    const key=[row.source,row.category,row.title.toLowerCase(),(row.typeLabel??indexTypes.get(row.text))].join("|");
     if(catalogNames.has(key))return false;
     catalogNames.add(key);
     return true;
-  }).map(row=>({...row, typeLabel:indexTypes.get(row.text)}));
+  }).map(row=>({...row, typeLabel:row.typeLabel??indexTypes.get(row.text)}));
   return {summary,catalog};
 }
 async function load(url,fallback) {
-  try {const r=await fetch(url); if(!r.ok) return fallback; return await r.json();} catch {return fallback;}
+  try {const r=await fetch(url,{cache:"no-cache"}); if(!r.ok) return fallback; return await r.json();} catch {return fallback;}
 }
 function draw(data,indexData,aliases) {
   const {summary,catalog}=separateRows(data,indexData);
   const stats=byId("stats");
-  for(const [key,label] of [["cards","Карточки с объяснением"],["names","Имена в указателе"],["leak","Записи утечек"]]){
-    const total = {cards:summary.length,names:catalog.length,leak:catalog.filter(row=>row.source==="leak").length}[key];
+  const sectionAnchors=indexData.sectionAnchors ?? {};
+  const anchored=Object.values(sectionAnchors).flat();
+  const metrics=[[summary.length,"Карточек с разбором"],[catalog.length,"Имён в указателе"]];
+  const uniqueSections=new Set(anchored.map(v=>typeof v==="string"?v:v.id));
+  if(uniqueSections.size)metrics.push([uniqueSections.size,"Разделов оригинала"]);
+  for(const [total,label] of metrics){
     const metric=el("div",null,"metric");
     metric.append(el("strong",total.toLocaleString("ru")),el("span",label));
     stats.append(metric);
+  }
+  const linkSection=(section)=>{
+    const id=typeof section==="string"?section:section.id;
+    const title=typeof section==="string"?null:section.title;
+    return makeLink((title||id)+" ↗",OFFICIAL_PATCH+"#"+id,"link");
+  };
+  if(uniqueSections.size){
+    const directory=el("details",null,"official-sections");
+    directory.append(el("summary","Разделы оригинала"));
+    const list=el("ul");
+    const seen=new Set();
+    for(const section of anchored){
+      const id=typeof section==="string"?section:section.id;
+      if(seen.has(id))continue;
+      seen.add(id);
+      const li=el("li");li.append(linkSection(section));list.append(li);
+    }
+    directory.append(list);byId("source-sections").append(directory);
   }
   const names = new Map(data.categories ?? []);
   const searchCards=createSearch(summary,aliases,names,true);
@@ -69,7 +91,7 @@ function draw(data,indexData,aliases) {
     const card=el("article",null,"spot");card.append(el("p",label,"eyebrow"),el("h3",title),el("p",text));
     if(filter){
       const a=el("a","Смотреть →","link");a.href="#changes";
-      a.addEventListener("click",()=>{category=filter.category ?? "";kind=filter.kind ?? "";source.value=filter.source ?? "";query.value=filter.query ?? "";view=source.value==="demo"?"index":"summary";reset();});
+      a.addEventListener("click",()=>{category=filter.category ?? "";kind=filter.kind ?? "";query.value=filter.query ?? "";view="summary";reset();});
       card.append(a);
     }
     byId("overview").append(card);
@@ -80,7 +102,7 @@ function draw(data,indexData,aliases) {
     const sums=new Map();for(const r of currentRows)sums.set(r.category,(sums.get(r.category)??0)+1);
     sidebar.replaceChildren();
     for(const [key,label] of [["","Все разделы"],...names]){
-      if(key&&!allRows.some(row=>row.category===key))continue;
+      if(key&&!sectionAnchors[key]?.length&&!allRows.some(row=>row.category===key))continue;
       const button=el("button");button.type="button";button.setAttribute("aria-pressed",String(key===category));
       button.append(el("span",label),el("span",String(key?sums.get(key)??0:currentRows.length)));
       button.addEventListener("click",()=>{category=key;reset();});sidebar.append(button);
@@ -96,7 +118,7 @@ function draw(data,indexData,aliases) {
     const head=el("div",null,"entry-head");
     head.append(badge(names.get(row.category)??row.category,"category"));
     if(row.kind!=="index")head.append(badge(changeKinds[row.kind],row.kind));
-    head.append(badge(sourceLabels[row.source],row.source),el("h3",row.title));
+    head.append(el("h3",row.title));
     article.append(head);
     if(row.text)article.append(el("p",row.text));
     if(row.delta?.length) {
@@ -108,18 +130,18 @@ function draw(data,indexData,aliases) {
       const jump=el("button",row.indexLabel,"link index-jump");
       jump.type="button";
       jump.addEventListener("click",()=>{
-        view="index";category=row.category;kind="";source.value=row.source;query.value=row.indexQuery;reset();
+        view="index";category=row.category;kind="";query.value=row.indexQuery;reset();
         byId("show-index").focus();
       });
       article.append(jump);
     }
-    if(row.url)article.append(makeLink(row.source==="patch"?"Раздел в патчноуте ↗":"Карточка / видео ↗",row.url,"link"));
+    if(row.url)article.append(makeLink("Раздел в патчноуте GGG ↗",row.url,"link"));
     if(row.locale)article.append(makeLink("PoE2DB ↗",row.locale,"link local-link"));
     for(const [label,url] of row.links??[]) article.append(makeLink(label+" ↗",url,"link local-link"));
     return article;
   }
   function render() {
-    const withinFilters=(row)=>(!category||row.category===category)&&(!source.value||row.source===source.value);
+    const withinFilters=(row)=>!category||row.category===category;
     const {rows:main,labels}=searchCards(query.value,(row)=>withinFilters(row)&&(!kind||row.kind===kind));
     const {rows:indexed}=searchCatalog(query.value,withinFilters);
     const aliasHint=byId("search-alias-hint");
@@ -132,7 +154,7 @@ function draw(data,indexData,aliases) {
       button.querySelector("span").textContent=String(count);
     }
     byId("view-explanation").textContent=view==="index"
-      ? "Указатель ведёт к названиям в источниках. Строка здесь не означает, что механика проверена или разобрана в карточке."
+      ? "Названия из патчноута. Нажми на название, чтобы открыть соответствующий раздел GGG."
       : "Подробности изменений. Имена без разбора — в «Указателе».";
     byId("count").textContent=chosen.length ? "Показано "+Math.min(chosen.length,limit).toLocaleString("ru")+" из "+chosen.length.toLocaleString("ru") : "Нет результатов в этой вкладке.";
     const output=byId("results");
@@ -141,7 +163,7 @@ function draw(data,indexData,aliases) {
       const alternate=view==="index"?main:indexed;
       const fallback=el("p",alternate.length?"Есть совпадения в другой вкладке.":"Попробуй другое название или сбрось фильтры.","empty");
       const clear=el("button","Сбросить фильтры","more");
-      clear.addEventListener("click",()=>{category="";kind="";source.value="";query.value="";reset();});
+      clear.addEventListener("click",()=>{category="";kind="";query.value="";reset();});
       output.replaceChildren(fallback);
       if(alternate.length){
         const open=el("button",view==="index"?"Открыть разбор":"Открыть указатель","more");
@@ -159,25 +181,25 @@ function draw(data,indexData,aliases) {
       const items=chosen.slice(0,limit);
       output.replaceChildren(...items.map(view==="summary"?rowCard:row=>{
         const item=el("div",null,"catalog-row");
-        item.append(makeLink(row.title+" ↗",row.url,"catalog-name"),el("span",row.typeLabel??names.get(row.category),"catalog-category"),badge(sourceLabels[row.source],row.source));
+        item.append(makeLink(row.title+" ↗",row.url,"catalog-name"),el("span",row.typeLabel??names.get(row.category),"catalog-category"),badge("GGG","patch"));
         return item;
       }));
     }
     more.hidden=limit>=chosen.length;
     const linkArea=byId("section-original");
     linkArea.replaceChildren();
-    if (/^s[0-9]+$/.test(category) && (!source.value || source.value==="patch")) {
-      linkArea.append(makeLink("Весь раздел «"+names.get(category)+"» в исходном патчноуте ↗",
-        "https://poe2db.tw/ru/Version_1.0.0#"+category,"link"));
+    if(sectionAnchors[category]?.length){
+      linkArea.append(el("p","Разделы в оригинале GGG"));
+      const list=el("ul");
+      for(const section of sectionAnchors[category]){
+        const item=el("li");item.append(linkSection(section));list.append(item);
+      }
+      linkArea.append(list);
     }
     linkArea.hidden = !linkArea.firstChild;
   }
   function reset() {limit=pageSize;updateURL();setButtons();render();}
   query.addEventListener("input",reset);
-  source.addEventListener("change",()=>{
-    if(source.value==="demo" && view==="summary"){view="index";kind="";}
-    reset();
-  });
   for(const [id,key] of [["show-summary","summary"],["show-index","index"]]){
     byId(id).addEventListener("click",()=>{view=key;kind="";reset();});
   }

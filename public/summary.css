@@ -15,7 +15,6 @@
 .down { color: var(--red); }
 .up { color: var(--green); }
 .mixed { color: var(--gold); }
-.note { color: var(--blue); }
 .brief-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .brief-card { background: var(--panel); border: 1px solid var(--line); padding: clamp(13px, 3vw, 21px); min-width: 0; }
 .brief-card h3 + p { margin-top: 8px; }
@@ -27,14 +26,9 @@
 .model h3 + p { margin: 0; }
 .model label { display: block; min-width: 0; color: var(--muted); font-size: 13px; }
 .model input { width: 100%; margin: 3px 0 0; accent-color: var(--gold); }
-.model input[type="number"] { display: block; background: var(--bg); color: var(--ink); border: 1px solid var(--line); padding: 5px; }
-.model-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .model .model-result { display: flex; flex-wrap: wrap; gap: 4px 9px; align-items: baseline; margin: 0; }
 .model-result output { color: var(--gold); font: 700 25px/1.2 var(--mono); }
 .model-result span, .model small { color: var(--muted); }
-.model-card { grid-column: 1 / -1; }
-.model-card summary { cursor: pointer; color: var(--gold); }
-.model-card[open] .model { margin-top: 12px; max-width: 58ch; }
 @media (max-width: 690px) {
   .build-row, .brief-cards { grid-template-columns: 1fr; }
   .brief-section { padding: 20px 0 28px; }
