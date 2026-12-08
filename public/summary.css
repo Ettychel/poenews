@@ -1,12 +1,8 @@
-.top nav a[aria-current="page"] { color: var(--gold); }
-.brief-hero { padding: clamp(42px, 8vw, 100px) 0 36px; border-bottom: 1px solid var(--line); }
-.brief-hero h1 { max-width: 13ch; }
-.brief-hero .intro { max-width: 53ch; }
-.brief-hero .notice { margin: 26px 0 0; }
-.brief-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.brief-head { padding: 24px 0 16px; border-bottom: 1px solid var(--line); }
+.brief-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .brief-jump a { border: 1px solid var(--line); padding: 5px 11px; text-decoration: none; font-size: 14px; }
 .brief-jump a:hover { border-color: var(--gold); color: var(--gold); }
-.brief-section { padding: 42px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 10px; }
+.brief-section { padding: 24px 0 32px; border-bottom: 1px solid var(--line); scroll-margin-top: 10px; }
 .brief-section h2 { font-size: clamp(31px, 5vw, 54px); line-height: 1.07; margin: 8px 0 16px; }
 .brief-lede { color: var(--muted); max-width: 75ch; margin-bottom: 18px; }
 .brief-meta { color: var(--muted); margin-top: 14px; font-size: 14px; }
@@ -40,8 +36,7 @@
 .model-card summary { cursor: pointer; color: var(--gold); }
 .model-card[open] .model { margin-top: 12px; max-width: 58ch; }
 @media (max-width: 690px) {
-  .brief-hero h1 { font-size: clamp(38px, 10.5vw, 68px); }
   .build-row, .brief-cards { grid-template-columns: 1fr; }
-  .brief-section { padding: 32px 0; }
+  .brief-section { padding: 20px 0 28px; }
   .brief .top nav { flex-wrap: wrap; gap: 6px 13px; }
 }

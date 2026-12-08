@@ -133,7 +133,7 @@ function draw(data,indexData,aliases) {
     }
     byId("view-explanation").textContent=view==="index"
       ? "Указатель ведёт к названиям в источниках. Строка здесь не означает, что механика проверена или разобрана в карточке."
-      : "Здесь разбор изменений. Если источник сообщает только название, оно остаётся в указателе.";
+      : "Подробности изменений. Имена без разбора — в «Указателе».";
     byId("count").textContent=chosen.length ? "Показано "+Math.min(chosen.length,limit).toLocaleString("ru")+" из "+chosen.length.toLocaleString("ru") : "Нет результатов в этой вкладке.";
     const output=byId("results");
     output.classList.toggle("catalog-results",view==="index");
