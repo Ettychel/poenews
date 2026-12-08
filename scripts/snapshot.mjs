@@ -13,6 +13,7 @@ const summary=read("summary.html")
  .replace('<link rel="stylesheet" href="./styles.css">',()=>'<style>'+read("styles.css")+'</style>')
  .replace('<link rel="stylesheet" href="./summary.css">',()=>'<style>'+read("summary.css")+'</style>')
  .replace('<script type="module" src="./summary.js"></script>',()=>'<script type="module">'+read("summary.js")+'</script>')
+ .replace(/src="\.\/(ascendancy\/[a-z0-9-]+\.webp)"/gu, (_, path)=>'src="data:image/webp;base64,'+fs.readFileSync("public/"+path).toString("base64")+'"')
  .replaceAll('href="./#changes"', 'href="./atlas.html#changes"')
  .replaceAll('href="./"', 'href="./atlas.html"');
 fs.writeFileSync("summary.html",summary);

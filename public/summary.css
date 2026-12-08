@@ -95,3 +95,13 @@
   .brief-section { padding: 20px 0 28px; }
   .brief .top nav { flex-wrap: wrap; gap: 6px 13px; }
 }
+
+.ascendancies { margin-top: 24px; scroll-margin-top: 12px; }
+.ascendancies > p { margin: 6px 0 12px; color: var(--muted); }
+.ascendancy-card .signal { color: var(--gold); }
+.ascendancy-card h4 { margin: 0 0 8px; font-size: 19px; line-height: 1.3; }
+.ascendancy-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.ascendancy-previews a { border: 1px solid var(--line); color: var(--gold); font-size: 13px; text-underline-offset: 3px; }
+.ascendancy-previews a:hover { border-color: var(--gold); }
+.ascendancy-previews img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--bg); }
+.ascendancy-previews span { display: block; padding: 6px 7px; }
