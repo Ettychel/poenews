@@ -54,17 +54,9 @@ async function load(url,fallback) {
 }
 function draw(data,indexData,aliases) {
   const {summary,catalog}=separateRows(data,indexData);
-  const stats=byId("stats");
   const sectionAnchors=indexData.sectionAnchors ?? {};
   const anchored=Object.values(sectionAnchors).flat();
-  const metrics=[[summary.length,"Карточек с разбором"],[catalog.length,"Имён в указателе"]];
   const uniqueSections=new Set(anchored.map(v=>typeof v==="string"?v:v.id));
-  if(uniqueSections.size)metrics.push([uniqueSections.size,"Разделов оригинала"]);
-  for(const [total,label] of metrics){
-    const metric=el("div",null,"metric");
-    metric.append(el("strong",total.toLocaleString("ru")),el("span",label));
-    stats.append(metric);
-  }
   const linkSection=(section)=>{
     const id=typeof section==="string"?section:section.id;
     const title=typeof section==="string"?null:section.title;
@@ -72,7 +64,7 @@ function draw(data,indexData,aliases) {
   };
   if(uniqueSections.size){
     const directory=el("details",null,"official-sections");
-    directory.append(el("summary","Разделы оригинала"));
+    directory.append(el("summary","Разделы патчноута"));
     const list=el("ul");
     const seen=new Set();
     for(const section of anchored){
