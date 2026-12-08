@@ -49,17 +49,17 @@ function bundle(entry) {
 
 const localTrees = Object.fromEntries(fs.readdirSync("public/ascendancy")
   .filter(name => /^[a-z0-9-]+\.webp$/u.test(name)).map(name => [name, asset("ascendancy/" + name)]));
-const standalonePatch = embedAssets(inlineStyles(read("patch.html")))
+const standalonePatch = embedAssets(inlineStyles(read("index.html")))
   .replace('<script type="module" src="./patch-reader.js"></script>', "")
-  .replaceAll('href="./patch.html"', 'href="./patch-1.0.html"')
-  .replaceAll('href="./index.html#changes"', 'href="./atlas.html#changes"')
+  .replaceAll('href="./"', 'href="./patch-1.0.html"')
+  .replace('<script src="./patch-route.js"></script>', "")
   .replace("</body>", () => inlineJson("patch-section-assets", localTrees) +
     inlineJson("patch-embedded", patchPayload) + '<script type="module">' + bundle("patch-reader.js") + "</script></body>");
 fs.writeFileSync("patch-1.0.html", standalonePatch);
 
 const standaloneSummary = embedAssets(inlineStyles(read("summary.html")))
   .replace('<script type="module" src="./summary.js"></script>', "")
-  .replaceAll('href="./patch.html"', 'href="./patch-1.0.html"')
+  .replaceAll('href="./"', 'href="./patch-1.0.html"')
   .replace('<body class="brief">', '<body class="brief" data-patch-reader="./patch-1.0.html">')
   .replace("</body>", () => inlineJson("summary-links", {summaryLinks:editorial.summaryLinks, sectionTitles:editorial.sectionTitles}) +
     '<script type="module">' + bundle("summary.js") + "</script></body>");

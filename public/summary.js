@@ -172,7 +172,7 @@ async function bindSummaryLinks() {
     : await fetch("./patch-notes-editorial.json").then(response => response.ok ? response.json() : null).catch(() => null);
   const links = resource?.summaryLinks;
   if (!links) return;
-  const atlas = document.body.dataset.patchReader || "./patch.html";
+  const atlas = document.body.dataset.patchReader || "./";
   const formatter = new Intl.NumberFormat("ru-RU");
   for (const [id, { points }] of Object.entries(links)) {
     const article = document.getElementById(id);
