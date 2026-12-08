@@ -136,7 +136,7 @@
     <section class="brief-section" id="models" aria-labelledby="mechanic-title">
       <p class="eyebrow">04 / РАЗБОР МЕХАНИК</p>
       <h2 id="mechanic-title">Как это теперь работает</h2>
-      <p class="brief-lede">Меняйте условия в расчётах или открывайте схемы. Стрелка в числах показывает переход с 0.5.5 на 1.0; расчёт без стрелки показывает новое правило.</p>
+      <p class="brief-lede">Меняйте условия в расчётах или открывайте схемы. В таблицах видны пороги, а в расчётах можно проверить, что меняется именно в вашем примере. Стрелка в числах означает переход с 0.5.5 на 1.0.</p>
       <nav class="brief-jump mechanic-jump" aria-label="Группы механик">
         <a href="#mechanics-combat">Бой</a><a href="#mechanics-skills">Умения</a><a href="#mechanics-classes">Классы</a><a href="#mechanics-craft">Крафт</a><a href="#mechanics-endgame">Лига и Атлас</a>
       </nav>
@@ -147,71 +147,69 @@
             <h4>Осквернённая кровь</h4>
             <p>Это больше не самостоятельный постепенный урон. Когда цель теряет жизнь от урона, из запаса списывается столько же крови, но не больше остатка. Списанное добавляется к потере жизни.</p>
             <form class="patch-model" data-model="blood" aria-label="Осквернённая кровь">
-              <div class="model-fields">
-              <label for="blood-life">Максимум жизни<input data-field id="blood-life" name="life" type="number" min="1" max="10000000" step="1" value="1000" required></label>
-              <label for="blood-blood">Кровь на цели до удара<input data-field id="blood-blood" name="blood" type="number" min="0" max="10000000" step="1" value="150" required></label>
-              <label for="blood-hit">Потеря жизни от самого удара<input data-field id="blood-hit" name="hit" type="number" min="0" max="10000000" step="1" value="200" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Кровь с учётом лимита</dt><dd><output for="blood-life blood-blood blood-hit" data-result="reserve">150</output></dd></div>
-                <div><dt>Дополнительная потеря жизни</dt><dd><output for="blood-life blood-blood blood-hit" data-result="spent">150</output></dd></div>
-                <div><dt>Всего потеряно жизни</dt><dd><output for="blood-life blood-blood blood-hit" data-result="total">350</output></dd></div>
-                <div><dt>Кровь после удара</dt><dd><output for="blood-life blood-blood blood-hit" data-result="left">0</output></dd></div>
-              </dl>
+              <div class="model-fields"><div class="model-range">
+                  <div class="range-heading"><label for="blood-life">Максимум жизни цели</label><output for="blood-life" data-range-value="life">1000</output></div>
+                  <input data-field id="blood-life" name="life" type="range" min="400" max="1600" step="20" value="1000" data-unit="">
+                  <div class="range-ticks" aria-hidden="true"><span>400</span><span>1 000</span><span>1 600</span></div>
+                </div>
+<div class="model-range">
+                  <div class="range-heading"><label for="blood-blood">Сколько крови пытаемся наложить</label><output for="blood-blood" data-range-value="blood">600</output></div>
+                  <input data-field id="blood-blood" name="blood" type="range" min="0" max="800" step="20" value="600" data-unit="">
+
+                </div>
+<label for="blood-hit">Потеря жизни от обычного удара<input data-field id="blood-hit" name="hit" type="number" min="0" max="10000000" step="1" value="350" required></label></div>
+              <div class="model-actions" aria-label="Примеры"><button type="button" data-set="life" data-value="600">600 жизни</button><button type="button" data-set="life" data-value="1200">1 200 жизни</button></div>
+              <dl class="model-outputs"><div><dt>Предел: половина жизни</dt><dd><output data-result="cap">500</output></dd></div>
+<div><dt>Кровь на цели до удара</dt><dd><output data-result="reserve">500</output></dd></div>
+<div><dt>Потеря жизни от удара + крови</dt><dd><output data-result="total">350 + 350 = 700</output></dd></div></dl>
+              <output class="model-explain" data-result="explain">100 крови не поместилось. Удар списал 350 крови, осталось 150.</output>
             </form>
-            <p class="mechanic-note">Базовый лимит — половина максимума жизни. Удар, накладывающий Осквернённую кровь, не списывает её. Избыточное восстановление жизни снимает её без урона.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="mechanic-note">Базовый лимит — половина максимума жизни. Удар, который сам накладывает кровь, не списывает её. Сумма показана до ограничения оставшейся жизнью. Избыточное восстановление жизни снимает кровь без урона.</p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-opening" data-source="player-changes:004">
-            <h4>Opening Blows: не обязательно полное здоровье</h4>
+            <h4>Opening Blows: пороги по редкости</h4>
             <p>Игра сравнивает здоровье врага с порогом до нанесения урона. Само правило не наносит урон: оно включает эффекты, которые явно требуют Opening Blow.</p>
-            <form class="patch-model" data-model="opening" aria-label="Opening Blows: не обязательно полное здоровье">
-              <div class="model-fields">
-              <label for="opening-rarity">Редкость цели<select data-field id="opening-rarity" name="rarity"><option value="normal">Обычный</option><option value="magic">Волшебный</option><option value="rare" selected>Редкий</option><option value="unique">Уникальный</option></select></label>
-              <label for="opening-life">Текущая жизнь цели, %<input data-field id="opening-life" name="life" type="number" min="0" max="100" step="0.1" value="92" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Порог</dt><dd><output for="opening-rarity opening-life" data-result="threshold">90%</output></dd></div>
-                <div><dt>Удар считается Opening Blow</dt><dd><output for="opening-rarity opening-life" data-result="eligible">Да</output></dd></div>
-              </dl>
-            </form>
+            <table class="breakpoint-table">
+
+              <thead><tr><th scope="col">Редкость</th><th scope="col">Жизнь до попадания</th></tr></thead>
+              <tbody><tr><th scope="row">Обычный</th><td>≥ 65%</td></tr><tr><th scope="row">Волшебный</th><td>≥ 80%</td></tr><tr><th scope="row">Редкий</th><td>≥ 90%</td></tr><tr><th scope="row">Уникальный</th><td>≥ 95%</td></tr></tbody>
+            </table>
             <p class="mechanic-note">Ровно на пороге правило уже действует. Пример: только после этой проверки Decimating Strike может снять часть жизни до основного урона.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-bleed" data-source="player-changes:008 player-changes:009">
             <h4>Кровотечение: быстрее и дольше</h4>
             <p>Раньше 15% от физического урона удара до снижения за секунду, теперь 30%. На монстрах базовая длительность 5 → 8 секунд.</p>
-            <form class="patch-model" data-model="bleed" aria-label="Кровотечение: быстрее и дольше">
-              <div class="model-fields">
-              <label for="bleed-hit">Физический урон удара до снижения<input data-field id="bleed-hit" name="hit" type="number" min="0" max="10000000" step="1" value="1000" required></label>
-              <label for="bleed-seconds">Сколько секунд цель прожила после удара<input data-field id="bleed-seconds" name="seconds" type="number" min="0" max="60" step="0.1" value="2" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Базовый урон в секунду</dt><dd><output for="bleed-hit bleed-seconds" data-result="rate">150 → 300</output></dd></div>
-                <div><dt>Длительность урона</dt><dd><output for="bleed-hit bleed-seconds" data-result="uptime">2 с → 2 с</output></dd></div>
-                <div><dt>Базовый урон за это время</dt><dd><output for="bleed-hit bleed-seconds" data-result="total">300 → 600</output></dd></div>
-              </dl>
-              <div class="model-bars" aria-hidden="true">
-                <label>0.5.5 <meter min="0" max="600" value="300"></meter></label>
-                <label>1.0 <meter min="0" max="600" value="600"></meter></label>
-              </div>
+            <form class="patch-model" data-model="bleed" aria-label="Кровотечение">
+              <div class="model-fields"><label for="bleed-hit">Физический урон удара до снижения<input data-field id="bleed-hit" name="hit" type="number" min="0" max="10000000" step="1" value="1000" required></label>
+<div class="model-range">
+                  <div class="range-heading"><label for="bleed-seconds">Время после удара</label><output for="bleed-seconds" data-range-value="seconds">2 с</output></div>
+                  <input data-field id="bleed-seconds" name="seconds" type="range" min="0" max="8" step="0.1" value="2" data-unit=" с">
+                  <div class="range-ticks" aria-hidden="true"><span>0</span><span>4 с</span><span>8 с</span></div>
+                </div></div>
+              <div class="model-actions" aria-label="Примеры"><button type="button" data-set="seconds" data-value="2">2 с · быстрая цель</button><button type="button" data-set="seconds" data-value="5">5 с · старый предел</button><button type="button" data-set="seconds" data-value="8">8 с · новый предел</button></div><div class="model-bars" aria-hidden="true">
+                  <label>0.5.5 <meter min="0" max="600" value="300"></meter></label>
+                  <label>1.0 <meter min="0" max="600" value="600"></meter></label>
+                </div>
+              <dl class="model-outputs"><div><dt>Базовый урон к этому моменту</dt><dd><output data-result="total">300 → 600</output></dd></div>
+<div><dt>Базовый урон за секунду, пока эффект активен</dt><dd><output data-result="rate">150 → 300</output></dd></div></dl>
+              <output class="model-explain" data-result="explain">Оба эффекта ещё наносят урон. Старый заканчивается на 5 с, новый на 8 с.</output>
             </form>
             <p class="mechanic-note">Один эффект на монстре: без сопротивлений, усугубления, новых наложений и модификаторов длительности.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-freeze" data-source="player-changes:024 bow-skill-changes:011">
             <h4>Заморозку и пригвождение можно поглотить не сразу целиком</h4>
             <p>Редкость определяет, сколько поглощений выдержит один эффект. Он ещё держит цель после первых поглощений, пока не исчерпан лимит.</p>
-            <form class="patch-model" data-model="freeze" aria-label="Заморозку и пригвождение можно поглотить не сразу целиком">
-              <div class="model-fields">
-              <label for="freeze-rarity">Редкость цели<select data-field id="freeze-rarity" name="rarity"><option value="normal">Обычный</option><option value="magic">Волшебный</option><option value="rare">Редкий</option><option value="unique" selected>Уникальный</option></select></label>
-              <label for="freeze-spent">Сколько раз уже поглотили эффект<input data-field id="freeze-spent" name="spent" type="number" min="0" max="3" step="1" value="1" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Базовый лимит поглощений</dt><dd><output for="freeze-rarity freeze-spent" data-result="charges">3</output></dd></div>
-                <div><dt>Сколько осталось</dt><dd><output for="freeze-rarity freeze-spent" data-result="left">2</output></dd></div>
-                <div><dt>Заморозка или пригвождение</dt><dd><output for="freeze-rarity freeze-spent" data-result="effect">Ещё действует</output></dd></div>
-              </dl>
+            <form class="patch-model" data-model="freeze" aria-label="Поглощение заморозки или пригвождения">
+              <div class="model-fields"><label for="freeze-rarity">Редкость цели<select data-field data-reset="spent" id="freeze-rarity" name="rarity"><option value="normal">Обычный</option><option value="magic">Волшебный</option><option value="rare">Редкий</option><option value="unique" selected>Уникальный</option></select></label>
+               <input type="hidden" data-field id="freeze-spent" name="spent" value="0"></div>
+              <div class="model-actions"><button type="button" data-step="spent">Поглотить один раз</button><button type="button" data-set="spent" data-value="0">Начать заново</button></div>
+               <div class="freeze-pips" aria-hidden="true"><span></span><span></span><span></span></div>
+              <dl class="model-outputs"><div><dt>Сколько ещё можно поглотить</dt><dd><output data-result="left">3</output></dd></div>
+<div><dt>Эффект на цели</dt><dd><output data-result="effect">Ещё действует</output></dd></div></dl>
+
             </form>
             <p class="mechanic-note">Без модификаторов и естественного истечения эффекта. У «Прицельного выстрела» теперь слабее один взрыв, но он может использовать оставшиеся поглощения. Это не расчёт DPS.</p>
             <p class="brief-meta">GGG: <a href="https://pathofexile2.com/community/post/683#player-changes">Персонаж и бой ↗</a> · <a href="https://pathofexile2.com/community/post/683#bow-skill-changes">Луки ↗</a></p>
@@ -219,17 +217,19 @@
           <article class="brief-card mechanic" id="mechanic-weakness" data-source="player-changes:017">
             <h4>Критическая уязвимость: прибавка поверх итогового шанса</h4>
             <p>Раньше +1 процентный пункт за эффект добавлялся к базовому шансу, теперь к итоговому. Максимум эффектов 20 → 10, базовая длительность 4 → 8 с.</p>
-            <form class="patch-model" data-model="weakness" aria-label="Критическая уязвимость: прибавка поверх итогового шанса">
-              <div class="model-fields">
-              <label for="weakness-stacks">Число наложений для сравнения<input data-field id="weakness-stacks" name="stacks" type="number" min="0" max="20" step="1" value="10" required></label>
-              <label for="weakness-increase">Увеличение шанса критического удара, %<input data-field id="weakness-increase" name="increase" type="number" min="0" max="2000" step="1" value="100" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Вклад только уязвимости</dt><dd><output for="weakness-stacks weakness-increase" data-result="added">20 п. п. → 10 п. п.</output></dd></div>
-              </dl>
+            <form class="patch-model" data-model="weakness" aria-label="Критическая уязвимость">
+              <div class="model-fields"><div class="model-range">
+                  <div class="range-heading"><label for="weakness-stacks">Число наложений</label><output for="weakness-stacks" data-range-value="stacks">10</output></div>
+                  <input data-field id="weakness-stacks" name="stacks" type="range" min="0" max="20" step="1" value="10" data-unit="">
+                  <div class="range-ticks" aria-hidden="true"><span>0</span><span>10 · предел 1.0</span><span>20 · предел 0.5.5</span></div>
+                </div>
+<label for="weakness-increase">Увеличение шанса критического удара, %<input data-field id="weakness-increase" name="increase" type="number" min="0" max="2000" step="1" value="100" required></label></div>
+
+              <dl class="model-outputs"><div><dt>Вклад только уязвимости</dt><dd><output data-result="added">20 п. п. → 10 п. п.</output></dd></div></dl>
+
             </form>
             <p class="mechanic-note">Модель показывает вклад до ограничений общего шанса. Другие множители и базовый шанс оружия не включены.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-decay" data-source="player-changes:003">
             <h4>Decay: сначала наложить, потом снять умением</h4>
@@ -249,7 +249,7 @@
             <p>Удар, способный наложить прокол, не может его извлечь. Если уже сохранённый прокол извлекли из отравленной цели, взрыв наносит сохранённый урон ей и соседним целям в 1,5 м. Это вторичный физический урон без повторного масштабирования.</p>
             <ol class="flow"><li>Цель отравлена и имеет прокол</li><li>Подходящий удар извлекает прокол</li><li>Физический взрыв</li></ol>
             <p class="mechanic-note">Базовый лимит проколов: 60 → 20.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-armour" data-source="player-changes:018 player-changes:019 player-changes:020 skill-changes:033">
             <h4>Разрушение брони и Sundered Armour</h4>
@@ -266,28 +266,28 @@
           <article class="brief-card mechanic" id="mechanic-ignite" data-source="player-changes:010 player-changes:011 player-changes:014">
             <h4>Поджог, распространение и Восприимчивость</h4>
             <p>Поджог длится 5 с вместо 4. Поддержанный Wildfire поджог и сходные эффекты распространяются каждые 0,5 с вместо 1 с. Стандартная Восприимчивость снижает сопротивление стихии на 30 процентных пунктов вместо 20, если не указано другое значение.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-ground" data-source="player-changes:027 player-changes:028">
             <h4>Зазубренная земля замедляет</h4>
             <p>Базовая длительность — 4 с; скорость передвижения врагов в области замедляется на 40%. Если поддержка создаёт землю со стандартной длительностью, в её описании теперь может быть указано только условие создания.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-hazard" data-source="player-changes:048 player-changes:049 player-changes:050 player-changes:051 player-changes:052">
             <h4>Опасность отсчитывает время только после взведения</h4>
             <p>Пока опасность не взведена, длительность не убывает и срабатывание невозможно. У опасностей, срабатывающих по окончании длительности, повторное взведение больше не запускает этот отсчёт заново: после взведения они срабатывают сразу.</p>
             <ol class="flow"><li>Создание</li><li>Взведение</li><li>Отсчёт длительности</li><li>Срабатывание</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-dual-wield" data-source="player-changes:031 player-changes:032 player-changes:053">
             <h4>Два оружия: скорость и источник урона</h4>
             <p>Если умение бьёт обоими оружиями за одно применение, скорость равна средней скорости оружий, а попаданий два. При чередовании используется скорость оружия текущего удара. Атака, сработавшая от попадания оружием, берёт урон этого оружия; прочие срабатывающие атаки чередуют оружие.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-combo" data-source="player-changes:013 player-changes:030 player-changes:043">
             <h4>Комбо, поддерживаемые умения и Нестабильность</h4>
             <p>Комбо начинает спадать после 6 с без продления вместо индивидуального таймера. Если умение с поддержанием прервалось, нажатую кнопку нужно отпустить и нажать снова; парирование — исключение. Нестабильность и её источники убраны, связанные камни поддержки удаляются при входе.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#player-changes">В патчноуте GGG</a></p>
           </article>
         </div>
       </details>
@@ -297,31 +297,35 @@
           <article class="brief-card mechanic" id="mechanic-derange" data-source="support-gem-changes:153">
             <h4>Разлад: сравнить множитель и затраты энергощита</h4>
             <p>Множитель постепенного урона не от состояний больше не зависит от интеллекта. Отдельные затраты энергощита теперь равны затратам маны, а не интеллекту. Камень теперь также усиливает умения с поддержанием.</p>
-            <form class="patch-model" data-model="derange" aria-label="Разлад: сравнить множитель и затраты энергощита">
-              <div class="model-fields">
-              <label for="derange-intelligence">Интеллект (кратно 100)<input data-field id="derange-intelligence" name="intelligence" type="number" min="0" max="5000" step="100" value="500" required></label>
-              <label for="derange-mana">Затраты маны усиленного умения<input data-field id="derange-mana" name="mana" type="number" min="0" max="10000000" step="1" value="60" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Множитель постепенного урона</dt><dd><output for="derange-intelligence derange-mana" data-result="multiplier">×1,40 → ×1,30</output></dd></div>
-                <div><dt>Отдельные затраты энергощита</dt><dd><output for="derange-intelligence derange-mana" data-result="cost">500 → 60</output></dd></div>
-              </dl>
+            <form class="patch-model" data-model="derange" aria-label="Разлад: сравнить множитель и затраты">
+              <div class="model-fields"><div class="model-range">
+                  <div class="range-heading"><label for="derange-intelligence">Интеллект</label><output for="derange-intelligence" data-range-value="intelligence">500</output></div>
+                  <input data-field id="derange-intelligence" name="intelligence" type="range" min="0" max="1200" step="100" value="500" data-unit="">
+                  <div class="range-ticks" aria-hidden="true"><span>0</span><span>600</span><span>1 200</span></div>
+                </div>
+<label for="derange-mana">Затраты маны усиленного умения<input data-field id="derange-mana" name="mana" type="number" min="0" max="10000000" step="1" value="60" required></label></div>
+              <div class="model-actions" aria-label="Примеры"><button type="button" data-set="intelligence" data-value="300">300 интеллекта</button><button type="button" data-set="intelligence" data-value="400">400 интеллекта</button></div>
+              <dl class="model-outputs"><div><dt>Множитель постепенного урона</dt><dd><output data-result="multiplier">×1,40 → ×1,30</output></dd></div>
+<div><dt>Отдельные затраты энергощита</dt><dd><output data-result="cost">500 → 60</output></dd></div></dl>
+
             </form>
             <p class="mechanic-note">Сравниваем только эффект камня. Мана расходуется отдельно, а не заменяется энергощитом.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#support-gem-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#support-gem-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-energy" data-source="skill-changes:017 spirit-skill-changes:005">
             <h4>Энергия триггеров: потолок от силы цели</h4>
             <p>Если умение считает набор энергии как процент от порога состояния цели, учитывается не больше 100% порога. Максимальная базовая энергия за одно начисление равна силе монстра.</p>
-            <form class="patch-model" data-model="energy" aria-label="Энергия триггеров: потолок от силы цели">
-              <div class="model-fields">
-              <label for="energy-threshold">Учитываемая величина в процентах от порога<input data-field id="energy-threshold" name="threshold" type="number" min="0" max="1000" step="1" value="150" required></label>
-              <label for="energy-power">Сила цели (Monster Power)<input data-field id="energy-power" name="power" type="number" min="0" max="100" step="1" value="10" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Базовая энергия за начисление</dt><dd><output for="energy-threshold energy-power" data-result="base">10</output></dd></div>
-                <div><dt>Потолок для этой цели</dt><dd><output for="energy-threshold energy-power" data-result="ceiling">10</output></dd></div>
-              </dl>
+            <form class="patch-model" data-model="energy" aria-label="Потолок базовой энергии">
+              <div class="model-fields"><div class="model-range">
+                  <div class="range-heading"><label for="energy-threshold">Учитываемая величина от порога состояния</label><output for="energy-threshold" data-range-value="threshold">150%</output></div>
+                  <input data-field id="energy-threshold" name="threshold" type="range" min="0" max="200" step="5" value="150" data-unit="%">
+                  <div class="range-ticks" aria-hidden="true"><span>0%</span><span>100% · предел</span><span>200%</span></div>
+                </div>
+<label for="energy-power">Сила цели (Monster Power)<input data-field id="energy-power" name="power" type="number" min="0" max="100" step="1" value="10" required></label></div>
+
+              <dl class="model-outputs"><div><dt>Базовая энергия за начисление</dt><dd><output data-result="base">10</output></dd></div>
+<div><dt>Предел для этой цели</dt><dd><output data-result="ceiling">10</output></dd></div></dl>
+              <output class="model-explain" data-result="explain">Учитываются только первые 100% порога. Всё сверх не даёт базовой энергии.</output>
             </form>
             <p class="mechanic-note">Без округления игры, внешних множителей и ограничений конкретного умения. Не прогноз частоты CoC: GGG не указала размер удалённого скрытого множителя.</p>
             <p class="brief-meta">GGG: <a href="https://pathofexile2.com/community/post/683#skill-changes">Общие изменения умений ↗</a> · <a href="https://pathofexile2.com/community/post/683#spirit-skill-changes">Умения духа ↗</a></p>
@@ -329,13 +333,15 @@
           <article class="brief-card mechanic" id="mechanic-charges" data-source="primal-skill-changes:011 skill-changes:018 skill-changes:019">
             <h4>Колдующий тотем: что дают заряды энергии</h4>
             <p>Размещённое умение получает 20% больше урона за поглощённый заряд энергии вместо 10%. Тотемы расходуют ресурсы игрока и используют перезарядку его умения.</p>
-            <form class="patch-model" data-model="charges" aria-label="Колдующий тотем: что дают заряды энергии">
-              <div class="model-fields">
-              <label for="charges-charges">Сколько зарядов поглощено<input data-field id="charges-charges" name="charges" type="number" min="0" max="20" step="1" value="3" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Множитель только от зарядов</dt><dd><output for="charges-charges" data-result="damage">×1,3 → ×1,6</output></dd></div>
-              </dl>
+            <form class="patch-model" data-model="charges" aria-label="Колдующий тотем">
+              <div class="model-fields"><div class="model-range">
+                  <div class="range-heading"><label for="charges-charges">Поглощено зарядов энергии</label><output for="charges-charges" data-range-value="charges">3</output></div>
+                  <input data-field id="charges-charges" name="charges" type="range" min="0" max="12" step="1" value="3" data-unit="">
+                  <div class="range-ticks" aria-hidden="true"><span>0</span><span>6</span><span>12</span></div>
+                </div></div>
+
+              <dl class="model-outputs"><div><dt>Множитель только от зарядов</dt><dd><output data-result="damage">×1,3 → ×1,6</output></dd></div></dl>
+
             </form>
             <p class="mechanic-note">Не включает число Мрачных столпов, их отдельные коэффициенты и прочие модификаторы.</p>
             <p class="brief-meta">GGG: <a href="https://pathofexile2.com/community/post/683#primal-skill-changes">Природные умения ↗</a> · <a href="https://pathofexile2.com/community/post/683#skill-changes">Общие изменения умений ↗</a></p>
@@ -351,7 +357,7 @@
             <h4>Когда запускается перезарядка</h4>
             <p>Большинство умений запускают перезарядку при начале эффекта, а не при начале применения. Если применение прервали раньше, перезарядка не начинается. Если обойти перезарядку, её отсчёт теперь начинается заново.</p>
             <ol class="flow"><li>Начали применение</li><li>Эффект начался</li><li>Старт перезарядки</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-attack-time" data-source="skill-changes:002 quarterstaff-skill-changes:013">
             <h4>Добавленное время атаки вместо суммарного</h4>
@@ -363,14 +369,14 @@
             <h4>Движение внутри анимации умения</h4>
             <p>Персонаж лучше огибает препятствия. Если движение начинается вместе с умением и в прежнем направлении, скорость передвижения может увеличить начальную дистанцию. Высокая скорость применения, наоборот, может сократить дистанцию.</p>
             <p class="mechanic-note">Это не правило для рывков, телепортации и больших прыжков. Точные зависимости различаются у разных умений.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-ancestral" data-source="skill-changes:013 skill-changes:014 skill-changes:015 skill-changes:016">
             <h4>Усиленные предками удары</h4>
             <p>Появляются два предка, даже если цели пока нет. Они атакуют вскоре после игрока, каждый наносит на 50% меньше урона. Удары с поддержанием тоже можно усилить: предки поддерживают их вслед за игроком с ограничением на длительность.</p>
             <ol class="flow"><li>Усиленный удар игрока</li><li>Два предка</li><li>Следующие удары с задержкой</li></ol>
             <p class="mechanic-note">Предки не могут использовать умения с условием применения, например с требованием славы. Три удара по одной цели не гарантированы.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-wind" data-source="skill-changes:012 unique-items:394 unique-items:395 unique-items:396">
             <h4>Умения ветра и три стихийные поверхности</h4>
@@ -382,13 +388,13 @@
             <h4>У ряда срабатывающих умений больше нет затрат</h4>
             <p>Для перечисленных GGG врождённо срабатывающих умений и поддержек «0 маны» заменено на отсутствие затрат. На них больше не навешиваются добавленные затраты маны, жизни или свирепости.</p>
             <p class="mechanic-note">Это правило для списка в патчноуте, а не для любого триггера.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-fissures" data-source="skill-changes:021 skill-changes:022">
             <h4>Разломы могут ударить одну цель одновременно</h4>
             <p>Несколько отдельных расплавленных разломов под целью могут нанести по вторичной ударной волне каждый. Ветви считаются частью исходного разлома. Минимальный интервал вырос с 0,2 до 0,5 с; сами волны наносят на 70% меньше урона.</p>
             <ol class="flow"><li>Отдельные разломы под целью</li><li>Одновременные вторичные волны</li><li>Несколько попаданий</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-minions" data-source="skill-changes:023 skill-changes:028 player-changes:047">
             <h4>У приспешников важны тип и команда</h4>
@@ -398,13 +404,13 @@
           <article class="brief-card mechanic" id="mechanic-spectres" data-source="skill-changes:024 skill-changes:025 skill-changes:026">
             <h4>Призраки и приручённые звери: чары и добавленный урон</h4>
             <p>Поправили смешивание базового физического урона атаки с другими величинами. Чары и эффект добавленного урона к атакам ослабли, но у сильных приспешников отдельно восстановили масштабирование добавленного урона к атакам. Поэтому итог зависит от конкретного существа и типа урона.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-limits" data-source="skill-changes:030 skill-changes:031">
             <h4>Если объектов уже больше общего лимита</h4>
             <p>При новом применении игра теперь убирает столько старых объектов, сколько создала новых, а не сразу все лишние до лимита этого умения. Это важно при совмещении разных умений с общим лимитом. Тотемы уже работали так.</p>
             <p class="mechanic-note">Копию постоянного эффекта от предмета и от камня одновременно держать больше нельзя.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#skill-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-pustules" data-source="bow-skill-changes:009 bow-skill-changes:016 support-gem-changes:229">
             <h4>Пустулы растут от реально нанесённого урона ядом</h4>
@@ -417,13 +423,13 @@
             <h4>Носитель чумы: накопить и выпустить</h4>
             <p>Урон накапливается постепенно от активных ядов, которые вы наложили. Повторно усилить накопленный урон нельзя. Умение теперь накладывает некротический яд.</p>
             <ol class="flow"><li>Активные яды</li><li>Накопление урона</li><li>Некротический яд</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#spirit-skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#spirit-skill-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-doom" data-source="support-gem-changes:198">
             <h4>Обречённость срабатывает на убийстве</h4>
             <p>Роковой взрыв теперь срабатывает, когда убита цель под проклятием от усиленного умения. Окончание проклятия само по себе больше не запускает взрыв.</p>
             <ol class="flow"><li>Усиленное умение проклинает цель</li><li>Цель убита</li><li>Роковой взрыв</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#support-gem-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#support-gem-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-banners" data-source="spirit-skill-changes:001 tactician:001">
             <h4>Знамёна: свой лимит на каждый тип</h4>
@@ -434,7 +440,7 @@
           <article class="brief-card mechanic" id="mechanic-crossbow-loop" data-source="crossbow-skill-changes:018 crossbow-skill-changes:019 crossbow-skill-changes:020">
             <h4>Арбалет: нагрев и новые способы детонации</h4>
             <p>«Быстрый выстрел» не перегревается на максимальном жаре. Galvanic Rounds испускает цепные лучи при попадании; такой луч может подорвать «Штормовой болт». Его 30% больше урона относятся к взрыву от детонатора.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#crossbow-skill-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#crossbow-skill-changes">В патчноуте GGG</a></p>
           </article>
         </div>
       </details>
@@ -444,38 +450,36 @@
           <article class="brief-card mechanic" id="mechanic-ward" data-source="witch-hunter:001">
             <h4>Чародейский барьер: где новый потолок</h4>
             <p>Это Чародейский барьер Охотника на ведьм. Поглощение урона от стихий = 30% суммы брони и уклонения, но потолок снизился с 32 000 до 5 000.</p>
-            <form class="patch-model" data-model="ward" aria-label="Чародейский барьер: где новый потолок">
-              <div class="model-fields">
-              <label for="ward-defence">Броня + уклонение<input data-field id="ward-defence" name="defence" type="number" min="0" max="10000000" step="1" value="30000" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Предел поглощения урона от стихий</dt><dd><output for="ward-defence" data-result="absorbed">9 000 → 5 000</output></dd></div>
-                <div><dt>Сколько брони + уклонения осталось до нового потолка</dt><dd><output for="ward-defence" data-result="remaining">0</output></dd></div>
-              </dl>
-              <div class="model-bars" aria-hidden="true">
-                <label>0.5.5 <meter min="0" max="9000" value="9000"></meter></label>
-                <label>1.0 <meter min="0" max="9000" value="5000"></meter></label>
-              </div>
+            <form class="patch-model" data-model="ward" aria-label="Чародейский барьер">
+              <div class="model-fields"><label for="ward-defence">Броня + уклонение<input data-field id="ward-defence" name="defence" type="number" min="0" max="10000000" step="1" value="30000" required></label></div>
+              <div class="model-actions" aria-label="Примеры"><button type="button" data-set="defence" data-value="8000">8 000 · ниже потолка</button><button type="button" data-set="defence" data-value="16667">16 667 · новый потолок</button><button type="button" data-set="defence" data-value="30000">30 000 · сверх потолка</button></div><div class="model-bars" aria-hidden="true">
+                  <label>0.5.5 <meter min="0" max="9000" value="9000"></meter></label>
+                  <label>1.0 <meter min="0" max="9000" value="5000"></meter></label>
+                </div>
+              <dl class="model-outputs"><div><dt>Предел поглощения урона от стихий</dt><dd><output data-result="absorbed">9 000 → 5 000</output></dd></div></dl>
+              <output class="model-explain" data-result="explain">Новый барьер уже на потолке: дальнейший рост брони и уклонения его не увеличит.</output>
             </form>
             <p class="mechanic-note">Новый потолок достигается примерно при 16 667 брони + уклонения. Это не расчёт защиты персонажа от всех видов урона.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#witch-hunter">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#witch-hunter">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-nightguard" data-source="passive-skill-tree-changes:021">
             <h4>Embrace the Night: как работает Nightguard</h4>
             <p>Духа больше нет. Базовый максимум Nightguard равен 100 плюс 10 за уровень. Получаемый урон сначала резервирует Nightguard на 5 с, и только остаток идёт дальше к жизни или энергетическому щиту.</p>
-            <form class="patch-model" data-model="nightguard" aria-label="Embrace the Night: как работает Nightguard">
-              <div class="model-fields">
-              <label for="nightguard-level">Уровень персонажа<input data-field id="nightguard-level" name="level" type="number" min="1" max="100" step="1" value="80" required></label>
-              <label for="nightguard-hit">Получаемый урон<input data-field id="nightguard-hit" name="hit" type="number" min="0" max="10000000" step="1" value="1000" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Базовый максимум</dt><dd><output for="nightguard-level nightguard-hit" data-result="cap">900</output></dd></div>
-                <div><dt>Резервируется из Nightguard</dt><dd><output for="nightguard-level nightguard-hit" data-result="reserved">900</output></dd></div>
-                <div><dt>Остаток проходит дальше</dt><dd><output for="nightguard-level nightguard-hit" data-result="overflow">100</output></dd></div>
-              </dl>
+            <form class="patch-model" data-model="nightguard" aria-label="Nightguard: резерв и остаток урона">
+              <div class="model-fields"><div class="model-range">
+                  <div class="range-heading"><label for="nightguard-level">Уровень персонажа</label><output for="nightguard-level" data-range-value="level">80</output></div>
+                  <input data-field id="nightguard-level" name="level" type="range" min="1" max="100" step="1" value="80" data-unit="">
+                  <div class="range-ticks" aria-hidden="true"><span>1</span><span>50</span><span>100</span></div>
+                </div>
+<label for="nightguard-hit">Получаемый урон<input data-field id="nightguard-hit" name="hit" type="number" min="0" max="10000000" step="1" value="1000" required></label></div>
+              <div class="model-actions" aria-label="Примеры"><button type="button" data-set="hit" data-value="300">300 урона</button><button type="button" data-set="hit" data-value="1000">1 000 урона</button></div>
+              <dl class="model-outputs"><div><dt>Базовый максимум</dt><dd><output data-result="cap">900</output></dd></div>
+<div><dt>Резервируется из Nightguard</dt><dd><output data-result="reserved">900</output></dd></div>
+<div><dt>Остаток проходит дальше</dt><dd><output data-result="overflow">100</output></dd></div></dl>
+
             </form>
             <p class="mechanic-note">Одно событие при полностью свободном Nightguard. Подряд полученные удары делят оставшийся резерв.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#passive-skill-tree-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#passive-skill-tree-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-duelist-shadow" data-source="new-class-the-duelist:002 new-class-the-duelist:003 new-class-the-duelist:004 new-class-the-shadow:002 new-class-the-shadow:003 new-class-the-shadow:004 other-new-skills:001">
             <h4>Дуэлянт, Тень и новые камни</h4>
@@ -486,24 +490,24 @@
             <h4>Маг крови: три разных цикла</h4>
             <p>Dominate проклинает область и временно обращает погибших монстров в союзников. Exsanguinate поражает цепляющимися кровавыми жгутами и накладывает Осквернённую кровь. Blood Reservoir запасает часть жизни, восстановленной похищением, и выпускает запас уроном вокруг.</p>
             <ol class="mechanic-options"><li>Проклятие → призыв</li><li>Попадание → Осквернённая кровь</li><li>Похищение жизни → запас → выпуск</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#blood-mage">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#blood-mage">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-infernalist" data-source="infernalist:001 infernalist:002 infernalist:003 infernalist:004 infernalist:005 infernalist:006 infernalist:007 infernalist:008">
             <h4>Инферналист: огненная мана и три договора</h4>
             <p>Pyromantic Pact добавляет затраты от максимума маны и добавочный урон огнём от текущей маны для чар без поддержания; обе величины удваиваются при высокой мане. У договоров разные ресурсы и получатели бонусов.</p>
             <ol class="mechanic-options"><li>Beidat: мана → больше урона чарами</li><li>Ghorr: жизнь → больше постепенного урона</li><li>K’Tash: энергощит → больше урона приспешников</li></ol>
             <p class="mechanic-note">У Beidat при применении приносятся в жертву ваши приспешники-нежить. У K’Tash прерывается перезарядка энергощита. Адский пёс больше не спутник и по команде бросается к цели и взрывается.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#infernalist">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#infernalist">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-chayula" data-source="acolyte-of-chayula:001 acolyte-of-chayula:002 acolyte-of-chayula:003 acolyte-of-chayula:004 acolyte-of-chayula:005 acolyte-of-chayula:006">
             <h4>Служитель Чаюлы: обмен местами с Хранителем</h4>
             <p>Keeper of the Flame использует вставленные атаки боевым посохом. Dreamer’s Path переносит персонажа на его место и взрывает оставленное тело. Unravelling предлагает прежний вариант или одну из трёх новых связок урона хаосом: заморозка, горючесть и поджог либо шанс шока.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#acolyte-of-chayula">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#acolyte-of-chayula">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-tree-gear-rules" data-source="passive-skill-tree-changes:016 passive-skill-tree-changes:017 passive-skill-tree-changes:018 passive-skill-tree-changes:020">
             <h4>Четыре новых правила дерева</h4>
             <p>Emergency Aid: спутник при малом запасе жизни использует ваш флакон жизни. Trarthan Ingenuity: гранаты работают с любым боевым оружием в основной руке и требуют 10 зарядов флакона маны. Arcane Archery: можно держать лук и жезл вместе, но бонусы жезла уменьшены на 50%. Indomitable Will использует максимум маны вместо максимума энергощита для соответствующих модификаторов порогов.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#passive-skill-tree-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#passive-skill-tree-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-parry" data-source="passive-skill-tree-changes:024 skill-changes:029">
             <h4>Dance with Death: зачем ловить первые полсекунды</h4>
@@ -514,17 +518,17 @@
           <article class="brief-card mechanic" id="mechanic-sprint-low-life" data-source="passive-skill-tree-changes:022 passive-skill-tree-changes:023">
             <h4>Спринт и бонус при малом запасе жизни</h4>
             <p>«Непоколебимая стойка»: лёгкого оглушения нет, при попадании в спринте вместо немедленного сильного оглушения накапливается 35% его шкалы, бонус спринта вдвое меньше. «Вдохновение болью»: попадание врага при малом запасе жизни даёт 20% больше урона на 8 с, но входящие попадания имеют 50% больше бонуса критического урона.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#passive-skill-tree-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#passive-skill-tree-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-ritualist" data-source="ritualist:001">
             <h4>Ритуалист: Осквернённая кровь становится источником взрыва</h4>
             <p>Blood Boil наносит физический урон за секунду, пропорциональный крови на цели. Когда цель умирает, взрывы накладывают Осквернённую кровь на окружающих врагов в размере 2% максимума жизни погибшей цели.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#ritualist">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#ritualist">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-invoker" data-source="invoker:003 invoker:005">
             <h4>Заклинатель стихий: атака вместо чар</h4>
             <p>«Выход стихии» теперь атака; его варианты преобразуют физический урон полностью в огонь, молнию или холод. Unbound Avatar позволяет всему наносимому урону участвовать в наложении перечисленных стихийных состояний.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#invoker">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#invoker">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-revised-summons" data-source="warbringer:003 warbringer:004 warbringer:005 warbringer:006 warbringer:007 abyssal-lich:001 abyssal-lich:008 spirit-walker:009">
             <h4>Новые роли у призывов классов восхождения</h4>
@@ -539,34 +543,29 @@
           <article class="brief-card mechanic" id="mechanic-fractures" data-source="item-changes:013 item-changes:014">
             <h4>Раскалывающая сфера: считаются только раскалываемые свойства</h4>
             <p>На редком предмете теперь нужно минимум четыре свойства, которые можно расколоть. Осквернённые свойства не подходят. Четыре свойства вообще — уже недостаточное условие.</p>
-            <form class="patch-model" data-model="fractures" aria-label="Раскалывающая сфера: считаются только раскалываемые свойства">
-              <div class="model-fields">
-              <label for="fractures-total">Всего свойств на редком предмете<input data-field id="fractures-total" name="total" type="number" min="0" max="12" step="1" value="4" required></label>
-              <label for="fractures-eligible">Из них можно расколоть<input data-field id="fractures-eligible" name="eligible" type="number" min="0" max="12" step="1" value="3" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Порог 0.5.5</dt><dd><output for="fractures-total fractures-eligible" data-result="usable">Да, по старому условию</output></dd></div>
-                <div><dt>Порог 1.0</dt><dd><output for="fractures-total fractures-eligible" data-result="revised">Нет</output></dd></div>
-              </dl>
-            </form>
+            <table class="breakpoint-table">
+              <caption>Примеры для редкого предмета</caption>
+              <thead><tr><th scope="col">Свойств всего</th><th scope="col">Из них раскалываются</th><th scope="col">Порог 1.0</th></tr></thead>
+              <tbody><tr><th scope="row">4</th><td>3</td><td>Не пройден</td></tr><tr><th scope="row">4</th><td>4</td><td>Пройден</td></tr><tr><th scope="row">5</th><td>4</td><td>Пройден</td></tr></tbody>
+            </table>
             <p class="mechanic-note">Проверяется только новый порог, не все возможные ограничения на применение валюты.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-flux" data-source="item-changes:012">
             <h4>Преобразующие расплавы меняют одно свойство</h4>
             <p>Холодный, огненный, электрический или пустотный расплав выбирает одно случайное свойство и преобразует его в свой тип. Больше нельзя получить им несколько свойств одного типа на одном предмете.</p>
             <ol class="flow"><li>Случайное свойство</li><li>Одно преобразование</li><li>Один результат этого типа</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-fractured-quality" data-source="item-changes:015">
             <h4>Качество как расколотое свойство</h4>
             <p>Essence of the Breach теперь даёт +20% к максимуму качества расколотым свойством. Это изменение потолка, не автоматическая прибавка к текущему качеству.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-runes" data-source="item-changes:016 item-changes:017 item-changes:018">
             <h4>Руны Aldur’s Legacy привязаны к ячейке</h4>
             <p>Теперь их нельзя вставить назад в тот уникальный предмет, из которого они получены, или в татуировки мастера единоборств. Уже нанесённые привязанные руны можно вернуть командой /reclaimsocketboundtattooedrunes.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-shields" data-source="item-changes:051 item-changes:052 skill-changes:029">
             <h4>Targe даёт парирование, а не поднятие щита</h4>
@@ -576,13 +575,13 @@
           <article class="brief-card mechanic" id="mechanic-casters" data-source="item-changes:002 item-changes:003 item-changes:004 item-changes:005 item-changes:006 item-changes:007 item-changes:008">
             <h4>Снаряжение для чар: префиксы вместо суффиксов</h4>
             <p>Бонус уровней камней чар переехал в префиксы с новыми пределами. Бывшие префиксы на увеличение урона теперь дают «больше урона»: это отдельный множитель, а не прибавка к сумме увеличений. Точные значения и новые суффиксы GGG ещё не перечислила.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-weapon-crit" data-source="item-changes:123 item-changes:125 item-changes:126 item-changes:148">
             <h4>Крит на новом оружии зависит от базы</h4>
             <p>Локальный модификатор критического удара нового боевого оружия умножает его базовый шанс: первый ранг даёт 57–66% увеличения вместо плоских +4,41–5 п. п. Старые предметы не меняются. Перчатки могут получить шанс крита; на самоцветах свойство больше не выпадает.</p>
             <p class="mechanic-note">Пример без других модификаторов: на базе 8% локальные 60% увеличения дают 12,8%.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#item-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-flasks" data-source="player-changes:016 player-changes:025 passive-skill-tree-changes:031 passive-skill-tree-changes:034 item-changes:152 item-changes:154">
             <h4>Флаконы: бонус может пережить восстановление ресурса</h4>
@@ -602,36 +601,29 @@
         <summary>Лига, Атлас и прогресс</summary>
         <div class="mechanic-grid">
           <article class="brief-card mechanic" id="mechanic-atlas" data-source="endgame-changes:001 endgame-changes:002 endgame-changes:003">
-            <h4>Основное дерево Атласа: сколько осталось</h4>
+            <h4>Основное дерево Атласа: где взять очки</h4>
             <p>Для полного распределения достаточно 75 очков. Их дают отмеченные карты и цели заданий в крепости. Можно пропускать часть карт: доступных очков больше, чем требуется.</p>
-            <form class="patch-model" data-model="atlas" aria-label="Основное дерево Атласа: сколько осталось">
-              <div class="model-fields">
-              <label for="atlas-points">Уже получено очков основного дерева<input data-field id="atlas-points" name="points" type="number" min="0" max="500" step="1" value="50" required></label>
-              </div>
-              <dl class="model-outputs">
-                <div><dt>Сколько ещё нужно для полного дерева</dt><dd><output for="atlas-points" data-result="left">25</output></dd></div>
-              </dl>
-            </form>
+            <ol class="flow"><li>Отмеченные карты и цели заданий</li><li>75 очков основного дерева</li><li>Оставшиеся карты необязательны для очков</li></ol>
             <p class="mechanic-note">Отдельные деревья механик не входят в расчёт. За победу над ключевым боссом лиги теперь 3 очка его дерева, а не 6. Экспедиция — исключение.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-army" data-source="conquerors-of-wraeclast-league:001 conquerors-of-wraeclast-league:002 conquerors-of-wraeclast-league:003 conquerors-of-wraeclast-league:004 conquerors-of-wraeclast-league:005 conquerors-of-wraeclast-league:006">
             <h4>Завоеватели Рэкласта: откуда берутся войска</h4>
             <p>В кампании собираете припасы и возвращаетесь к Варрику. На новых заданиях нанимаете бойцов. В эндгейме основываете крепость, выбираете фракцию и задействуете войска в осадах.</p>
             <ol class="flow"><li>Припасы и задания</li><li>Набор собственных войск</li><li>Фракция и крепость</li><li>Осады</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#conquerors-of-wraeclast-league">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#conquerors-of-wraeclast-league">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-commanders" data-source="conquerors-of-wraeclast-league:008 conquerors-of-wraeclast-league:009">
             <h4>Командиры: карты проходят войска</h4>
             <p>Назначаете командиру войска и отдаёте камни пути. Командир отправляет армию на карты, а та собирает награды. GGG описала цикл, но не дала формулу времени или доходности.</p>
             <ol class="flow"><li>Войска + камень пути</li><li>Командир отправляет армию</li><li>Армия проходит карту и собирает награды</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#conquerors-of-wraeclast-league">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#conquerors-of-wraeclast-league">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-factions" data-source="conquerors-of-wraeclast-league:007 conquerors-of-wraeclast-league:010 conquerors-of-wraeclast-league:011">
             <h4>Казна замка и общая война фракций</h4>
             <p>После сюжетной цепочки эндгейма открывается общая война за замки. Замки вашей фракции могут стать отправной точкой Атласа. Казна содержит новый расходник: перековка заменяет нежелательные свойства случайными расколотыми, которые сохраняются при дальнейшем крафте.</p>
             <ol class="flow"><li>Захват замка</li><li>Казна и материалы</li><li>Расколотые свойства остаются на предмете</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#conquerors-of-wraeclast-league">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#conquerors-of-wraeclast-league">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-league-progress" data-source="conquerors-of-wraeclast-league:012 conquerors-of-wraeclast-league:013 conquerors-of-wraeclast-league:014 conquerors-of-wraeclast-league:015 content-update-100-path-of-exile-2-full-release:001">
             <h4>Испытания лиги, Hardcore и ранний доступ</h4>
@@ -642,27 +634,27 @@
             <h4>Духи Азмири в Атласе</h4>
             <p>С Secrets of the Azmeri, убив одержимого монстра, игрок получает одного невысвобождённого духа: 0,5 с на каждые 10 усиления. Максимум усиления духов уменьшается на 50%, два духа на игроке от этого эффекта не складываются. Шанс высвобождения по-прежнему делится между духами в монстре.</p>
             <ol class="flow"><li>Одержимый монстр погибает</li><li>Один невысвобождённый дух</li><li>Игрок временно одержим</li></ol>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-essence" data-source="endgame-changes:009">
             <h4>Archaic Corruption оскверняет сущность, не монстра</h4>
             <p>Вариант Атласа у Дориани теперь добавляет 13% шанса осквернить сущность ещё раз. Это не бонус «осквернённый монстр» и не гарантированный второй результат.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-fragments" data-source="endgame-changes:004">
             <h4>Пять фрагментов: важен источник шанса</h4>
             <p>Шанс этих фрагментов по-прежнему масштабируется шансом на камне пути, но не свойством планшета на большее число камней пути в области. Это Ancient Crisis Fragment, Faded Crisis Fragment, Weathered Crisis Fragment, Origin Cradle и Origin Spark.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-map-risk" data-source="endgame-changes:005">
             <h4>Смерть может закрыть попытку карты</h4>
             <p>The Jade Isles, Sacred Reservoir, Derelict Mansion, Sealed Vault, The Patriarch Halls и The Matriarch Halls теперь можно провалить. При смерти повторить эту попытку карты нельзя.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#endgame-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-league-systems" data-source="league-changes:001 league-changes:003 league-changes:004 league-changes:007 league-changes:008 league-changes:009">
             <h4>Бездна, Делириум, Ритуал и Экспедиция</h4>
             <p>Знамения Пустоты Аманаму больше не гарантированы; знамения Бездны имеют меньший базовый шанс, зато зависят от количества предметов. Обломки Симулякра могут выпадать до окончания встречи. В Ритуале убрали четыре знамения и разделили редкость типов амулетов. После босса Экспедиции в руинах Кингсмарша можно быстро вернуться на корабль.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#league-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#league-changes">В патчноуте GGG</a></p>
           </article>
           <article class="brief-card mechanic" id="mechanic-campaign" data-source="the-complete-six-act-campaign:001 the-complete-six-act-campaign:005 quest-changes:001 quest-changes:002">
             <h4>Возврат в кампанию после раннего доступа</h4>
@@ -672,7 +664,7 @@
           <article class="brief-card mechanic" id="mechanic-interface" data-source="user-interface-changes:004 user-interface-changes:005 user-interface-changes:009 user-interface-changes:012 user-interface-changes:016">
             <h4>Где посмотреть, как работают новые связки</h4>
             <p>В окне умений можно выбрать умение от поддержки и посмотреть его характеристики. На паузе доступны инвентарь, персонаж, умения и подсказки эффектов. Повторное применение валюты опустошает целую стопку, затем берёт следующую, начиная с последних добавленных.</p>
-            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#user-interface-changes">В патчноуте GGG ↗</a></p>
+            <p class="brief-meta"><a href="https://pathofexile2.com/community/post/683#user-interface-changes">В патчноуте GGG</a></p>
           </article>
         </div>
       </details>

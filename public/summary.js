@@ -13,7 +13,9 @@ const mechanics = {
       rate: interval(oldRate, newRate),
       total: interval(...totals),
       chart: totals,
-      uptime: interval(Math.min(seconds, 5), Math.min(seconds, 8), " с"),
+      explain: seconds >= 8 ? "Оба эффекта закончились."
+        : seconds >= 5 ? "Кровотечение 0.5.5 уже закончилось, в 1.0 оно продолжается до 8-й секунды."
+        : "Оба эффекта ещё наносят урон. Старый заканчивается на 5 с, новый на 8 с.",
     };
   },
   ward({ defence }) {
@@ -22,7 +24,9 @@ const mechanics = {
     return {
       absorbed: interval(...limits),
       chart: limits,
-      remaining: scalar(Math.max(0, Math.ceil(5000 / .30) - defence)),
+      explain: limits[1] >= 5000
+        ? "Новый барьер уже на потолке: дальнейший рост брони и уклонения его не увеличит."
+        : `До нового потолка ещё ${scalar(Math.ceil(5000 / .30 - defence))} брони и уклонения.`,
     };
   },
   derange({ intelligence, mana }) {
@@ -33,18 +37,23 @@ const mechanics = {
     };
   },
   blood({ life, blood, hit }) {
-    const reserve = Math.min(blood, life / 2);
+    const cap = life / 2;
+    const reserve = Math.min(blood, cap);
     const spent = Math.min(reserve, hit);
-    return { reserve: scalar(reserve), total: scalar(hit + spent), spent: scalar(spent), left: scalar(reserve - spent) };
-  },
-  opening({ rarity, life }) {
-    const cutoff = { normal: 65, magic: 80, rare: 90, unique: 95 }[rarity];
-    return { threshold: scalar(cutoff, "%"), eligible: life >= cutoff ? "Да" : "Нет" };
+    const capped = reserve < blood
+      ? `${scalar(blood - reserve)} крови не поместилось.`
+      : "Вся кровь помещается.";
+    return {
+      cap: scalar(cap),
+      reserve: scalar(reserve),
+      total: `${scalar(hit)} + ${scalar(spent)} = ${scalar(hit + spent)}`,
+      explain: `${capped} Удар списал ${scalar(spent)} крови, осталось ${scalar(reserve - spent)}.`,
+    };
   },
   freeze({ rarity, spent }) {
     const count = { normal: 1, magic: 1, rare: 2, unique: 3 }[rarity];
     const left = Math.max(0, count - spent);
-    return { charges: scalar(count), left: scalar(left), effect: left > 0 ? "Ещё действует" : "Снята" };
+    return { limit: count, remaining: left, left: scalar(left), effect: left > 0 ? "Ещё действует" : "Снята" };
   },
   weakness({ stacks, increase }) {
     const addedBefore = Math.min(stacks, 20) * (1 + increase / 100);
@@ -55,16 +64,13 @@ const mechanics = {
     return { cap: scalar(cap), reserved: scalar(Math.min(cap, hit)), overflow: scalar(Math.max(0, hit - cap)) };
   },
   energy({ threshold, power }) {
-    return { base: scalar(Math.min(threshold, 100) / 100 * power), ceiling: scalar(power) };
-  },
-  fractures({ total, eligible }) {
     return {
-      usable: total >= 4 ? "Да, по старому условию" : "Нет",
-      revised: Math.min(total, eligible) >= 4 ? "Да, по новому условию" : "Нет",
+      base: scalar(Math.min(threshold, 100) / 100 * power),
+      ceiling: scalar(power),
+      explain: threshold > 100
+        ? "Учитываются только первые 100% порога. Всё сверх не даёт базовой энергии."
+        : "До 100% порога базовая энергия растёт вместе с этим процентом.",
     };
-  },
-  atlas({ points }) {
-    return { left: scalar(Math.max(0, 75 - points)) };
   },
   charges({ charges }) {
     return { damage: [1 + .1 * charges, 1 + .2 * charges].map((value) => "×" + number.format(value)).join(" → ") };
@@ -93,11 +99,30 @@ function bindModel(form) {
   }
 
   const fields = [...form.querySelectorAll("[data-field]")];
+  const byName = new Map(fields.map((control) => [control.name, control]));
   const outputs = [...form.querySelectorAll("[data-result]")];
+  const ranges = [...form.querySelectorAll("[data-range-value]")];
+  const pips = [...form.querySelectorAll(".freeze-pips span")];
+  const step = form.querySelector("[data-step]");
+  let limit = 0;
   const bars = [...form.querySelectorAll(".model-bars meter")];
   const render = () => {
     const values = fields.map((control) => [control.name, readInput(control)]);
     const result = values.some(([, value]) => value === null) ? null : evaluate(Object.fromEntries(values));
+
+    for (const output of ranges) {
+      const field = byName.get(output.dataset.rangeValue);
+      output.value = scalar(field.valueAsNumber, field.dataset.unit);
+    }
+
+    if (step) {
+      limit = result?.limit ?? 0;
+      step.disabled = !result?.remaining;
+      pips.forEach((pip, index) => {
+        pip.hidden = index >= limit;
+        pip.classList.toggle("used", index >= (result?.remaining ?? 0));
+      });
+    }
 
     for (const output of outputs) {
       output.value = result?.[output.dataset.result] ?? "—";
@@ -114,7 +139,27 @@ function bindModel(form) {
   };
 
   form.addEventListener("input", render);
-  form.addEventListener("change", render);
+  form.addEventListener("change", (event) => {
+    const reset = byName.get(event.target.dataset.reset);
+    if (reset) {
+      reset.value = "0";
+    }
+    render();
+  });
+  form.addEventListener("click", (event) => {
+    const preset = event.target.closest("button[data-set]");
+    const set = preset && byName.get(preset.dataset.set);
+    if (set) {
+      set.value = preset.dataset.value;
+      render();
+    }
+
+    if (step && event.target.closest("button") === step) {
+      const field = byName.get(step.dataset.step);
+      field.value = Math.min(limit, Number(field.value) + 1);
+      render();
+    }
+  });
   form.addEventListener("submit", (event) => event.preventDefault());
   render();
 }
