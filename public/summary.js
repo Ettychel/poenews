@@ -13,6 +13,7 @@ const mechanics = {
       rate: interval(oldRate, newRate),
       total: interval(...totals),
       chart: totals,
+      chartMax: newRate * 8,
       explain: seconds >= 8 ? "Оба эффекта закончились."
         : seconds >= 5 ? "Кровотечение 0.5.5 уже закончилось, в 1.0 оно продолжается до 8-й секунды."
         : "Оба эффекта ещё наносят урон. Старый заканчивается на 5 с, новый на 8 с.",
@@ -130,7 +131,7 @@ function bindModel(form) {
 
     if (bars.length) {
       const chart = result?.chart ?? [];
-      const max = Math.max(1, ...chart);
+      const max = Math.max(1, result?.chartMax ?? 0, ...chart);
       bars.forEach((meter, index) => {
         meter.max = max;
         meter.value = chart[index] ?? 0;
@@ -164,7 +165,42 @@ function bindModel(form) {
   render();
 }
 
+async function bindSummaryLinks() {
+  const script = document.getElementById("summary-links");
+  const resource = script
+    ? JSON.parse(script.textContent)
+    : await fetch("./patch-notes-editorial.json").then(response => response.ok ? response.json() : null).catch(() => null);
+  const links = resource?.summaryLinks;
+  if (!links) return;
+  const atlas = document.body.dataset.patchReader || "./patch.html";
+  const formatter = new Intl.NumberFormat("ru-RU");
+  for (const [id, { points }] of Object.entries(links)) {
+    const article = document.getElementById(id);
+    if (!article || !points.length) continue;
+    const nav = document.createElement("nav");
+    nav.className = "brief-patch-links";
+    nav.setAttribute("aria-label", "Точные пункты патчноута");
+    const leading = document.createElement("span");
+    leading.textContent = "В патчноуте";
+    nav.append(leading);
+    for (const [index, point] of points.entries()) {
+      const [scope, ordinal] = point.split(":");
+      const section = resource.sectionTitles?.[scope] ?? scope.replaceAll("-", " ");
+      const link = document.createElement("a");
+      link.href = atlas + "#change-" + point;
+      link.textContent = points.length === 1 ? "К точной правке ↓" : formatter.format(index + 1);
+      link.title = section + " · " + ordinal;
+      link.setAttribute("aria-label", section + ", пункт " + Number(ordinal));
+      nav.append(link);
+    }
+    const meta = Array.from(article.querySelectorAll(".brief-meta")).at(-1);
+    if (meta) meta.before(nav);
+    else article.append(nav);
+  }
+}
+
 if (typeof document !== "undefined") {
+  void bindSummaryLinks();
   for (const form of document.querySelectorAll("form[data-model]")) {
     bindModel(form);
   }

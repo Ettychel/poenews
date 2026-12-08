@@ -1,0 +1,114 @@
+.p-compare {
+  --p-compare-grid: minmax(0, .85fr) minmax(0, 2fr);
+  --p-compare-pair: minmax(0, 1fr) minmax(125px, .75fr);
+  color: var(--ink);
+  margin: 22px 0 0;
+  min-width: 0;
+}
+.p-compare-heading { margin: 0 0 16px; }
+.p-compare-heading h2 {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font: 500 clamp(24px, 3vw, 35px)/1.15 Georgia, serif;
+}
+.p-compare-heading p { max-width: 64ch; margin: 0; color: var(--muted); font-size: .9rem; }
+.p-compare-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px 12px;
+}
+.p-compare-select { display: flex; flex-direction: column; min-width: 0; gap: 5px; font-size: .78rem; color: var(--muted); }
+.p-compare-select select, .p-compare-more {
+  min-height: 36px;
+  padding: 6px 9px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 500 .85rem/1.3 system-ui, sans-serif;
+  min-width: 0;
+  max-width: 100%;
+}
+.p-compare-select select:focus-visible, .p-compare-more:focus-visible,
+.p-compare details > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.p-compare-count {
+  margin: 12px 0 7px;
+  color: var(--muted);
+  font: 500 .75rem/1.3 system-ui, sans-serif;
+}
+.p-compare-columns {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.14fr) minmax(125px, .86fr);
+  gap: 18px;
+  padding: 9px 14px;
+  color: var(--muted);
+  background: #171612;
+  font: 600 .72rem/1.3 system-ui, sans-serif;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+.p-compare-columns[hidden] { display: none; }
+.p-compare-group-list { border: 1px solid var(--line); border-radius: 0 0 5px 5px; }
+.p-compare-group-list > .empty { margin: 12px; }
+.p-compare-row {
+  display: grid;
+  grid-template-columns: var(--p-compare-grid);
+  gap: 18px;
+  background: var(--panel);
+  padding: 13px 14px;
+}
+.p-compare-row + .p-compare-row { border-top: 1px solid var(--line); }
+.p-compare-row:first-child { border-radius: 3px 3px 0 0; }
+.p-compare-row:last-child { border-radius: 0 0 3px 3px; }
+.p-compare-identity, .p-compare-content { min-width: 0; overflow-wrap: anywhere; }
+.p-compare-identity h3 {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.p-compare-icon { flex: 0 0 auto; object-fit: contain; }
+.p-compare-alt, .p-compare-tags {
+  color: var(--muted);
+  margin: 4px 0 0;
+  font-size: .76rem;
+  line-height: 1.35;
+}
+.p-compare-identity .p-badge { margin-top: 5px; }
+.p-compare-identity .p-kind-mixed { color: #dec68d; }
+.p-compare-metric {
+  display: grid;
+  grid-template-columns: var(--p-compare-pair);
+  align-items: baseline;
+  padding: 5px 0;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.p-compare-metric:first-child { padding-top: 1px; }
+.p-compare-parameter { font-size: 13px; line-height: 1.4; }
+.p-compare-values { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px .45em; font-variant-numeric: tabular-nums; font-size: .86rem; }
+.p-compare-before { color: var(--muted); }
+.p-compare-after { color: var(--gold); text-decoration: none; font-weight: 650; }
+.p-compare-arrow { color: var(--muted); }
+.p-compare-excerpt { margin: 0; font-size: .88rem; line-height: 1.45; }
+.p-compare-notes { margin-top: 8px; }
+.p-compare-notes > summary, .p-compare-original > summary { cursor: pointer; color: var(--gold); font-size: .78rem; width: fit-content; }
+.p-compare-original { margin-top: 6px; }
+.p-compare-original > summary { color: var(--muted); }
+.p-compare-note { border-left: 1px solid var(--line); padding-left: 9px; margin-top: 9px; }
+.p-compare-note p { margin: 5px 0 0; font-size: .84rem; line-height: 1.5; }
+.p-compare-note-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; color: var(--muted); font-size: .76rem; }
+.p-compare-more { display: block; margin: 12px auto 0; }
+.p-compare-more[hidden] { display: none; }
+@media (max-width: 700px) {
+  .p-compare-columns { display: none; }
+  .p-compare-group-list { border-radius: 5px; }
+  .p-compare-row { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 10px 11px; }
+  .p-compare-metric { grid-template-columns: minmax(0, 1fr) minmax(100px, .7fr); gap: 7px; }
+  .p-compare-identity .p-badge, .p-compare-tags { display: inline-block; }
+  .p-compare-tags { margin-left: 7px; }
+}

@@ -1,4 +1,5 @@
 import { createSearch } from "./search.js";
+import { buildReadingSections } from "./patch-sections.js";
 
 const byId = (id) => document.getElementById(id);
 const state = new URLSearchParams(location.search);
@@ -7,7 +8,8 @@ const OFFICIAL_PATCH = "https://pathofexile2.com/community/post/683";
 const changeKinds = { "":"Все типы",new:"Новое",buff:"Усиления",nerf:"Ослабления",closed:"Закрытые абузы",rework:"Переработки",fix:"Исправления",index:"Указатель" };
 const pageSize = 32;
 let category = state.get("category") ?? "", kind = state.get("kind") ?? "", limit = pageSize;
-let view = state.get("view") === "index" || kind === "index" ? "index" : "summary";
+let view = state.get("view") === "index" || kind === "index" ? "index"
+  : category || kind || state.get("q") || state.get("view") === "summary" ? "summary" : "reading";
 if(kind==="index") kind="";
 query.value = state.get("q") ?? "";
 function el(tag, value, className) {
@@ -22,7 +24,8 @@ function badge(label,tone){const b=el("span",label,"tag");b.dataset.tone=tone;re
 function updateURL(){
   const url = new URL(location.href);
   url.searchParams.delete("source");
-  for(const [k,v] of Object.entries({q:query.value.trim(),category,kind,view:view==="index"?"index":""})) {
+  if (view !== "reading" && url.hash.startsWith("#patch-")) url.hash = "";
+  for(const [k,v] of Object.entries({q:query.value.trim(),category,kind,view:view==="reading"?"":view})) {
     if(v) url.searchParams.set(k,v); else url.searchParams.delete(k);
   }
   if(location.protocol !== "file:") history.replaceState(null,"",url);
@@ -88,6 +91,99 @@ function draw(data,indexData,aliases) {
     }
     byId("overview").append(card);
   }
+  const sections = buildReadingSections(sectionAnchors, summary, catalog);
+  const reading = byId("patch-reading");
+  const searchResults = byId("search-results");
+  const readingButton = byId("show-reading");
+  const readingNav = byId("patch-toc");
+  const sectionId = (id) => "patch-" + id;
+
+  function tocRows(nodes) {
+    const list = el("ul", null, "patch-toc-list");
+    for (const section of nodes) {
+      const item = el("li");
+      const link = el("a", section.title);
+      link.href = "#" + sectionId(section.id);
+      if (section.children.length) {
+        const children = el("details");
+        const summary = el("summary", "Подразделы");
+        summary.setAttribute("aria-label", "Подразделы: " + section.title);
+        children.append(summary, tocRows(section.children));
+        item.append(link, children);
+      } else {
+        item.append(link);
+      }
+      list.append(item);
+    }
+    return list;
+  }
+
+  function readingSection(section, level = 2) {
+    const panel = el("section", null, level === 2 ? "patch-section" : "patch-subsection");
+    const id = sectionId(section.id);
+    panel.id = id;
+    panel.tabIndex = -1;
+    const header = el("header", null, "patch-section-header");
+    const title = el("h" + level, section.title);
+    title.id = id + "-title";
+    panel.setAttribute("aria-labelledby", title.id);
+    header.append(title, makeLink("Раздел у GGG ↗", OFFICIAL_PATCH + "#" + section.id, "patch-source"));
+    panel.append(header);
+
+    const cards = section.cards.map((row) => rowCard(row, level + 1));
+    if (cards.length) panel.append(...cards);
+    if (!cards.length && !section.children.length) {
+      panel.append(el("p", section.names.length
+        ? "Точный текст изменений — в разделе GGG."
+        : "Изменения перечислены в разделе GGG.", "patch-source-note"));
+    }
+    if (section.names.length) {
+      const names = el("details", null, "patch-names");
+      names.append(el("summary", "Упоминания в этом разделе"));
+      const list = el("ul");
+      for (const row of section.names) {
+        const item = el("li");
+        item.append(makeLink(row.title, OFFICIAL_PATCH + "#" + section.id));
+        list.append(item);
+      }
+      names.append(list);
+      panel.append(names);
+    }
+    for (const child of section.children) panel.append(readingSection(child, level + 1));
+    return panel;
+  }
+
+  function showReading() {
+    const active = view === "reading";
+    reading.hidden = !active;
+    byId("reading-layout").hidden = !active;
+    searchResults.hidden = active;
+    readingButton.setAttribute("aria-pressed", String(active));
+    byId("show-search").setAttribute("aria-pressed", String(!active));
+    if (active && !reading.hasChildNodes()) {
+      readingNav.append(tocRows(sections));
+      reading.append(...sections.map((section) => readingSection(section)));
+    }
+    return active;
+  }
+
+  function revealSection() {
+    if (!location.hash.startsWith("#patch-")) return;
+    if (view !== "reading") {
+      view = "reading";
+      reset();
+    }
+    const target = byId(location.hash.slice(1));
+    if (target) {
+      for (const link of readingNav.querySelectorAll("a")) {
+        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      target.focus({preventScroll:true});
+      target.scrollIntoView();
+    }
+  }
+
   function setButtons() {
     const sidebar=byId("categories");
     const currentRows=view==="index"?catalog:summary;
@@ -105,12 +201,13 @@ function draw(data,indexData,aliases) {
       button.addEventListener("click",()=>{kind=key;reset();});group.append(button);
     }
   }
-  function rowCard(row) {
-    const article=el("article",null,"entry");article.id=row.id;
+  function rowCard(row, readingHeading = 0) {
+    const inReading = readingHeading > 0;
+    const article=el("article",null,"entry");article.id=inReading?"reading-"+row.id:row.id;
     const head=el("div",null,"entry-head");
-    head.append(badge(names.get(row.category)??row.category,"category"));
-    if(row.kind!=="index")head.append(badge(changeKinds[row.kind],row.kind));
-    head.append(el("h3",row.title));
+    if (!inReading) head.append(badge(names.get(row.category)??row.category,"category"));
+    if(!inReading && row.kind!=="index")head.append(badge(changeKinds[row.kind],row.kind));
+    head.append(el("h" + (readingHeading || 3), row.title));
     article.append(head);
     if(row.text)article.append(el("p",row.text));
     if(row.delta?.length) {
@@ -127,12 +224,13 @@ function draw(data,indexData,aliases) {
       });
       article.append(jump);
     }
-    if(row.url)article.append(makeLink("Раздел в патчноуте GGG ↗",row.url,"link"));
+    if(row.url && !inReading)article.append(makeLink("Раздел в патчноуте GGG ↗",row.url,"link"));
     if(row.locale)article.append(makeLink("PoE2DB ↗",row.locale,"link local-link"));
     for(const [label,url] of row.links??[]) article.append(makeLink(label+" ↗",url,"link local-link"));
     return article;
   }
   function render() {
+    if (showReading()) return;
     const withinFilters=(row)=>!category||row.category===category;
     const {rows:main,labels}=searchCards(query.value,(row)=>withinFilters(row)&&(!kind||row.kind===kind));
     const {rows:indexed}=searchCatalog(query.value,withinFilters);
@@ -171,7 +269,7 @@ function draw(data,indexData,aliases) {
       }
     }else{
       const items=chosen.slice(0,limit);
-      output.replaceChildren(...items.map(view==="summary"?rowCard:row=>{
+      output.replaceChildren(...items.map(view==="summary"?row=>rowCard(row):row=>{
         const item=el("div",null,"catalog-row");
         item.append(makeLink(row.title+" ↗",row.url,"catalog-name"),el("span",row.typeLabel??names.get(row.category),"catalog-category"),badge("GGG","patch"));
         return item;
@@ -191,12 +289,29 @@ function draw(data,indexData,aliases) {
     linkArea.hidden = !linkArea.firstChild;
   }
   function reset() {limit=pageSize;updateURL();setButtons();render();}
-  query.addEventListener("input",reset);
+  query.addEventListener("input",()=>{
+    if (view==="reading" && query.value.trim()) view="summary";
+    reset();
+  });
+  readingButton.addEventListener("click",()=>{
+    view="reading";category="";kind="";query.value="";reset();
+  });
+  byId("show-search").addEventListener("click",()=>{
+    if (view==="reading") {view="summary";reset();}
+    query.focus();
+  });
+  if (matchMedia("(min-width: 851px)").matches) byId("patch-toc-disclosure").open=true;
+  readingNav.addEventListener("click", (event)=>{
+    if (event.target.closest("a") && matchMedia("(max-width: 850px)").matches) {
+      byId("patch-toc-disclosure").open=false;
+    }
+  });
+  window.addEventListener("hashchange", revealSection);
   for(const [id,key] of [["show-summary","summary"],["show-index","index"]]){
     byId(id).addEventListener("click",()=>{view=key;kind="";reset();});
   }
   more.addEventListener("click",()=>{limit+=pageSize;render();});
-  setButtons();render();
+  setButtons();render();revealSection();
 }
 const inline=byId("embedded-data");
 if(inline) {

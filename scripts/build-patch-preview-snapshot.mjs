@@ -1,0 +1,67 @@
+import fs from "node:fs";
+
+const read = path => fs.readFileSync("public/" + path, "utf8");
+const readJson = path => JSON.parse(read(path));
+const localCards = "public/patch-game-cards.local.json";
+const editorial = readJson("patch-notes-editorial.json");
+const patchPayload = [readJson("patch-data.local.json"), editorial, readJson("search-aliases.json"),
+  fs.existsSync(localCards) ? JSON.parse(fs.readFileSync(localCards, "utf8")) : {},
+  readJson("patch-card-overrides.json")];
+const inlineJson = (id, value) => '<script type="application/json" id="' + id + '">' +
+  JSON.stringify(value).replaceAll("<", "\\u003c") + "</script>";
+const mediaTypes = {svg:"svg+xml", png:"png", webp:"webp"};
+const asset = path => {
+  const format = path.split(".").at(-1);
+  return "data:image/" + mediaTypes[format] + ";base64," + fs.readFileSync("public/" + path).toString("base64");
+};
+const embedAssets = html => html.replace(/src="\.\/((?:social|ascendancy)\/[a-z0-9-]+\.(?:svg|png|webp))"/gu, (_, path) => 'src="' + asset(path) + '"');
+const inlineStyles = html => html.replace(/<link rel="stylesheet" href="\.\/([a-z0-9-]+\.css)">/gu, (_, path) => "<style>" + read(path) + "</style>");
+const escapeScript = code => code.replace(/<\/script/gi, "<\\/script");
+
+/** Bundle our local named imports in isolated scopes for direct file:// browsing. */
+function bundle(entry) {
+  const chunks = new Map();
+  function visit(path) {
+    if (chunks.has(path)) return;
+    if (!/^[\w.-]+\.js$/u.test(path)) throw Error("Unexpected module: " + path);
+    let code = read(path);
+    code = code.replace(/^import\s*\{([^}]+)\}\s*from\s*["']\.\/([^"']+)["'];?\s*$/gmu, (line, names, dependency) => {
+      visit(dependency);
+      const destructuring = names.split(",").filter(v => v.trim()).map(v => v.trim().replace(/\s+as\s+/u, ":")).join(",");
+      return "const {" + destructuring + "} = modules[" + JSON.stringify(dependency) + "];";
+    });
+    const exports = [];
+    code = code.replace(/^export\s+(?=(?:const|let|function|class)\s+([A-Za-z_$][\w$]*))/gmu, (match, name) => {
+      exports.push(name);
+      return "";
+    });
+    code = code.replace(/^export\s*\{([^}]+)\}\s*;?\s*$/gmu, (match, names) => {
+      for (const word of names.split(",").map(s => s.trim()).filter(Boolean)) exports.push(word);
+      return "";
+    });
+    if (/^\s*(import |export )/mu.test(code)) throw Error("Unsupported module syntax in " + path);
+    const inner = path === entry ? code : "modules[" + JSON.stringify(path) + "]=(()=>{\n" + code + "\nreturn {" + exports.join(",") + "};\n})();";
+    chunks.set(path, inner);
+  }
+  visit(entry);
+  return escapeScript("const modules=Object.create(null);\n" + [...chunks.values()].join("\n"));
+}
+
+const localTrees = Object.fromEntries(fs.readdirSync("public/ascendancy")
+  .filter(name => /^[a-z0-9-]+\.webp$/u.test(name)).map(name => [name, asset("ascendancy/" + name)]));
+const standalonePatch = embedAssets(inlineStyles(read("patch.html")))
+  .replace('<script type="module" src="./patch-reader.js"></script>', "")
+  .replaceAll('href="./patch.html"', 'href="./patch-1.0.html"')
+  .replaceAll('href="./index.html#changes"', 'href="./atlas.html#changes"')
+  .replace("</body>", () => inlineJson("patch-section-assets", localTrees) +
+    inlineJson("patch-embedded", patchPayload) + '<script type="module">' + bundle("patch-reader.js") + "</script></body>");
+fs.writeFileSync("patch-1.0.html", standalonePatch);
+
+const standaloneSummary = embedAssets(inlineStyles(read("summary.html")))
+  .replace('<script type="module" src="./summary.js"></script>', "")
+  .replaceAll('href="./patch.html"', 'href="./patch-1.0.html"')
+  .replace('<body class="brief">', '<body class="brief" data-patch-reader="./patch-1.0.html">')
+  .replace("</body>", () => inlineJson("summary-links", {summaryLinks:editorial.summaryLinks, sectionTitles:editorial.sectionTitles}) +
+    '<script type="module">' + bundle("summary.js") + "</script></body>");
+fs.writeFileSync("summary.html", standaloneSummary);
+console.log("Standalone previews: patch-1.0.html and summary.html");

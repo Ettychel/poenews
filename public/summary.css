@@ -136,3 +136,9 @@
 .freeze-pips .used { background: transparent; opacity: .7; }
 .mechanic-grid { align-items: start; }
 .model-range ~ label { grid-column: 1 / -1; max-width: 260px; }
+
+/* Navigate from interpretation to the supporting patch units. */
+.brief-patch-links {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-top:.7rem;font-size:.81rem}
+.brief-patch-links>span {color:var(--muted);margin-right:.15rem}
+.brief-patch-links a {display:inline-flex;min-height:1.75rem;align-items:center;padding:0 .55rem;border:1px solid var(--line);border-radius:3px;color:var(--gold);text-decoration:none}
+.brief-patch-links a:hover,.brief-patch-links a:focus-visible {border-color:var(--gold);text-decoration:underline}

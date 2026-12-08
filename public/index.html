@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Атлас изменений · Path of Exile 2</title><link rel="stylesheet" href="./styles.css"><script type="module" src="./app.js"></script></head>
-<body><header class="top wrap"><a class="brand" href="./"><span class="sigil">II</span><span>АТЛАС ИЗМЕНЕНИЙ<small>PATH OF EXILE 2</small></span></a><nav aria-label="Разделы"><a href="./summary.html">Выжимка</a><a href="#changes" aria-current="page">Справочник</a><a href="#sources">Патчноут</a></nav></header>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Атлас изменений · Path of Exile 2</title><link rel="stylesheet" href="./styles.css"><script>if (location.protocol !== "file:" && !location.search && !location.hash) location.replace("./patch.html");</script><script type="module" src="./app.js"></script></head>
+<body><header class="top wrap"><a class="brand" href="./"><span class="sigil">II</span><span>АТЛАС ИЗМЕНЕНИЙ<small>PATH OF EXILE 2</small></span></a><nav aria-label="Разделы"><a href="./summary.html">Выжимка</a><a href="#changes" aria-current="page">Справочник</a><a href="./patch.html">Патчноут</a></nav></header>
 <main class="wrap">
 <section class="directory" id="changes" aria-labelledby="main-title">
   <header class="directory-head">
@@ -8,7 +8,21 @@
     <p class="edition-note">Названия без подтверждённого русского перевода оставлены на английском.</p>
   </header>
 <div class="controls"><label class="sr" for="query">Поиск изменений</label><input id="query" type="search" aria-describedby="search-alias-hint" placeholder="Например, тотемы, CoC или кок"></div>
-<div class="layout"><aside class="categories" aria-label="Категории" id="categories"></aside><div><p class="view-explanation" id="search-alias-hint" aria-live="polite" hidden></p><div class="view-switch" role="group" aria-label="Вид результатов"><button id="show-summary" type="button">Что изменилось <span></span></button><button id="show-index" type="button">Указатель <span></span></button></div><p id="view-explanation" class="view-explanation"></p><div id="kinds" class="kinds"></div><p id="count" class="count" aria-live="polite"></p><div id="results"></div><div id="section-original" class="section-original" hidden></div><button id="more" class="more" type="button" hidden>Показать ещё</button></div></div></section>
+<div class="patch-view-tabs" role="group" aria-label="Режим просмотра">
+  <button id="show-reading" type="button" aria-pressed="true">Разделы GGG</button>
+  <button id="show-search" type="button" aria-pressed="false">Поиск</button>
+</div>
+<div class="patch-reading-layout" id="reading-layout">
+  <details class="patch-toc" id="patch-toc-disclosure">
+    <summary>Оглавление</summary>
+    <nav id="patch-toc" aria-label="Оглавление патчноута"></nav>
+  </details>
+  <div>
+    <p class="patch-reading-note">Разборы и указатель в порядке патчноута. Полный текст каждого раздела открывается по ссылке GGG.</p>
+    <div id="patch-reading" class="patch-reading"></div>
+  </div>
+</div>
+<div class="layout" id="search-results" hidden><aside class="categories" aria-label="Категории" id="categories"></aside><div><p class="view-explanation" id="search-alias-hint" aria-live="polite" hidden></p><div class="view-switch" role="group" aria-label="Вид результатов"><button id="show-summary" type="button">Что изменилось <span></span></button><button id="show-index" type="button">Указатель <span></span></button></div><p id="view-explanation" class="view-explanation"></p><div id="kinds" class="kinds"></div><p id="count" class="count" aria-live="polite"></p><div id="results"></div><div id="section-original" class="section-original" hidden></div><button id="more" class="more" type="button" hidden>Показать ещё</button></div></div></section>
 <section class="overview" id="overview" aria-label="Главное"></section>
 <section class="sources" id="sources" aria-label="Официальный патчноут"><a class="link" href="https://pathofexile2.com/community/post/683" target="_blank" rel="noopener noreferrer">Патчноут 1.0.0 от GGG ↗</a><div id="source-sections"></div></section></main>
 <footer class="wrap footer site-footer" id="site-footer">

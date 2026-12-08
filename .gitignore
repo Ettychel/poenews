@@ -1,0 +1,8 @@
+
+# Local-only GGG reader data and standalone render
+/public/patch-data.local.json
+/patch-1.0.html
+/public/patch-game-cards.local.json
+/scripts/ru-*.local.json
+/atlas.html
+/summary.html

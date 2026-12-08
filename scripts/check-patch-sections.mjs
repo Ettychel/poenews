@@ -1,0 +1,88 @@
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createPatchModel } from "../public/patch-model.js";
+import { getPatchRowLead, groupPatchRows, renderPatchSectionLead } from "../public/patch-sections.js";
+
+const read = (file) => JSON.parse(readFileSync(new URL("../public/" + file, import.meta.url), "utf8"));
+const model = createPatchModel(
+  read("patch-data.local.json"),
+  read("patch-notes-editorial.json"),
+  read("search-aliases.json"),
+  read("patch-game-cards.local.json"),
+  read("patch-card-overrides.json"),
+);
+
+function checkSectionGroups(section, rows, titles) {
+  const groups = groupPatchRows(rows, section, model);
+  const output = groups.flatMap((group) => group.rows).map((row) => row.id);
+  assert.deepEqual(new Set(output), new Set(rows.map((row) => row.id)), section + " lost or duplicated rows");
+  assert.equal(output.length, rows.length, section + " duplicated rows");
+  if (titles) assert.deepEqual(groups.map((group) => group.title), titles);
+  return groups;
+}
+
+const duelist = model.rows.filter((row) => row.anchor === "new-class-the-duelist");
+const shadow = model.rows.filter((row) => row.anchor === "new-class-the-shadow");
+const sections = ["О классе", "Восхождения в патчноуте", "Экипировка", "Новые умения"];
+assert.equal(checkSectionGroups("duelist", duelist, sections).at(-1).rows.length, 23);
+assert.equal(checkSectionGroups("shadow", shadow, sections).at(-1).rows.length, 29);
+
+const uniques = model.rows.filter((row) => row.anchor === "unique-items");
+const ug = checkSectionGroups("uniques", uniques, [
+  "Новые уникальные предметы",
+  "Переработанные уникальные предметы",
+  "Баланс уникальных предметов",
+  "Другие изменения уникальных предметов",
+]);
+assert.equal(ug[0].rows.length, 66);
+assert.equal(groupPatchRows([model.points.get("unique-items:069")], "uniques", model)[0].id, "uniques-reworked");
+assert.equal(groupPatchRows([model.points.get("unique-items:307")], "uniques", model)[0].id, "uniques-rebalanced");
+
+const supports = model.rows.filter((row) => row.anchor === "support-gem-changes");
+const sg = checkSectionGroups("supports", supports, [
+  "Новые камни поддержки",
+  "Общие изменения поддержки",
+  "Изменения камней · A–Z",
+]);
+assert.equal(sg[0].rows.length, 82);
+assert.equal(sg[2].rows.findIndex((row) => row.id === "support-gem-changes:090") > 0, true);
+const skills = model.rows.filter((row) => row.category === "s10");
+const sk = checkSectionGroups("skills", skills);
+assert.ok(sk.some((group) => group.title === "Луки"));
+assert.ok(sk.some((group) => group.title === "Оккультные умения"));
+
+assert.match(getPatchRowLead(model.points.get("new-class-the-duelist:007"), model), /парирован.*вызывает Arcane Wave/i);
+assert.match(getPatchRowLead(model.points.get("new-class-the-shadow:014"), model), /ловушки от первой до последней/i);
+assert.match(getPatchRowLead(model.points.get("new-class-the-duelist:016"), model), /проверенного игрового описания пока нет/i);
+assert.equal(getPatchRowLead(model.points.get("player-changes:008"), model), null);
+
+class FakeNode {
+  constructor(tag) {
+    this.tag = tag;
+    this.children = [];
+    this.attrs = {};
+  }
+
+  append(...children) { this.children.push(...children); }
+  setAttribute(name, value) { this.attrs[name] = value; }
+  addEventListener() {}
+  get childElementCount() { return this.children.length; }
+  get firstElementChild() { return this.children[0]; }
+}
+
+globalThis.document = { createElement: (tag) => new FakeNode(tag), getElementById: () => null };
+const walk = (n) => [n, ...n.children.flatMap(walk)];
+const overview = walk(renderPatchSectionLead({ section: "overview", model }));
+const noteLinks = overview.filter((node) => node.href?.startsWith("#change-"));
+assert.equal(noteLinks.length, 11);
+for (const link of noteLinks) assert.ok(model.points.has(link.href.slice(8)), link.href);
+const knight = walk(renderPatchSectionLead({ section: "duelist", model }));
+assert.equal(knight.filter((n) => n.tag === "img").length, 2);
+assert.ok(knight.some((n) => n.textContent?.includes("Дерево и эффекты узлов пока не опубликованы")));
+const allTrees = walk(renderPatchSectionLead({ section: "ascendancies", model }));
+assert.equal(allTrees.filter((n) => n.tag === "img").length, 6);
+assert.equal(allTrees.filter((n) => n.tag === "details").length, 3);
+assert.equal(renderPatchSectionLead({ section: "fixes", model }), null);
+
+console.log("Atlas sections: 23 Duelist and 29 Shadow skills, 66 new uniques, 82 new supports, verified deep links and six tree thumbnails.");
