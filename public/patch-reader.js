@@ -197,7 +197,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       foot.setAttribute("aria-label", "Пояснения к этому пункту");
       for (const { title: label, hash } of links) {
         const backlink = makePatchNode("a", label + " →");
-        backlink.href = "./summary.html" + hash;
+        backlink.href = (document.body.dataset.summaryUrl || "./summary/") + hash;
         foot.append(backlink);
       }
       content.append(foot);

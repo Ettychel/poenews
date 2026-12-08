@@ -23,7 +23,7 @@ assert.equal(text("energy", { threshold: 150, power: 10 }, "base"), "10");
 assert.equal(text("energy", { threshold: 45, power: 10 }, "base"), "4,5");
 assert.equal(text("charges", { charges: 3 }, "damage"), "×1,3→×1,6");
 
-const html = readFileSync("public/summary.html", "utf8");
+const html = readFileSync("public/summary/index.html", "utf8");
 const index = JSON.parse(readFileSync("public/index.json", "utf8"));
 const headingCounts = new Map(Object.values(index.sectionAnchors).flat().map(({ id, count }) => [id, count]));
 const ids = [...html.matchAll(/\bid="([^"]+)"/gu)].map(([, id]) => id);

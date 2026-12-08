@@ -169,10 +169,10 @@ async function bindSummaryLinks() {
   const script = document.getElementById("summary-links");
   const resource = script
     ? JSON.parse(script.textContent)
-    : await fetch("./patch-notes-editorial.json").then(response => response.ok ? response.json() : null).catch(() => null);
+    : await fetch(new URL("./patch-notes-editorial.json", import.meta.url)).then(response => response.ok ? response.json() : null).catch(() => null);
   const links = resource?.summaryLinks;
   if (!links) return;
-  const atlas = document.body.dataset.patchReader || "./";
+  const atlas = document.body.dataset.patchReader || new URL("./", import.meta.url).href;
   const formatter = new Intl.NumberFormat("ru-RU");
   for (const [id, { points }] of Object.entries(links)) {
     const article = document.getElementById(id);

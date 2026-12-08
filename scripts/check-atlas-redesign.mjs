@@ -23,7 +23,7 @@ try {
 assert.equal(new Set(model.rows.map(row=>row.id)).size, source.patch.length);
 assert.ok(model.rows.every(row => row.lang === "ru" && /\p{Script=Cyrillic}/u.test(row.text)));
 assert.ok(model.rows.every(row => !row.parent || model.points.has(row.parent)));
-const summary = fs.readFileSync("public/summary.html","utf8");
+const summary = fs.readFileSync("public/summary/index.html","utf8");
 const fragments = new Set([...summary.matchAll(/ id="([^"]+)"/gu)].map(match=>match[1]));
 let edges=0;
 for(const [id,{points,title}] of Object.entries(editorial.summaryLinks)){
