@@ -1,7 +1,74 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta charset="utf-8">
-<title>Патчноут PoE 2 1.0</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Патчноут 1.0 · Path of Exile 2</title>
 <link rel="canonical" href="https://ettychel.github.io/poenews/">
-<script src="./patch-route.js"></script>
-</head><body><p><a href="./">Открыть патчноут PoE 2</a></p></body></html>
+<script src="./patch-route.js?v=2"></script>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./patch-reader.css">
+<link rel="stylesheet" href="./patch-sections.css"><link rel="stylesheet" href="./patch-compare.css">
+<script type="module" src="./patch-reader.js"></script>
+</head>
+<body class="patch-page">
+<header class="wrap top">
+  <a class="brand" href="#tab-overview" aria-label="Атлас изменений: главное"><span class="sigil">II</span><span>АТЛАС ИЗМЕНЕНИЙ<small>PATH OF EXILE 2</small></span></a>
+  <nav aria-label="Страницы атласа"><a href="./summary.html">Выжимка</a><a href="./" aria-current="page">Патчноут</a><a href="https://pathofexile2.com/community/post/683">GGG ↗</a></nav>
+</header>
+<main class="wrap p-reader" id="patch-main">
+  <div class="p-layout">
+    <details id="patch-toc" class="p-toc" hidden>
+      <summary>Разделы патчноута</summary>
+      <nav id="patch-tabs" class="p-tabs" aria-label="Разделы патчноута"></nav>
+    </details>
+    <div class="p-main">
+      <div id="patch-controls" class="p-controls" hidden>
+        <div class="p-tools" role="search" aria-label="Поиск по патчноуту">
+          <label class="sr" for="patch-query">Поиск по всем разделам</label>
+          <div class="p-search-field">
+            <input id="patch-query" type="search" placeholder="По всем разделам: умение, предмет, CoC…" aria-describedby="patch-language">
+            <button type="button" class="p-clear" id="patch-clear" hidden aria-label="Очистить поиск">×</button>
+          </div>
+          <label class="p-filter"><span>Правки</span><select id="patch-kind"><option value="">Все</option></select></label>
+          <label class="p-comparison"><input id="patch-compare" type="checkbox" checked> Было → стало</label>
+        </div>
+        <p id="patch-language" class="sr">Подчёркнутые названия и термины можно раскрыть. Неподтверждённые названия оставлены на английском.</p>
+      </div>
+      <header class="p-hero" id="patch-home">
+        <p class="eyebrow">Path of Exile 2 · обновление 1.0.0</p>
+        <h1>Главное в <em>1.0</em></h1>
+        <div id="patch-highlights" class="p-highlights"></div>
+        <div class="p-home-links"><a href="./summary.html">Выжимка, сборки и расчёты →</a><a href="#tab-all">Полный патчноут</a></div>
+      </header>
+      <div class="p-subpage" id="patch-subpage" hidden>
+        <p class="eyebrow">Патчноут 1.0</p>
+        <h1 id="patch-page-title">Все разделы</h1>
+      </div>
+      <div class="p-result-bar" id="patch-result-bar" hidden>
+        <p id="patch-count" aria-live="polite"></p>
+        <div class="p-modes" id="patch-modes" aria-label="Вид списка" hidden>
+          <button type="button" id="patch-list-view" aria-pressed="true">Список</button>
+          <button type="button" id="patch-compare-view" aria-pressed="false">Сравнение камней</button>
+        </div>
+      </div>
+      <details class="p-subtoc" id="patch-subtoc" hidden>
+        <summary>В этом разделе</summary>
+        <nav id="patch-subsections" aria-label="Подразделы"></nav>
+      </details>
+      <div id="patch-section-lead"></div>
+      <div class="p-results" id="patch-results"><p>Загружаем патчноут…</p></div>
+      <button id="patch-more" class="more p-more" type="button" hidden>Показать ещё</button>
+      <nav id="patch-neighbors" class="p-neighbors" aria-label="Соседние разделы" hidden></nav>
+    </div>
+  </div>
+</main>
+<footer class="wrap footer site-footer" id="site-footer">
+    <div class="p-footer-sources"><p>Path of Exile 2 · версия 1.0.0</p><p>Игровые данные: <a href="https://poe2db.tw/ru/">PoE2DB</a> · адаптация, <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a></p></div>
+    <div class="footer-credit">
+      <p>Сделано <strong>НейроYeti</strong></p>
+      <nav class="footer-socials" aria-label="Соцсети автора">
+        <a href="https://t.me/yeticlub" aria-label="Telegram"><img src="./social/telegram.svg" width="20" height="20" alt=""></a>
+        <a href="https://www.twitch.tv/yeti_ru" aria-label="Twitch"><img src="./social/twitch.svg" width="20" height="20" alt=""></a>
+        <a href="https://live.vkvideo.ru/yeti" aria-label="VK Видео Live"><img src="./social/vk-video-live.png" width="20" height="20" alt=""></a>
+      </nav>
+    </div>
+  </footer>
+</body></html>
