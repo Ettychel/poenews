@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import {createHash} from "node:crypto";
 import {createPatchModel, foldPatch} from "../public/patch-model.js";
+import {collectPatchComparisons} from "../public/patch-compare.js";
+import {getPatchRowLead} from "../public/patch-sections.js";
 import {gemMetricsFor} from "../public/patch-gem-metrics.js";
 
 const read = file => JSON.parse(fs.readFileSync("public/" + file, "utf8"));
@@ -10,7 +12,7 @@ const aliases = read("search-aliases.json");
 const cards = read("patch-game-cards.local.json");
 const overrides = read("patch-card-overrides.json");
 const local = createPatchModel(payload, editorial, aliases, cards, overrides);
-const prefix = /^(?:\(NEW\)\s*)?((?:New (?:\w+ )?(?:Skill|Support)|New Ascendancy|(?:New|Reworked|Rebalanced) Unique items?):\s*[^.]{1,120}\.)$/i;
+const prefix = /^(?:\(NEW\)\s*)?((?:New (?:\w+ ){0,3}(?:Skill|Support)|New Ascendancy|(?:New|Reworked|Rebalanced) Unique items?):\s*[^.]{1,120}(?:\.|$))/i;
 const related = Object.fromEntries([...local.termCards].map(([id, card]) => [id, card.related ?? []]));
 const partial = payload.patch.map(point => {
   const built = local.points.get(point.id);
@@ -32,13 +34,19 @@ for (const row of local.rows) {
   const copy = releaseModel.points.get(row.id);
   const metrics = r => gemMetricsFor(r).map(({from, ...metric})=>metric);
   for (const [a,b] of [[row.text,copy.text],[row.name,copy.name],[row.kind,copy.kind],[row.delta,copy.delta],
-    [row.primaryEntity,copy.primaryEntity],[metrics(row),metrics(copy)]]) {
+    [row.primaryEntity,copy.primaryEntity],[metrics(row),metrics(copy)],[getPatchRowLead(row,local),getPatchRowLead(copy,releaseModel)]]) {
     if(JSON.stringify(a)!==JSON.stringify(b)) throw Error("Release output differs at " + row.id);
   }
 }
 for(const [id, card] of local.termCards) {
   if(JSON.stringify(card.related??[])!==JSON.stringify(releaseModel.termCards.get(id)?.related??[]))
     throw Error("Release links differ at " + id);
+}
+for(const section of ["skills","supports"]) {
+  const shape = model => collectPatchComparisons(model,model.rows,section)
+    .map(g=>[g.en,g.kind,g.notes.map(n=>n.id),g.metrics.length]);
+  if(JSON.stringify(shape(local))!==JSON.stringify(shape(releaseModel)))
+    throw Error("Release comparison differs: " + section);
 }
 fs.writeFileSync("public/patch-data.json", JSON.stringify(published) + "\n");
 fs.writeFileSync("public/patch-game-cards.json", JSON.stringify(cards) + "\n");
