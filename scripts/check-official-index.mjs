@@ -43,6 +43,7 @@ assert.equal(entries.find((row) => row.en === "Duelist")?.title, "Дуэлянт
 assert.equal(entries.find((row) => row.en === "Conquerors of Wraeclast")?.title, "Завоеватели Рэкласта");
 assert.ok(entries.some((row) => row.en === "Detonating Arrow" && row.category === "s10"));
 assert.ok(entries.some((row) => row.en === "Aerisvane's Wings" && row.category === "s12" && row.sourceIds.length > 1));
+assert.ok(entries.some((row) => row.en === "The Brass Dome" && row.category === "s12" && row.text.includes("баланс") && row.sourceIds.length > 1));
 assert.ok(entries.some((row) => row.en === "Accelerated Growth II" && row.tags.includes("Malignant Growth")));
 assert.ok(entries.some((row) => row.en === "Omen of Chaotic Quantity" && row.category === "s5" && row.text.includes("нельзя")));
 
@@ -56,6 +57,9 @@ if (ledgerPath) {
     assert.ok(known.has(point.anchor), point.anchor);
     assert.ok(!point.parent || seen.has(point.parent), point.id);
     assert.equal(sourceIds.has(point.id), point.disposition === "catalog", point.id);
+    if (/^(New|Reworked|Rebalanced) Unique item:/u.test(point.text)) {
+      assert.ok(point.entries.length > 0, point.id);
+    }
     for (const id of point.entries) assert.ok(rowIds.has(id), id);
   }
 }

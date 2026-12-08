@@ -207,6 +207,28 @@
       "en": "Gas Clouds Gas Arrow Gas Grenade poison Necrotic Poison"
     },
     {
+      "id": "audit-charge-regulation",
+      "category": "builds",
+      "kind": "rework",
+      "locale": "https://poe2db.tw/ru/Charge_Regulation",
+      "title": "«Управление зарядами»: заряд ярости даёт скорость умений",
+      "text": "На уровнях камня 14–20 заряд ярости теперь даёт 18–19% увеличения скорости умений вместо 24–25%. С зарядом энергии теперь 27–30% увеличения шанса критического удара вместо 24–26% больше шанса.",
+      "source": "patch",
+      "url": "https://pathofexile2.com/community/post/683#spirit-skill-changes",
+      "en": "Charge Regulation"
+    },
+    {
+      "id": "audit-herald-of-blood",
+      "category": "builds",
+      "kind": "rework",
+      "locale": "https://poe2db.tw/ru/Herald_of_Blood",
+      "title": "«Вестник крови» больше не уничтожает трупы",
+      "text": "Если враг взорвался от этого умения, его труп остаётся. На уровнях камня 4–20 теперь 10–29% увеличения силы накладываемого кровотечения; убрали 43–59% шанса усугубить кровотечение.",
+      "source": "patch",
+      "url": "https://pathofexile2.com/community/post/683#spirit-skill-changes",
+      "en": "Herald of Blood"
+    },
+    {
       "id": "world-six-acts",
       "category": "s1",
       "kind": "new",
@@ -251,7 +273,7 @@
       "category": "s2",
       "kind": "new",
       "title": "Два новых класса: Дуэлянт и Тень",
-      "text": "У Дуэлянта два Восхождения: Knight и Master at Arms. У Тени — Assassin и Infiltrator. Дуэлянт специализируется на мечах; у Тени в арсенале кинжалы, ловушки и тени.",
+      "text": "У Дуэлянта два класса восхождения: The Knight и The Master at Arms. У Тени — The Assassin и The Infiltrator. Дуэлянт специализируется на мечах; у Тени в арсенале кинжалы, ловушки и тени.",
       "source": "patch",
       "url": "https://pathofexile2.com/community/post/683#new-class-the-duelist",
       "en": "Duelist Shadow Knight Master at Arms Assassin Infiltrator"
@@ -883,7 +905,7 @@
       "category": "s10",
       "kind": "rework",
       "title": "«Прицельный выстрел»: слабее взрыв, заморозку можно расходовать повторно",
-      "text": "Взрыв на уровнях 3–20 наносит 484–2337% урона от атаки вместо 764–3067%. Убран модификатор 33–50% больше урона от попаданий для взрыва из уникального противника. Заморозку на редких и уникальных целях теперь можно поглощать несколько раз; базовая затрата маны вдвое ниже.",
+      "text": "Взрыв на уровнях 3–20 наносит 484–2337% урона от атаки вместо 764–3067%. Убран модификатор 33–50% больше урона от попаданий для взрыва из уникального противника. Заморозку на редких и уникальных целях теперь можно поглощать несколько раз; базовые затраты маны вдвое ниже. Умение не прерывает скрытность до выпуска выстрела.",
       "source": "patch",
       "url": "https://pathofexile2.com/community/post/683#bow-skill-changes",
       "en": "Snipe Icy Blast Freeze Consumption"
@@ -983,7 +1005,7 @@
       "category": "s10",
       "kind": "rework",
       "title": "Galvanic Rounds: бывшие «Электровспышечные снаряды»",
-      "text": "Теперь попадания выпускают цепные лучи молнии: каждый наносит столько же урона, сколько снаряд, и совершает два перехода по цепи. Сняли запрет накладывать шок, появился модификатор 400% больше шанса наложить шок. На 20-м уровне коэффициент урона от атаки вырос с 36% до 190%.",
+      "text": "Теперь попадания выпускают цепные лучи молнии: каждый наносит столько же урона, сколько снаряд, и совершает два перехода по цепи. Сняли запрет накладывать шок, появился модификатор 400% больше шанса наложить шок. На 20-м уровне коэффициент урона от атаки вырос с 36% до 190%. Камень теперь 5-го ранга вместо 11-го.",
       "source": "patch",
       "url": "https://pathofexile2.com/community/post/683#crossbow-skill-changes",
       "en": "Galvanic Rounds Shockburst Rounds"
@@ -1014,7 +1036,7 @@
       "category": "s11",
       "kind": "rework",
       "title": "«Едкость»: больше постепенного урона, выше затраты",
-      "text": "Множитель затрат 110% → 120%. Усиленные умения наносят на 20% больше постепенного урона не от состояний. У противников под действием такого урона скорость регенерации здоровья снижена на 100% вместо 50%.",
+      "text": "Множитель затрат 110% → 120%. Усиленные умения наносят на 20% больше постепенного урона не от состояний. У противников под действием такого урона на 100% уменьшена скорость регенерации жизни вместо 50%.",
       "source": "patch",
       "url": "https://pathofexile2.com/community/post/683#support-gem-changes",
       "en": "Acrimony non-ailment damage over time"
@@ -1274,6 +1296,16 @@
       "source": "patch",
       "url": "https://pathofexile2.com/community/post/683#item-changes",
       "en": "Tower Shield Crest Shield Targe Buckler Parry Raise Shield"
+    },
+    {
+      "id": "audit-gemini-reload",
+      "category": "s13",
+      "kind": "nerf",
+      "title": "Gemini Crossbow медленнее перезаряжается",
+      "text": "Время перезарядки выросло с 0,8 до 1,1 с. Базовая скорость атаки снизилась с 1,6 до 1,55 атаки в секунду.",
+      "source": "patch",
+      "url": "https://pathofexile2.com/community/post/683#item-changes",
+      "en": "Gemini Crossbow"
     },
     {
       "id": "world-sekhemas",

@@ -64,7 +64,7 @@ function draw(data,indexData,aliases) {
   };
   if(uniqueSections.size){
     const directory=el("details",null,"official-sections");
-    directory.append(el("summary","Разделы патчноута"));
+    directory.append(el("summary","Быстрые ссылки на официальный патчноут"));
     const list=el("ul");
     const seen=new Set();
     for(const section of anchored){

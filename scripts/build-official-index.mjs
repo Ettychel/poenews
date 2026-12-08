@@ -133,6 +133,7 @@ const descriptors = {
   new: "Добавлено в 1.0.",
   changed: "Изменения в 1.0.",
   reworked: "Переработано в 1.0.",
+  rebalanced: "Изменён баланс в 1.0.",
   unavailable: "Больше нельзя получить.",
   fix: "Исправление в 1.0.",
   rename: "Переименовано:",
@@ -192,7 +193,7 @@ function addEntry(point, name, classification, action = "changed", renamed = "")
   if (!row.actions.includes(note)) row.actions.push(note);
 }
 
-const newPattern = /^(New(?: (?:Ascendancy|(?:[^:]+ )?Skill|Lineage Support|Support(?: Gem)?|Unique item))|Reworked Unique item): ([^\n]+)$/iu;
+const newPattern = /^(New(?: (?:Ascendancy|(?:[^:]+ )?Skill|Lineage Support|Support(?: Gem)?|Unique item))|(?:Reworked|Rebalanced) Unique item): ([^\n]+)$/iu;
 const classPattern = /^Added a new playable character class, the (Duelist|Shadow)\.$/iu;
 const suffixItem = /^(?:The Implicit Modifier (?:on |for (?:the )?)|The )?(.+?) (?:now (?:has|have|grants?|deals?|provides?|additionally|no longer)|(?:is|are|has|have) now |has been (?:renamed|replaced)|can no longer|no longer)/u;
 const itemType = /\b(?:Amulet|Axe|Belt|Bow|Boots|Circlet|Claw|Coat|Crossbow|Crown|Dagger|Focus|Gloves|Greathammer|Greatclub|Hammer|Hat|Helmet|Hood|Jacket|Maul|Mace|Orb|Pick|Plate|Quiver|Raiment|Ring|Robe|Sabre|Sceptre|Shield|Shoes|Spear|Staff|Sword|Talismans?|Quarterstaff|Wand|Warhammer|Warpick)\b/u;
@@ -239,7 +240,7 @@ for (const point of ledger) {
     const classification = prefix.includes("unique") ? "unique"
       : prefix.includes("lineage") ? "lineage"
       : prefix.includes("support") ? "support" : prefix.includes("ascendancy") ? "ascendancy" : "skill";
-    addEntry(point, fresh[2], classification, prefix.startsWith("reworked") ? "reworked" : "new");
+    addEntry(point, fresh[2], classification, prefix.startsWith("rebalanced") ? "rebalanced" : prefix.startsWith("reworked") ? "reworked" : "new");
   } else if (category === "s10" || category === "s11") {
     prefixNames(point, category === "s10" ? "skill" : "support");
   } else if (category === "s8") {
@@ -268,7 +269,10 @@ for (const point of ledger) {
   if (!point.entries.length && parent && category === "s12") {
     const item = childOf.get(parent);
     const match = item.text.match(newPattern);
-    if (match?.[1].includes("Unique item")) addEntry(point, match[2], "unique", "reworked");
+    if (match?.[1].includes("Unique item")) {
+      const label = match[1];
+      addEntry(point, match[2], "unique", label.startsWith("Rebalanced") ? "rebalanced" : label.startsWith("New") ? "new" : "reworked");
+    }
   }
   if (point.anchor === "new-platforms-and-languages" && /^Added support for macOS,/u.test(text)) {
     // Official casing is meaningful for brand names.
