@@ -1202,7 +1202,7 @@
       "category": "s13",
       "kind": "closed",
       "title": "Преобразующие расплавы меняют только одно свойство",
-      "text": "Chilling, Blazing, Crackling и Void Flux выбирают одно случайное свойство и преобразуют его в свойство соответствующего типа. Расплав больше не может создать на предмете несколько свойств одного типа.",
+      "text": "Студёный, Жгучий, Искрящий и Пустотный расплавы выбирают одно случайное свойство и преобразуют его в свойство соответствующего типа. Расплав больше не может создать на предмете несколько свойств одного типа.",
       "source": "patch",
       "url": "https://pathofexile2.com/community/post/683#item-changes",
       "en": "Chilling Blazing Crackling Void Flux"
@@ -1212,7 +1212,7 @@
       "category": "s13",
       "kind": "closed",
       "title": "Раскалывающей сфере нужны четыре свойства, которые можно расколоть",
-      "text": "Четырёх любых свойств на редком предмете больше недостаточно: на предмете должно быть хотя бы четыре свойства, которые допускают раскол. Очернённые свойства расколоть нельзя; +20% к максимуму качества от Essence of the Breach сразу считается расколотым свойством.",
+      "text": "Четырёх любых свойств на редком предмете больше недостаточно: на предмете должно быть хотя бы четыре свойства, которые допускают раскол. Очернённые свойства расколоть нельзя; +20% к максимуму качества от Сущности Разлома сразу считается расколотым свойством.",
       "source": "patch",
       "url": "https://pathofexile2.com/community/post/683#item-changes",
       "en": "Fracturing Orb Essence of the Breach Desecrated Modifier"
@@ -1221,11 +1221,11 @@
       "id": "balance-aldur",
       "category": "s13",
       "kind": "rework",
-      "title": "Руны Aldur’s Legacy привязываются к ячейкам",
-      "text": "Руны нельзя вставить обратно в тот уникальный предмет, из которого их получили, или использовать в татуировках Runic Meridian у Martial Artist. Добавлено семь новых рун; ранее вставленные в татуировки руны можно вернуть через /reclaimsocketboundtattooedrunes.",
+      "title": "Наследия Альдура привязываются к гнезду",
+      "text": "Наследие Альдура нельзя вставить обратно в исходный уникальный предмет или использовать в татуировках умения «Рунные меридианы». Добавлено семь новых Наследий Альдура. Ранее нанесённые таким образом Наследия можно вернуть командой /reclaimsocketboundtattooedrunes.",
       "source": "patch",
       "url": "https://pathofexile2.com/community/post/683#item-changes",
-      "en": "Aldur’s Legacy Martial Artist Runic Meridian /reclaimsocketboundtattooedrunes"
+      "en": "Aldur’s Legacy Aldur's Legacies Martial Artist Runic Meridian Runic Meridians /reclaimsocketboundtattooedrunes"
     },
     {
       "id": "balance-twohand",

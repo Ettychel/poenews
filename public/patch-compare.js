@@ -10,7 +10,6 @@ const gemParameterLabels = {
   damage:"Урон",time:"Время и скорость",cost:"Затраты ресурсов",area:"Область и снаряды",
   effect:"Эффект",quality:"Качество",requirements:"Требования",
 };
-const gemComparePageSize=24;
 const gemCollator=new Intl.Collator("ru",{sensitivity:"base",numeric:true});
 const gemCount=new Intl.NumberFormat("ru");
 const gemNormalizeTags = properties => [...new Set((properties??[])
@@ -152,7 +151,7 @@ function gemMakeRow(group,model,context,state) {
     title.append(icon);
   }
   const name=makePatchNode("span");
-  name.append(context.richText(group.title,source.id));
+  name.append(context.richText(group.title,source.id,true));
   title.append(name);
   identity.append(title);
   if(foldPatch(group.title)!==foldPatch(group.en)){
@@ -186,7 +185,7 @@ export function createPatchCompare(model, context) {
   const saved=new Map();
   return {
     render(rows,{kind="skills"}={}) {
-      const state=saved.get(kind)??{effect:"",tag:"",parameter:"",sort:"name",limit:gemComparePageSize,expanded:new Set()};
+      const state=saved.get(kind)??{effect:"",tag:"",parameter:"",sort:"name",expanded:new Set()};
       saved.set(kind,state);
       const groups=collectPatchComparisons(model,rows,kind);
       const section=makePatchNode("section",null,"p-compare");
@@ -204,8 +203,6 @@ export function createPatchCompare(model, context) {
       const count=makePatchNode("p",null,"p-compare-count");
       count.setAttribute("role","status");
       const list=makePatchNode("div",null,"p-compare-group-list");
-      const more=makePatchNode("button","Показать ещё","p-compare-more");
-      more.type="button";
       const fields=[["effect","Тип правки"],["tag","Тег камня"],["parameter","Параметр"],["sort","Сортировка"]];
       const labels=makePatchNode("div",null,"p-compare-columns");
       labels.setAttribute("aria-hidden","true");
@@ -225,17 +222,14 @@ export function createPatchCompare(model, context) {
         });
         count.textContent="Камней: "+gemCount.format(filtered.length)+(filtered.length!==groups.length?" из "+gemCount.format(groups.length):"");
         labels.hidden=!filtered.length;
-        more.hidden=filtered.length<=state.limit;
         if(!filtered.length){list.replaceChildren(makePatchNode("p","Нет камней с такими условиями. Попробуйте снять фильтр.","empty"));return;}
-        list.replaceChildren(...filtered.slice(0,state.limit).map(group=>gemMakeRow(group,model,context,state)));
+        list.replaceChildren(...filtered.map(group=>gemMakeRow(group,model,context,state)));
       }
       for(const [field,label] of fields)bar.append(gemSelect("patch-gem-"+field,label,looks[field],state[field],value=>{
         state[field]=value;
-        state.limit=gemComparePageSize;
         refresh();
       }));
-      more.addEventListener("click",()=>{state.limit+=gemComparePageSize;refresh();});
-      section.append(heading,bar,count,labels,list,more);
+      section.append(heading,bar,count,labels,list);
       refresh();
       return section;
     },

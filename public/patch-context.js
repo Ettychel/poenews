@@ -1,3 +1,5 @@
+import {createPatchCardWindows} from "./patch-card-windows.js";
+
 const safeUrl=url=>typeof url==="string"&&/^https:\/\//.test(url)?url:null;
 
 export function makePatchNode(tag,text,cls){
@@ -24,100 +26,264 @@ export function makePatchDelta(rows){
   }
   return list;
 }
+const shortStatRange=text=>text.replace(/(?<=\d)[—-](?=[−-]?\d)/g,"–");
 function gameLine(text, game){
   let line=text.replace(/\bmetres?\s+per\s+second\b/gi,"м/с").replace(/(?<=\d)\.(?=\d)/g,",");
-  if(!game.maxGemLevel)return line;
+  if(!game.maxGemLevel)return shortStatRange(line);
   if(/^Уровень:\s*\(\d+/.test(line))return "Уровень камня: "+game.maxGemLevel;
   if(/^(Урон от атаки|Расход ресурсов|Требуется):/.test(line)){
     line=line.replace(/\(\s*\d+(?:,\d+)?\s*[–—-]\s*(\d+(?:,\d+)?)\s*\)/g,"$1");
   }
   return line;
 }
-function gameProperties(lines,game){
+function appendPreviousValue(row,value){
+  if(Array.isArray(value)){
+    if(!value.length)return;
+    const history=makePatchNode("span","было","p-game-previous-stat p-game-previous-lines");
+    for(const line of value)history.append(makePatchNode("span",shortStatRange(line)));
+    row.append(history);
+  }else if(value){
+    row.append(" ",makePatchNode("span","было "+shortStatRange(value),"p-game-previous-stat"));
+  }
+}
+function gameProperties(lines,game,previousProperties){
   const block=makePatchNode("div",null,"p-game-properties");
   for(const raw of lines){
+    if(/^(?:Base Movement Speed|(?:Модификатор )?базов[а-яё]+ скорост[а-яё]+ передвижения)\s*:/iu.test(raw.trim()))continue;
     const value=gameLine(raw,game);
     const point=value.indexOf(": ");
     const row=makePatchNode("p",null,point<0?"p-game-tags":"p-game-property");
     if(point<0)row.textContent=value;
     else row.append(makePatchNode("span",value.slice(0,point)+": "),makePatchNode("strong",value.slice(point+2)));
+    appendPreviousValue(row,previousProperties?.[raw]);
     block.append(row);
   }
   return block;
 }
-function gameStats(section,game){
+function gameStatNode(line,game,badgeClass){
+  const row=makePatchNode("li",gameLine(line,game));
+  if(badgeClass!==null){
+    row.classList.add("p-game-patched-stat");
+    row.append(makePatchNode("span","1.0",badgeClass?"p-badge "+badgeClass:"p-badge"));
+  }
+  return row;
+}
+function gameRemovedStat(text,game){
+  const row=makePatchNode("li",null,"p-game-removed-stat");
+  const removedText=makePatchNode("del",gameLine(text,game));
+  removedText.title="Свойство удалено в 1.0";
+  row.append(makePatchNode("span","Удалено: ","sr"),removedText);
+  return row;
+}
+function gameStats(section,game,linkMod){
   const block=makePatchNode("div",null,"p-game-stats");
-  for(const lines of [section.implicit,section.mods,section.quality]){
-    if(!lines?.length)continue;
+  for(const lines of [section.mods,section.quality]){
+    const removed=lines===section.mods?section.removedMods??[]:[];
+    if(!lines?.length&&!removed.length)continue;
     if(lines===section.quality)block.append(makePatchNode("p","Дополнительные эффекты от качества","p-game-quality"));
     const list=makePatchNode("ul");
-    for(const line of lines)list.append(makePatchNode("li",gameLine(line,game)));
+    const appendRemoved=mod=>list.append(gameRemovedStat(mod.text,game));
+    for(const mod of removed)if(mod.after===null)appendRemoved(mod);
+    for(const line of lines??[]){
+      const updated=lines===section.mods?section.updatedMods?.[line]:null;
+      const previous=lines===section.mods?section.previousMods?.[line]:null;
+      const isNew=lines===section.mods&&section.newMods?.includes(line);
+      const row=gameStatNode(updated??line,game,isNew?"p-kind-new":updated&&!previous?"":null);
+      const display=gameLine(updated??line,game);
+      const changed=lines===section.mods?section.changedModText?.[line]:null;
+      const fragment=changed?gameLine(changed,game):null;
+      const start=fragment?display.indexOf(fragment):-1;
+      const render=text=>linkMod?linkMod(text):document.createTextNode(text);
+      if(start>=0){
+        const emphasis=makePatchNode("span",null,"p-game-changed-text");
+        emphasis.append(render(fragment));
+        row.firstChild.replaceWith(render(display.slice(0,start)),emphasis,render(display.slice(start+fragment.length)));
+      }else if(linkMod)row.firstChild.replaceWith(render(display));
+      appendPreviousValue(row,previous);
+      list.append(row);
+      for(const mod of removed)if(mod.after===line)appendRemoved(mod);
+    }
+    for(const mod of removed)if(mod.after!==null&&!lines?.includes(mod.after))appendRemoved(mod);
     block.append(list);
   }
   return block;
 }
-function gameCardNode(game){
+function gameCardDetails(box,section,game,linkGrant,linkMod){
+  const isGrant=line=>/^(?:Дарует умение|Grants Skill)(?:\s|:)/iu.test(line);
+  const implicit=section.implicit??[];
+  const mods=section.mods??[];
+  const added=section.newGrantedSkills??[];
+  const granted=[...new Set([...implicit.filter(isGrant),...mods.filter(isGrant),...added])];
+  if(section.properties?.length)box.append(gameProperties(section.properties,game,section.previousProperties));
+  const removedGrants=section.removedGrantedSkills??[];
+  const implicitStats=implicit.filter(line=>!isGrant(line));
+  if(granted.length||removedGrants.length||implicitStats.length){
+    const list=makePatchNode("ul",null,"p-game-implicit");
+    for(const line of granted){
+      const row=gameStatNode(line,game,added.includes(line)?"p-kind-new":null);
+      if(linkGrant){
+        const label=makePatchNode("span");
+        label.append(linkGrant(gameLine(line,game)));
+        row.firstChild.replaceWith(label);
+      }
+      list.append(row);
+    }
+    for(const line of removedGrants)list.append(gameRemovedStat(line,game));
+    for(const line of implicitStats){
+      const row=gameStatNode(line,game,section.newImplicit?.includes(line)?"p-kind-new":null);
+      if(linkMod)row.firstChild.replaceWith(linkMod(gameLine(line,game)));
+      appendPreviousValue(row,section.previousImplicit?.[line]);
+      list.append(row);
+    }
+    box.append(list);
+  }
+  if(section.description)box.append(makePatchNode("p",section.description,"p-game-description"));
+  const effects={mods:mods.filter(line=>!isGrant(line)),quality:section.quality,updatedMods:section.updatedMods,changedModText:section.changedModText,previousMods:section.previousMods,newMods:section.newMods,removedMods:section.removedMods};
+  if(effects.mods.length||effects.quality?.length||effects.removedMods?.length)box.append(gameStats(effects,game,linkMod));
+  if(section.unconfirmedMods?.length){
+    const history=makePatchNode("section",null,"p-game-unconfirmed");
+    history.append(makePatchNode("h4","Свойства до 1.0 · изменения не уточнены"));
+    const list=makePatchNode("ul");
+    for(const line of section.unconfirmedMods)list.append(makePatchNode("li",shortStatRange(line)));
+    history.append(list);
+    box.append(history);
+  }
+}
+function gameCardNode(game,linkGrant,linkMod){
   const box=makePatchNode("section",null,"p-game-card");
-  if(game.properties?.length)box.append(gameProperties(game.properties,game));
-  if(game.description)box.append(makePatchNode("p",game.description,"p-game-description"));
-  if(game.implicit?.length||game.mods?.length||game.quality?.length)box.append(gameStats(game,game));
+  gameCardDetails(box,game,game,linkGrant,linkMod);
   for(const variant of game.variants??[]){
     const block=makePatchNode("section",null,"p-variant");
-    block.append(makePatchNode("h4",variant.title));
-    if(variant.properties?.length)block.append(gameProperties(variant.properties,game));
-    if(variant.description)block.append(makePatchNode("p",variant.description,"p-game-description"));
-    if(variant.implicit?.length||variant.mods?.length||variant.quality?.length)block.append(gameStats(variant,game));
+    if(variant.modifierKind==="cultivated")block.classList.add("p-variant-cultivated");
+    const title=makePatchNode("h4");
+    title.append(linkMod?linkMod(variant.title):variant.title);
+    block.append(title);
+    gameCardDetails(block,variant,game,linkGrant,linkMod);
     box.append(block);
   }
   return box;
 }
 
-export function createContextCards(model,kinds){
+function createCardPanel(id){
   const panel=makePatchNode("aside",null,"p-context");
-  panel.id="patch-context";
-  panel.setAttribute("role","region");
+  panel.id=id;
   panel.tabIndex=-1;
   panel.hidden=true;
+  panel.setAttribute("role","region");
+  const heading=makePatchNode("h3");
+  heading.id=id+"-title";
+  panel.setAttribute("aria-labelledby",heading.id);
+  const meta=makePatchNode("p",null,"p-context-meta");
+  const identity=makePatchNode("div");
+  identity.append(heading,meta);
+  const close=makePatchNode("button",null,"p-close");
+  close.type="button";
+  close.setAttribute("aria-label","Закрыть подсказку");
+  const head=makePatchNode("div",null,"p-context-head");
+  head.append(identity,close);
+  const body=makePatchNode("div",null,"p-context-body");
+  body.tabIndex=0;
+  body.setAttribute("role","group");
+  body.setAttribute("aria-label","Содержимое подсказки");
+  panel.append(head,body);
   document.body.append(panel);
 
+  function render({title,subtitle,previousTitle,previousKind,tone,iconUrl,sections}){
+    heading.textContent=title;
+    meta.textContent=subtitle;
+    appendPreviousValue(meta,previousTitle);
+    appendPreviousValue(meta,previousKind);
+    meta.hidden=!subtitle;
+    panel.dataset.gameTone=tone;
+    head.querySelector(".p-card-icon")?.remove();
+    if(iconUrl){
+      const icon=makePatchNode("img",null,"p-card-icon");
+      icon.hidden=true;icon.alt="";icon.width=30;icon.height=30;
+      icon.decoding="async";icon.referrerPolicy="no-referrer";
+      icon.addEventListener("load",()=>{icon.hidden=false;},{once:true});
+      icon.addEventListener("error",()=>icon.remove(),{once:true});
+      head.prepend(icon);
+      icon.src=iconUrl;
+    }
+    body.replaceChildren(sections);
+    body.scrollTop=0;
+  }
+  return {panel,body,head,closeButton:close,render};
+}
+
+function cardTone(card){
+  if(card.effect)return "effect";
+  if(!card.game)return "reference";
+  const kind=card.game.kind??"";
+  if(/поддержк/i.test(kind+" "+card.type))return "support";
+  if(/чары/i.test(kind))return "spell";
+  if(/атака|боевой клич/i.test(kind))return "attack";
+  return /^Умение(?:$|\s)/iu.test(card.type??"")?"skill":"item";
+}
+
+function hasInlinePatch(game){
+  return Boolean(game?.newGrantedSkills?.length||game?.mods?.some(mod=>game.updatedMods?.[mod]));
+}
+
+function cardSources(card,{before,after,related,officialUrl,sectionName}){
+  const sections=new Map();
+  for(const row of [card.reworkRoot,...related]){
+    if(row?.anchor&&!sections.has(row.anchor))sections.set(row.anchor,row.group??sectionName.get(row.anchor));
+  }
+
+  const references=new Map();
+  const addReference=(url,label,lang)=>{
+    if(!safeUrl(url))return;
+    let parsed;
+    try{parsed=new URL(url);}catch{return;}
+    const poe2db=parsed.hostname==="poe2db.tw";
+    const russian=/^\/ru(?:\/|$)/.test(parsed.pathname);
+    const english=!russian&&(lang==='en'||(poe2db&&/^\/(?:us|en)(?:\/|$)/.test(parsed.pathname)));
+    // Locale variants of one page are duplicates; a deep link to another version is not.
+    const key=poe2db?parsed.pathname.replace(/^\/(?:ru|us|en)(?=\/)/,"").replace(/\/$/,"")+parsed.search+parsed.hash:parsed.href;
+    const existing=references.get(key);
+    if(!existing||(!existing.russian&&russian)){
+      references.set(key,{url,label,russian,english});
+    }
+  };
+  if(safeUrl(card.game?.combinedSourceUrl)){
+    addReference(card.game.combinedSourceUrl,"");
+  }else if(before||after){
+    addReference(after?.url,after?.version==="1.0-preview"?"Показ 1.0":"1.0",after?.sourceLang);
+    addReference(before?.url,before?.version==="catalog"?"Справочная":"До 1.0",before?.sourceLang);
+  }else{
+    addReference(card.game?.url??card.url,"",card.game?.sourceLang??card.sourceLang);
+  }
+  if(!sections.size&&!references.size)return null;
+  const footer=makePatchNode("footer",null,"p-card-source");
+  footer.setAttribute("aria-label","Источники");
+  for(const [anchor,title] of sections){
+    const label=sections.size>1&&title?"GGG: "+title:"Патчноут GGG";
+    footer.append(patchLink(label+" ↗",officialUrl+"#"+anchor,"p-source"));
+  }
+  for(const {url,label,english} of references.values()){
+    const details=[references.size>1?label:null,english?"EN":null].filter(Boolean).join(" · ");
+    footer.append(patchLink("PoE2DB"+(details?" ("+details+")":"")+" ↗",url,"p-source"));
+  }
+  if(card.game?.sourceNote)footer.append(makePatchNode("p",card.game.sourceNote,"p-source-note"));
+  return footer;
+}
+
+function changeSection(){
+  const section=makePatchNode("section",null,"p-change-list");
+  section.append(makePatchNode("h4","Изменения в 1.0"));
+  return section;
+}
+
+export function createContextCards(model,kinds){
   const sectionName=new Map(model.sections.map(section=>[section.id,section.title]));
-  let current=null,pinned=false,timer,focusOnClose=false;
-  function place(){
-    if(!current)return;
-    const bounds=current.getBoundingClientRect();
-    const edge=12;
-    const viewport=document.documentElement.clientWidth;
-    panel.style.maxWidth=Math.max(0,viewport-edge*2)+"px";
-    const card=panel.getBoundingClientRect();
-    const top=bounds.bottom+edge+card.height<=innerHeight-edge?bounds.bottom+edge
-      : bounds.top-card.height>edge?bounds.top-card.height-8 : Math.max(edge,innerHeight-card.height-edge);
-    panel.style.left=Math.max(edge, Math.min(bounds.left,viewport-card.width-edge))+"px";
-    panel.style.top=top+"px";
-  }
-  function hide(returnFocus=false){
-    clearTimeout(timer);
-    const from=current;
-    if(current)current.setAttribute("aria-expanded","false");
-    panel.hidden=true;
-    current=null;
-    pinned=false;
-    if(returnFocus&&from?.isConnected){
-      focusOnClose=true;
-      from.focus({preventScroll:true});
-      focusOnClose=false;
-    }
-  }
-  function scheduleClose(){
-    if(!pinned){
-      clearTimeout(timer);
-      timer=setTimeout(()=>{if(!panel.matches(":hover")&&!panel.contains(document.activeElement))hide();},150);
-    }
-  }
+  const windows=createPatchCardWindows(createCardPanel,renderCard);
+
   function relevant(card,from,hasContext){
     const out=new Map();
     for(const id of card.related){
       const row=model.points.get(id);
-      if(!row||(!hasContext&&row.id===from))continue;
+      if(!row||row.contextFor||(!hasContext&&row.id===from))continue;
       const key=row.release?.signature??row.raw.replace(/^\(NEW\)\s*/i,"");
       const earlier=out.get(key);
       if(!earlier||earlier.anchor==="updated-patch-notes")out.set(key,row);
@@ -128,58 +294,98 @@ export function createContextCards(model,kinds){
     };
     return [...out.values()].sort((a,b)=>importance(a)-importance(b));
   }
-  function open(trigger,lock=false){
-    clearTimeout(timer);
-    if(focusOnClose)return;
-    if(pinned&&current!==trigger&&!lock)return;
-    if(current===trigger&&!panel.hidden){
-      if(lock&&pinned){hide();return;}
-      if(lock){pinned=true;panel.focus({preventScroll:true});}
-      return;
+  function itemReworkChanges(card){
+    const renameRow=card.renameRow;
+    const parent=card.reworkRoot;
+    const block=changeSection();
+    if(renameRow){
+      const {from,fromLabel,to}=renameRow.rename;
+      block.append(makePatchDelta([["Название",from===fromLabel?fromLabel:fromLabel+" ("+from+")",to]]));
     }
-    hide();
-    const card=model.termCards.get(trigger.dataset.patchTerm);
-    if(!card)return;
-    current=trigger;
-    pinned=lock;
-    if(card.game){
-      const kind=card.game.kind??"";
-      panel.dataset.gameTone=/поддержк/i.test(kind+" "+card.type)?"support":/чары/i.test(kind)?"spell":/атака/i.test(kind)?"attack":"item";
-    }else delete panel.dataset.gameTone;
-    const head=makePatchNode("div",null,"p-context-head");
-    const heading=makePatchNode("h3",card.title);
-    heading.id="p-context-title";
-    panel.setAttribute("aria-labelledby",heading.id);
-    const identity=makePatchNode("div");
-    identity.append(heading,makePatchNode("p",card.game?.kind||[card.en!==card.title?card.en:null,card.type].filter(Boolean).join(" · "),"p-context-meta"));
-    const close=makePatchNode("button","×","p-close");
-    close.type="button";close.setAttribute("aria-label","Закрыть подсказку");
-    close.addEventListener("click",()=>hide(true));
-    const iconUrl=safeUrl(card.game?.icon);
-    if(iconUrl){
-      const icon=makePatchNode("img",null,"p-card-icon");
-      icon.hidden=true;icon.alt="";icon.width=30;icon.height=30;
-      icon.decoding="async";icon.referrerPolicy="no-referrer";
-      icon.addEventListener("load",()=>{icon.hidden=false;},{once:true});
-      icon.addEventListener("error",()=>icon.remove(),{once:true});
-      head.append(icon);
-      icon.src=iconUrl;
+    const bullets=makePatchNode("ul",null,"p-item-rework-bullets");
+    for(const row of model.children.get(parent.id)??[]){
+      if(row===renameRow&&!row.renameExtra)continue;
+      const item=makePatchNode("li");
+      if(row===renameRow)item.textContent=row.renameExtra;
+      else if(row.delta.length&&row.cardNote!==undefined){
+        item.append(makePatchDelta(row.delta));
+        if(row.cardNote)item.append(makePatchNode("p",row.cardNote,"p-source-note"));
+      }else{
+        item.append(richText(row.text,row.id,false,card.id));
+        if(row.delta.length)item.append(makePatchDelta(row.delta));
+      }
+      bullets.append(item);
     }
-    head.append(identity,close);
-    panel.replaceChildren(head);
-    if(card.game)panel.append(gameCardNode(card.game));
-    if(card.description&&!card.game)panel.append(makePatchNode("p",card.description,"p-context-desc"));
+    block.append(bullets);
+    return block;
+  }
+
+  function renderCard({trigger,key,render}){
+    const card=model.termCards.get(key);
+    const content=document.createDocumentFragment();
+    function makeNestedTerm(value,linked){
+      const button=makePatchNode("button",null,"p-term");
+      button.append(makePatchNode("span",value,"p-term-label"));
+      button.type="button";
+      windows.bind(button,linked.id,trigger.dataset.fromPatchRow);
+      return button;
+    }
+    function renderGameTerms(parts,isEligible){
+      const fragment=document.createDocumentFragment();
+      for(const part of parts){
+        const linked=model.termCards.get(part.id);
+        fragment.append(linked?.game&&linked.id!==card.id&&isEligible(linked,part.text)
+          ?makeNestedTerm(part.text,linked):part.text);
+      }
+      return fragment;
+    }
+    function renderGame(game){
+      return gameCardNode(game,
+        value=>renderGameTerms(model.tokens(value),linked=>linked.type?.startsWith("Умение")),
+        value=>renderGameTerms(model.tokens(value),(linked,term)=>linked.type==="Ключевое пассивное умение"
+          || Boolean(linked.linkInItemStats)
+          || (value.startsWith("Умение: ")&&linked.type?.startsWith("Умение"))
+          || Boolean(linked.effect&&(value===term||value==="Дарует "+term))));
+    }
+    function appendVersion(title,game){
+      const version=makePatchNode("section",null,"p-item-version");
+      version.append(makePatchNode("h4",title));
+      if(game.kind&&game.kind!==card.game?.kind)version.append(makePatchNode("p",game.kind,"p-item-version-base"));
+      version.append(renderGame(game));
+      content.append(version);
+    }
+    const isCurrent=["current","1.0","preview","1.0-preview","1.0-delta"].includes(card.game?.version);
+    const inlinePatch=hasInlinePatch(card.game);
+    const before=card.game?.previous??(card.reworkRoot&&!isCurrent&&!inlinePatch?card.game:null);
+    const after=card.game?.current??(card.reworkRoot&&isCurrent?card.game:null);
+    const inlineCurrent=after?.presentation==="inline";
+    const kind=after?.kind??card.game?.kind;
+    if(card.reworkRoot){
+      if(inlineCurrent)content.append(renderGame(after));
+      else if(inlinePatch)content.append(renderGame(card.game));
+      else if(after){
+        const label=after.version==="1.0-delta"?"Подтверждённые свойства 1.0"
+          :["preview","1.0-preview"].includes(after.version)?"Экземпляр с показа 1.0":"Версия 1.0";
+        appendVersion(label,after);
+      }
+      content.append(itemReworkChanges(card));
+    }else if(card.game)content.append(renderGame(card.game));
+    if(card.description&&!card.game)content.append(makePatchNode("p",card.description,"p-game-description"));
     if(card.facts?.length){
       const facts=makePatchNode("dl",null,"p-facts");
       for(const [key,value] of card.facts)facts.append(makePatchNode("dt",key),makePatchNode("dd",value));
-      panel.append(facts);
+      content.append(facts);
     }
-    const related=relevant(card,trigger.dataset.fromPatchRow,Boolean(card.game||card.sourceLang||card.description||card.facts?.length));
-    if(related.length){
-      const changes=makePatchNode("div",null,"p-change-list");
-      changes.append(makePatchNode("h4","Изменения в 1.0"));
-      panel.append(changes);
-      for(const row of related){
+    const related=relevant(card,trigger.dataset.fromPatchRow,Boolean(card.game||card.url||card.sourceLang||card.description||card.facts?.length))
+      .filter(row=>!card.reworkRoot||(
+        row.id!==card.reworkRoot.id&&row.id!==card.balanceRoot?.id&&row.parent!==card.reworkRoot.id&&
+        row.detailsFor!==card.reworkRoot.id&&row.text!==card.renameRow?.text
+      ));
+    const listedChanges=related.filter(row=>!card.game?.describesRows?.includes(row.id));
+    if(listedChanges.length){
+      const changes=changeSection();
+      content.append(changes);
+      for(const row of listedChanges){
         const article=makePatchNode("div",null,"p-context-change");
         article.append(makePatchNode("span",kinds[row.kind],"p-badge p-kind-"+row.kind),
           makePatchNode("span",row.group??sectionName.get(row.anchor),"p-context-scope"));
@@ -187,63 +393,41 @@ export function createContextCards(model,kinds){
         body.lang=row.lang;
         if(row.id!==trigger.dataset.fromPatchRow || !row.delta.length)article.append(body);
         if(row.delta.length)article.append(makePatchDelta(row.delta));
-        article.append(patchLink("Раздел патчноута GGG ↗",model.officialUrl+"#"+row.anchor,"p-source"));
         changes.append(article);
       }
     }
-    const url=safeUrl(card.game?.url??card.url);
-    if(url&&card.game){
-      const source=makePatchNode("footer",null,"p-card-source");
-      const sourceLabel=["1.0","preview","1.0-preview"].includes(card.game.version)?"Данные показа 1.0"
-        :card.game.version==="1.0-delta"?"Подтверждённые правки 1.0"
-        :card.game.version==="current"?"Игровые данные 1.0"
-        :card.game.version==="catalog"?"Базовая карточка, версия не указана"
-        :"Игровые данные до 1.0";
-      source.append(sourceLabel+" · ",patchLink(card.game.sourceLang==="en"?"PoE2DB (EN) ↗":"PoE2DB ↗",url,"p-source"));
-      if(card.game.sourceNote)source.append(makePatchNode("p",card.game.sourceNote,"p-source-note"));
-      panel.append(source);
-    }else if(url)panel.append(patchLink(card.sourceLang==="en"?"Игровая карточка · PoE2DB (EN) ↗":"PoE2DB ↗",url,"p-source"));
-    trigger.setAttribute("aria-expanded","true");
-    panel.hidden=false;
-    panel.scrollTop=0;
-    place();
-    if(lock)panel.focus({preventScroll:true});
+    if(before&&!inlineCurrent){
+      const edition=before===card.game?.previous||before.version==="historical"||card.renameRow?"До 1.0":"Справочная карточка PoE2DB · версия не указана";
+      appendVersion(edition+(card.renameRow?" · "+card.renameRow.rename.fromLabel:""),before);
+    }
+    const source=cardSources(card,{before,after,related,officialUrl:model.officialUrl,sectionName});
+    if(source)content.append(source);
+    render({
+      title:card.renameRow?.rename.to??card.title,
+      subtitle:kind?[kind,after?.kindNote].filter(Boolean).join(" · ")
+        :[card.en!==card.title?card.en:null,card.type].filter(Boolean).join(" · "),
+      previousTitle:inlineCurrent?card.renameRow?.rename.fromLabel:null,
+      previousKind:inlineCurrent&&before?.kind!==kind?before?.kind:null,
+      tone:cardTone(card),
+      iconUrl:safeUrl(card.game?.icon),
+      sections:content,
+    });
   }
-  panel.addEventListener("pointerenter",()=>clearTimeout(timer));
-  panel.addEventListener("pointerleave",scheduleClose);
-  document.addEventListener("pointerdown",event=>{
-    if(current&&!panel.contains(event.target)&&!event.target.closest("[data-patch-term]"))hide();
-  });
-  document.addEventListener("keydown",event=>{
-    if(event.key==="Escape"&&current){event.stopPropagation();hide(pinned);}
-  });
-  window.addEventListener("scroll",()=>{
-    if(!current)return;
-    const box=current.getBoundingClientRect();
-    if(box.bottom<0||box.top>innerHeight)hide();else place();
-  },{passive:true});
-  window.addEventListener("resize",place);
-  function richText(value,from=""){
+  function richText(value,from="",heading=false,excludeId=null){
     const fragment=document.createDocumentFragment();
-    for(const part of model.tokens(value)){
+    const plainTerms=model.points.get(from)?.plainTerms??[];
+    for(const part of model.tokens(value,from,heading)){
       const card=model.termCards.get(part.id);
-      if(!card||(!card.game&&!card.sourceLang&&!card.description&&!card.facts?.length&&!relevant(card,from,false).length)){
+      if(!card||card.id===excludeId||plainTerms.includes(card.en)||(!card.game&&!card.url&&!card.sourceLang&&!card.description&&!card.facts?.length&&!relevant(card,from,false).length)){
         fragment.append(part.text);continue;
       }
-      const trigger=makePatchNode("button",part.text,"p-term");
+      const trigger=makePatchNode("button",null,"p-term");
+      trigger.append(makePatchNode("span",part.text,"p-term-label"));
       trigger.type="button";
-      trigger.dataset.patchTerm=part.id;
-      trigger.dataset.fromPatchRow=from;
-      trigger.setAttribute("aria-controls",panel.id);
-      trigger.setAttribute("aria-expanded","false");
-      trigger.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")open(trigger);});
-      trigger.addEventListener("pointerleave",scheduleClose);
-      trigger.addEventListener("focus",()=>open(trigger));
-      trigger.addEventListener("blur",scheduleClose);
-      trigger.addEventListener("click",()=>open(trigger,true));
+      windows.bind(trigger,part.id,from);
       fragment.append(trigger);
     }
     return fragment;
   }
-  return {richText,hide};
+  return {richText,hide:windows.hide};
 }

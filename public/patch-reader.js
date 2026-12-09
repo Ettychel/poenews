@@ -1,7 +1,8 @@
 import { createPatchModel, kindLabels } from "./patch-model.js";
 import { createContextCards, makePatchNode, makePatchDelta, patchLink } from "./patch-context.js";
 import { createPatchCompare } from "./patch-compare.js";
-import { getPatchRowLead, groupPatchRows, renderPatchSectionLead } from "./patch-sections.js";
+import { createPatchHighlight } from "./patch-highlight.js";
+import { getPatchRowLead, groupPatchNotes, groupPatchRows, groupPatchSummaryLinks, renderPatchSectionLead } from "./patch-sections.js";
 
 const atlasTabs = [
   { id: "overview", label: "Главное", categories: ["s1", "s3", "s2"], exclude: ["new-class-the-duelist", "new-class-the-shadow", "other-new-skills"] },
@@ -24,7 +25,6 @@ const atlasTabs = [
 ];
 const atlasPages = new Map(atlasTabs.map(page => [page.id, page]));
 const atlasFormat = new Intl.NumberFormat("ru-RU");
-const atlasPageSize = 100;
 const atlasGet = id => document.getElementById(id);
 const atlasUpdateAnchor = "updated-patch-notes";
 const atlasPartId = group => "part-" + group.id.replace(/\s/gu, "_");
@@ -76,7 +76,6 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
   const compareToggle = atlasGet("patch-compare");
   const controls = atlasGet("patch-controls");
   const results = atlasGet("patch-results");
-  const more = atlasGet("patch-more");
   const toc = atlasGet("patch-toc");
   const tabBar = atlasGet("patch-tabs");
   const subtoc = atlasGet("patch-subtoc");
@@ -95,7 +94,6 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
   const canonicalIds = new Set(canonicalRows.map(row => row.id));
   const mobile = matchMedia("(max-width:860px)");
   let selected = "overview";
-  let limit = atlasPageSize;
   let sectionLeadFor;
   let savedSubsectionKey;
   let liveMode;
@@ -167,45 +165,99 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     return { active, page, matches };
   }
 
-  function buildRow(row, shownIds, showSourceLabel) {
-    const article = makePatchNode("article", null, "p-row");
+  function buildSummaryLinks(links, label) {
+    if (!links.length) return null;
+    const nav = makePatchNode("nav", null, "p-row-backlinks");
+    nav.setAttribute("aria-label", label);
+    for (const {title, hash} of links) {
+      const backlink = makePatchNode("a", title + " →");
+      backlink.href = (document.body.dataset.summaryUrl || "./summary/") + hash;
+      nav.append(backlink);
+    }
+    return nav;
+  }
+
+  function buildRow(row, { parent = null, grouped = false, showSourceLabel = false, links = [] } = {}) {
+    const nested = Boolean(parent);
+    const sameRenamedItem = nested && row.primaryEntity?.id && row.primaryEntity.id === parent.primaryEntity?.id &&
+      model.children.get(parent.id)?.some(child => child.rename);
+    const showName = !nested || (!sameRenamedItem && row.name !== parent.name);
+    const article = makePatchNode(nested ? "li" : "article", null, nested ? "p-row p-child" : "p-row");
     article.id = "change-" + row.id;
     article.tabIndex = -1;
-    if (shownIds.has(row.parent)) article.classList.add("p-child");
     const title = makePatchNode("div", null, "p-row-name");
     const content = makePatchNode("div", null, "p-row-content");
-    if (row.name) {
+    if (showName && row.labels.length > 1) {
+      const list = makePatchNode("ul", null, "p-entity p-entity-list");
+      list.setAttribute("role", "list");
+      for (const name of row.labels) {
+        const item = makePatchNode("li");
+        item.append(localContext.richText(name, row.id, true));
+        list.append(item);
+      }
+      title.append(list);
+    } else if (showName && row.name) {
       const label = makePatchNode("div", null, "p-entity");
-      label.append(localContext.richText(row.name, row.id));
+      label.append(localContext.richText(row.name, row.id, true));
       title.append(label);
     }
-    title.append(makePatchNode("span", kindLabels[row.kind], "p-badge p-kind-" + row.kind));
+    if (!nested && kindLabels[row.kind]) title.append(makePatchNode("span", kindLabels[row.kind], "p-badge p-kind-" + row.kind));
     if (row.lang === "en") title.append(makePatchNode("span", "EN", "p-language"));
-    if (showSourceLabel) {
+    if (showSourceLabel && !nested) {
       title.append(makePatchNode("span", sections.get(row.anchor)?.title ?? row.group, "p-result-context"));
     }
     const lead = getPatchRowLead(row, model);
     const englishPrefix = row.name && row.lang === "en" && row.text.toLowerCase().startsWith(row.name.toLowerCase() + ":") ? row.name.length + 1 : 0;
     const text = makePatchNode("p", null, lead ? "p-row-lead" : "");
     text.lang = lead ? "ru" : row.lang;
-    text.append(localContext.richText(lead || row.text.slice(englishPrefix).trimStart(), row.id));
-    content.append(text);
-    if (row.delta.length && compareToggle.checked) content.append(makePatchDelta(row.delta));
-    const links = model.summaryLinks?.get(row.id) ?? [];
-    if (links.length) {
-      const foot = makePatchNode("nav", null, "p-row-backlinks");
-      foot.setAttribute("aria-label", "Пояснения к этому пункту");
-      for (const { title: label, hash } of links) {
-        const backlink = makePatchNode("a", label + " →");
-        backlink.href = (document.body.dataset.summaryUrl || "./summary/") + hash;
-        foot.append(backlink);
-      }
-      content.append(foot);
+    if (row.rename) {
+      text.classList.add("p-rename");
+      text.append("Было: ", localContext.richText(row.rename.fromLabel, row.id),
+        makePatchNode("span", " → ", "p-arrow"), "стало: ", localContext.richText(row.rename.to, row.id));
+      if (row.renameExtra) content.append(text, makePatchNode("p", row.renameExtra));
+      else content.append(text);
+    } else if (!grouped || row.text !== "Уникальный предмет переработан.") {
+      text.append(localContext.richText(lead || row.text.slice(englishPrefix).trimStart(), row.id));
+      content.append(text);
     }
+    if (row.delta.length && compareToggle.checked) content.append(makePatchDelta(row.delta));
+    if (row.detailsFor && model.points.has(row.detailsFor)) {
+      content.append(atlasLink("К полному описанию правки →", "change-" + row.detailsFor, "p-source"));
+    }
+    const backlinks = buildSummaryLinks(links, "Пояснения к этому пункту");
+    if (backlinks) content.append(backlinks);
     const jump = atlasLink("#", article.id, "p-jump");
     jump.setAttribute("aria-label", "Ссылка на этот пункт");
-    article.append(title, content, jump);
+    if (nested && title.childNodes.length) content.prepend(title);
+    if (!nested) article.append(title);
+    article.append(content, jump);
     return article;
+  }
+
+  function buildNote(branch, showSourceLabel) {
+    const {row, children} = branch;
+    const links = groupPatchSummaryLinks(branch, model.summaryLinks);
+    const heading = buildRow(row, {grouped: Boolean(children.length), showSourceLabel, links: links.forRow(row.id)});
+    if (!children.length) return heading;
+    const note = makePatchNode("div", null, "p-note");
+    note.append(heading, buildBullets(children, row, links));
+    const shared = buildSummaryLinks(links.shared, "Пояснения к этому блоку");
+    if (shared) {
+      shared.classList.add("p-note-backlinks");
+      note.append(shared);
+    }
+    return note;
+  }
+
+  function buildBullets(children, parent, links) {
+    const list = makePatchNode("ul", null, "p-note-details");
+    list.setAttribute("role", "list");
+    for (const {row, children: nested} of children) {
+      const item = buildRow(row, {parent, links: links.forRow(row.id)});
+      if (nested.length) item.append(buildBullets(nested, row, links));
+      list.append(item);
+    }
+    return list;
   }
 
   function renderSubsections(groups, active) {
@@ -230,8 +282,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     );
   }
 
-  function display(target = "") {
-    if (target.startsWith("change-") && !model.points.has(target.slice(7))) target = "";
+  function display() {
     localContext.hide();
     const { active, page, matches } = visibleRows();
     const queryText = query.value.trim();
@@ -247,7 +298,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     const leadKey = !home && !queryText && !kind.value && (active !== "skills" && active !== "supports" || modes.get(active) !== "compare") ? active : "";
     if (sectionLeadFor !== leadKey) {
       sectionLeadFor = leadKey;
-      const lead = leadKey && renderPatchSectionLead({ section: active, model });
+      const lead = leadKey && renderPatchSectionLead({ section: active, model, onPointJump: jumpToPoint });
       sectionLead.replaceChildren(...(lead ? [lead] : []));
     }
     atlasGet("patch-count").textContent = atlasFormat.format(matches.length) + " · " +
@@ -262,7 +313,6 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
 
     if (liveMode === "compare") {
       subtoc.hidden = true;
-      more.hidden = true;
       const compareRows = active === "skills"
         ? [...matches, ...canonicalRows.filter(row => (!kind.value || row.kind === kind.value) && (atlasMatchesPage(atlasPages.get("duelist"), row) || atlasMatchesPage(atlasPages.get("shadow"), row)))]
         : matches;
@@ -272,50 +322,47 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
 
     const groups = groupPatchRows(matches, active, model);
     renderSubsections(groups, active);
-    const sequence = groups.flatMap(group => group.rows);
-    let soughtIndex = -1;
-    if (target.startsWith("change-")) soughtIndex = sequence.findIndex(row => row.id === target.slice(7));
-    else if (target.startsWith("section-")) soughtIndex = sequence.findIndex(row => row.anchor === target.slice(8));
-    else if (target.startsWith("part-")) {
-      const group = groups.find(group => atlasPartId(group) === target);
-      if (group) soughtIndex = sequence.indexOf(group.rows[0]);
-    }
-    if (soughtIndex >= limit) limit = soughtIndex + 1;
-
-    const shownIds = new Set(sequence.slice(0, limit).map(row => row.id));
     const view = document.createDocumentFragment();
     const renderedSections = new Set();
     const showSourceLabel = Boolean(queryText) || active === "added" || active === "removed";
     for (const group of groups) {
-      const shown = group.rows.filter(row => shownIds.has(row.id));
-      if (!shown.length) continue;
       const { block, body } = atlasGroupNode(group.title, model.officialUrl + "#" + group.anchor, atlasPartId(group));
-      for (const row of shown) {
+      const notes = groupPatchNotes(group.rows, model);
+      for (const [index, note] of notes.entries()) {
+        const {row} = note;
         if (!renderedSections.has(row.anchor)) {
           renderedSections.add(row.anchor);
           const anchor = makePatchNode("div", null, "p-section-anchor");
           anchor.id = "section-" + row.anchor;
           anchor.tabIndex = -1;
-          if (shown[0] === row) view.append(anchor);
+          if (!index) view.append(anchor);
           else body.append(anchor);
         }
-        body.append(buildRow(row, shownIds, showSourceLabel));
+        body.append(buildNote(note, showSourceLabel));
       }
       view.append(block);
     }
-    if (!shownIds.size) {
+    if (!matches.length) {
       view.append(makePatchNode("p", queryText ? "Нет совпадений. Попробуйте другое название или снимите фильтр." : "В этом разделе нет правок выбранного типа.", "empty"));
     }
+    const highlight = matches.length && createPatchHighlight(queryText);
+    if (highlight) {
+      for (const field of view.querySelectorAll(
+        ".p-entity:not(ul), .p-entity-list > li, .p-row-content > p, .p-delta, " +
+        ".p-row-backlinks > a, .p-group-head > h2, .p-result-context",
+      )) highlight(field);
+    }
     results.replaceChildren(view);
-    more.hidden = shownIds.size >= matches.length;
   }
 
   function focusTarget(target) {
     const el = atlasGet(target);
     if (!el) return false;
     requestAnimationFrame(() => {
+      if (!el.isConnected) return;
       el.focus({ preventScroll: true });
       el.scrollIntoView({ block: "start", behavior: "instant" });
+      if (el.classList.contains("p-row")) el.classList.add("p-row-arrival");
     });
     return true;
   }
@@ -326,7 +373,6 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       selected = hash.slice(4);
       query.value = "";
       kind.value = "";
-      limit = atlasPageSize;
       display();
       if (!initial) {
         const heading = atlasGet(selected === "overview" ? "patch-home" : "patch-page-title");
@@ -343,21 +389,25 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
             naturalTabs.find(page => atlasMatchesPage(page, row))?.id ?? "all";
           query.value = "";
           kind.value = "";
-          limit = atlasPageSize;
         }
         const nextActive = query.value.trim() ? "all" : selected;
         if (modes.get(nextActive) === "compare") modes.set(nextActive, "list");
       }
       if (!initial && !row && !hash.startsWith("part-")) readParams();
-      display(hash);
+      display();
       if (hash && !focusTarget(hash) && row) focusTarget("change-" + row.id);
     }
     if (mobile.matches) toc.open = false;
     storeParams();
   }
 
+  function jumpToPoint(id) {
+    const target = "change-" + id;
+    if (atlasReadHash() === target) navigate();
+    else location.hash = target;
+  }
+
   function resetList() {
-    limit = atlasPageSize;
     storeParams(true);
     display();
   }
@@ -366,10 +416,9 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
   query.addEventListener("input", resetList);
   clear.addEventListener("click", () => { query.value = ""; resetList(); query.focus(); });
   kind.addEventListener("change", resetList);
-  compareToggle.addEventListener("change", () => display(atlasReadHash()));
+  compareToggle.addEventListener("change", display);
   listButton.addEventListener("click", () => { modes.set(selected, "list"); resetList(); });
   compareButton.addEventListener("click", () => { modes.set(selected, "compare"); resetList(); });
-  more.addEventListener("click", () => { limit += atlasPageSize; display(); });
   window.addEventListener("hashchange", () => navigate());
   // Clicking the same fragment should also work after a mode or filter change.
   document.addEventListener("click", event => {

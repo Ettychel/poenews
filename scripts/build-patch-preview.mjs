@@ -63,9 +63,19 @@ function readUpdate(node, parent = null) {
 for(const node of updateIndex < 0 ? [] : root.slice(updateIndex+1)) readUpdate(node);
 if(updates.length) sections.push({id:"updated-patch-notes",title:updateTitle,category:"updates",count:updates.length});
 
+const originalPoints = new Map(ledger.points.map(point => [point.id, point]));
+function getItemRename(point) {
+  const parent = originalPoints.get(point.parent);
+  if (parent?.anchor !== "unique-items") return null;
+  const from = parent.text.match(/^Reworked Unique item: (.+?)\.?$/i)?.[1];
+  const to = point.text.match(/^Has been renamed to (.+?)(?:, and |\.$|$)/i)?.[1];
+  return from && to && from !== to ? {from, to} : null;
+}
+
 const patch = [...ledger.points, ...updates].map(({id,anchor,parent,category,text,group,scope,entries}) => {
   const included = sanitize(text,anchor);
-  return {id,anchor,parent,category,text:included,group,scope,entities:entries};
+  const rename = getItemRename({parent,text});
+  return {id,anchor,parent,category,text:included,group,scope,entities:entries,...(rename ? {rename} : {})};
 });
 function sanitize(text,anchor) {
   if(anchor==="updated-patch-notes") return text;

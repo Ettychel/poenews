@@ -76,6 +76,13 @@ const walk = (n) => [n, ...n.children.flatMap(walk)];
 const overview = walk(renderPatchSectionLead({ section: "overview", model }));
 const noteLinks = overview.filter((node) => node.href?.startsWith("#change-"));
 assert.equal(noteLinks.length, 11);
+const cocTitle = "Сотворение чар при критическом попадании";
+assert.equal(noteLinks.find((link) => link.href === "#change-spirit-skill-changes:005").textContent, cocTitle);
+assert.ok(overview.some((node) => node.tag === "p" && node.textContent?.includes(cocTitle)));
+assert.ok(!overview.some((node) => node.textContent?.includes("Cast on Critical")));
+for (const query of ["CoC", "кок", cocTitle]) {
+  assert.ok(model.search(query, "", "").some((row) => row.id === "spirit-skill-changes:005"), query);
+}
 for (const link of noteLinks) assert.ok(model.points.has(link.href.slice(8)), link.href);
 const knight = walk(renderPatchSectionLead({ section: "duelist", model }));
 assert.equal(knight.filter((n) => n.tag === "img").length, 2);

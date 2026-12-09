@@ -1,3 +1,5 @@
+import { getPatchRowLead } from "./patch-sections.js";
+
 export const kindLabels={new:"Новое",buff:"Усиление",nerf:"Ослабление",fix:"Исправление",rework:"Переработка",removed:"Удалено",change:"Изменение"};
 
 export const foldPatch = value => String(value??"").normalize("NFKC").toLowerCase().replace(/ё/g,"е").replace(/[’‘]/g,"'").trim();
@@ -45,19 +47,22 @@ function patchContainsTerm(text,name){
 }
 
 // Match longest terms at word boundaries without compiling a corpus-sized alternation.
-function createPatchTermMatcher(dictionary) {
+function createPatchTermMatcher(dictionary,contextualTerms) {
   const root={next:new Map()};
-  for(const [name,id] of dictionary){
+  const names=new Set([...dictionary.keys(),...[...contextualTerms.values()].flatMap(terms=>[...terms.keys()])]);
+  for(const name of names){
     let node=root;
     for(let i=0;i<name.length;i++){
       const char=name[i];
       if(!node.next.has(char))node.next.set(char,{next:new Map()});
       node=node.next.get(char);
     }
-    node.id=id;
+    node.id=dictionary.get(name);
+    node.name=name;
   }
-  return text=>{
-    if(!dictionary.size)return [{text}];
+  return (text,from,heading=false)=>{
+    if(!names.size)return [{text}];
+    const local=contextualTerms.get(from);
     const normalized=text.replace(/ё/gi,"е").replace(/[’‘]/g,"'");
     let searchable=normalized.toLowerCase();
     // Highlight slices must keep their offsets in the original text.
@@ -72,8 +77,10 @@ function createPatchTermMatcher(dictionary) {
       if(!node||(index>0&&patchWordAt(searchable,index-1)))continue;
       let id, end=index;
       for(let pos=index+1;node;pos++){
-        if(node.id&&!patchWordAt(searchable,pos)){
-          id=node.id;
+        const localTerm=local?.get(node.name);
+        const match=localTerm&&!(heading&&localTerm.bodyOnly)?localTerm.id:node.id;
+        if(match&&!patchWordAt(searchable,pos)){
+          id=match;
           end=pos;
         }
         node=node.next.get(searchable[pos]);
@@ -111,7 +118,18 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
       dictionary.set(term,card.id);
     }
   };
-  descriptions.forEach((card,i)=>register({...card,id:"term-"+i},[card.title,card.en,...card.terms]));
+  const contextualTerms=new Map();
+  descriptions.forEach((card,i)=>{
+    const id="term-"+i;
+    const names=[card.title,card.en,...card.terms];
+    register({...card,id},card.contextRows?.length||card.contextBodyRows?.length ? card.globalTerms??[] : names);
+    const bodyRows=new Set(card.contextBodyRows??[]);
+    for(const row of [...card.contextRows??[],...bodyRows]){
+      const terms=contextualTerms.get(row)??new Map();
+      for(const name of names)terms.set(foldPatch(name),{id,bodyOnly:bodyRows.has(row)});
+      contextualTerms.set(row,terms);
+    }
+  });
   const canon = new Map();
   for(const entry of entities){
     const key=foldPatch(entry.en);
@@ -138,6 +156,7 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
     const game=base||override?.url?{...base,...override}:null;
     if(existing){
       const card=termCards.get(existing);
+      if(card.effect)continue;
       if(game){
         card.game=game;
         if(card.title===card.en&&game.name)card.title=game.name;
@@ -155,6 +174,7 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
       url:source?.url??(excludedSource?null:entry.locale),sourceLang:source?.sourceLang,related:[...related],game},[...names,game?.name]);
   }
 
+  const renames=new Map(rawRows.filter(p=>p.rename&&p.parent).map(p=>[p.parent,p]));
   const rows=rawRows.map(p=>{
     const translation=translations[p.id]??translations[updateRows.get(p.text)?.id];
     const candidates=[...(p.entities??[]),...(rawById.get(p.parent)?.entities??[])].map(id=>byEntity.get(id)).filter(Boolean);
@@ -163,15 +183,46 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
     const card=entity?termCards.get(dictionary.get(foldPatch(entity.en))):null;
     const catalogName=card?.game?.name??gameCatalog[entity?.en]?.name;
     const primaryEntity=p.release?p.release.primary:entity?{id:card?.id??entity.id,en:entity.en,title:card?.title??entity.title,type:entity.type}:null;
-    const label=translation?.label;
-    const name=catalogName&&(!label||foldPatch(label)===foldPatch(entity?.en))
-      ?catalogName:label??entity?.title??"";
+    const labels=translation?.labels??[];
+    const label=labels.length?labels.join(", "):translation?.label;
+    const renameChild=renames.get(p.id);
+    // The rework describes the old item; the new name belongs to the rename bullet.
+    const reworkedName=renameChild ? translations[renameChild.id]?.renameFrom??renameChild.rename.from : null;
+    const name=reworkedName??(catalogName&&(!label||foldPatch(label)===foldPatch(entity?.en))
+      ?catalogName:label??entity?.title??"");
     const text=translation?.text??p.text;
-    return {...p,primaryEntity,group:editorial.sectionTitles?.[p.scope]??p.group,name,text,raw:p.text,lang:translation?.text?"ru":"en",kind:p.release?.kind??translation?.kind??getKind(p),
+    const rename=p.rename ? {...p.rename,fromLabel:translation?.renameFrom??p.rename.from} : null;
+    return {...p,contextFor:translation?.contextFor??null,detailsFor:translation?.detailsFor??null,rename,renameExtra:translation?.renameExtra,cardNote:translation?.cardNote,primaryEntity,group:editorial.sectionTitles?.[p.scope]??p.group,name,labels,text,raw:p.text,lang:translation?.text?"ru":"en",kind:translation?.contextFor?"context":p.release?.kind??translation?.kind??getKind(p),
       delta:p.release?.delta??translation?.delta??getConservativeDelta(p.text),
+      plainTerms:translation?.plainTerms??[],
       terms:[...(translation?.aliases??[]),...candidates.flatMap(e=>[e.title,e.en,gameCatalog[e.en]?.name,...(e.aliases??[])])]};
   });
   const points=new Map(rows.map(p=>[p.id,p]));
+  const children=new Map();
+  for(const row of rows){
+    const parent=row.contextFor??row.parent;
+    if(!parent)continue;
+    const siblings=children.get(parent)??[];
+    siblings.push(row);
+    children.set(parent,siblings);
+  }
+  for(const [parent,rename] of renames){
+    const row=points.get(rename.id);
+    const card=termCards.get(points.get(parent)?.primaryEntity?.id) ??
+      termCards.get(dictionary.get(foldPatch(row.rename.from)));
+    if(!card||card.type!=="Уникальный предмет")continue;
+    card.renameRow=row;
+    register(card,[row.rename.from,row.rename.fromLabel,row.rename.to]);
+  }
+  for(const row of rows){
+    if(row.parent||row.category!=="s12"||!/^(?:Reworked|Rebalanced) Unique item:/i.test(row.raw)||!children.has(row.id))continue;
+    const card=termCards.get(row.primaryEntity?.id)??termCards.get(dictionary.get(foldPatch(row.name)));
+    if(card?.type!=="Уникальный предмет")continue;
+    if(/^Rebalanced/i.test(row.raw)){
+      card.balanceRoot=row;
+      card.reworkRoot??=row;
+    }else card.reworkRoot=row;
+  }
   const summaryLinks=new Map();
   for(const [section,{title,points:ids}] of Object.entries(editorial.summaryLinks??{})){
     for(const id of ids){
@@ -182,15 +233,15 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
   }
   const sections=payload.sections.map(s=>({...s,originalTitle:s.title,title:editorial.sectionTitles?.[s.id]??s.title}));
   const bySection=new Map(sections.map(s=>[s.id,s]));
-  const tokens=createPatchTermMatcher(dictionary);
+  const tokens=createPatchTermMatcher(dictionary,contextualTerms);
 
   // Index mentions once, including rows the name catalogue filed under another section.
   if(payload.related){
     for(const [id,card] of termCards) if(Object.hasOwn(payload.related,id))card.related=payload.related[id];
   }else for(const row of rows){
-    for(const id of new Set(tokens(row.raw).map(part=>part.id).filter(Boolean))){
+    for(const id of new Set(tokens(row.raw,row.id).map(part=>part.id).filter(Boolean))){
       const card=termCards.get(id);
-      if(card?.game&&!card.related.includes(row.id))card.related.push(row.id);
+      if(card?.game&&!card.effect&&!card.related.includes(row.id))card.related.push(row.id);
     }
   }
   const termFor=name=>termCards.get(dictionary.get(foldPatch(name)));
@@ -198,9 +249,23 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
   for(const group of aliasData??[]){
     for(const alias of group.aliases)aliased.set(foldPatch(alias),group.terms.map(term=>new RegExp(bounds(foldPatch(term)),"iu")));
   }
+  const rowLeadContext={termCards};
   let searchIndex;
   function getSearchIndex(){
-    return searchIndex??=rows.map(row=>({row,haystack:foldPatch([row.name,row.text,row.raw,bySection.get(row.anchor)?.title,bySection.get(row.anchor)?.originalTitle,...row.terms,...tokens(row.text).flatMap(t=>t.id?[termCards.get(t.id).title,termCards.get(t.id).en]:[])].join(" "))}));
+    return searchIndex??=rows.map(row=>{
+      const lead=getPatchRowLead(row,rowLeadContext);
+      const note=bySection.get(row.anchor);
+      const rename=(renames.get(row.parent??row.id)??row).rename;
+      const mentions=[row.text,lead].flatMap(value=>value ? tokens(value,row.id).flatMap(token=>{
+        const card=termCards.get(token.id);
+        return card?[card.title,card.en]:[];
+      }) : []);
+      const visibleText=foldPatch([row.name,lead??row.text,row.renameExtra].filter(Boolean).join(" "));
+      const haystack=foldPatch([visibleText,row.text,row.raw,note?.title,note?.originalTitle,...row.terms,
+        ...Object.values(rename??{}),points.get(renames.get(row.parent??row.id)?.id)?.rename?.fromLabel,
+        ...mentions].join(" "));
+      return {row,visibleText,haystack};
+    });
   }
   function search(query,kind,category){
     const normalized=foldPatch(query);
@@ -214,11 +279,15 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
     const matching=getSearchIndex().filter(({row,haystack})=>{
       if(!eligible(row))return false;
       return clauses.every(clause=>typeof clause==="string"?haystack.includes(clause):clause.some(re=>re.test(haystack)));
-    }).map(item=>item.row);
-    if(exactAlias)return matching;
-    // Search across all sections, but prefer an exact entity or edited heading to mere mentions.
-    const exact=row=>[row.name,row.primaryEntity?.title,row.primaryEntity?.en].some(name=>foldPatch(name)===normalized);
-    return [...matching.filter(exact),...matching.filter(row=>!exact(row))];
+    });
+    if(exactAlias)return matching.map(({row})=>row);
+    // Keep exact headings first, then prefer the phrase the reader can see.
+    const exact=[], phrase=[], other=[];
+    for(const {row,visibleText} of matching){
+      const heading=[row.name,row.primaryEntity?.title,row.primaryEntity?.en].some(name=>foldPatch(name)===normalized);
+      (heading?exact:visibleText.includes(normalized)?phrase:other).push(row);
+    }
+    return [...exact,...phrase,...other];
   }
-  return {rows,points,termCards,tokens,termFor,search,summaryLinks,sections,officialUrl:payload.officialUrl};
+  return {rows,points,children,termCards,tokens,termFor,search,summaryLinks,sections,officialUrl:payload.officialUrl};
 }

@@ -70,8 +70,8 @@ const sectionHighlights = [
   ["Кровотечение быстрее и дольше", "От того же удара одно кровотечение по монстру наносит в 3,2 раза больше базового урона за полную длительность, без модификаторов.", [
     ["Урон в секунду", "player-changes:008"], ["Длительность на монстрах", "player-changes:009"],
   ]],
-  ["Пересчитайте крит-связки", "Критическая уязвимость прибавляет к итоговому шансу, не к базовому. У Cast on Critical убрали скрытый множитель энергии.", [
-    ["Критическая уязвимость", "player-changes:017"], ["Cast on Critical", "spirit-skill-changes:005"],
+  ["Пересчитайте крит-связки", "Критическая уязвимость прибавляет к итоговому шансу, не к базовому. У умения «Сотворение чар при критическом попадании» убрали скрытый множитель набора энергии.", [
+    ["Критическая уязвимость", "player-changes:017"], [null, "spirit-skill-changes:005"],
   ]],
   ["Атлас не требует всех карт крепости", "Для полного основного дерева нужно 75 очков. Большинство карт со значками необязательны: очки дают и цели заданий.", [
     ["Дерево Атласа", "endgame-changes:001"], ["Где взять очки", "endgame-changes:002"],
@@ -190,8 +190,9 @@ function makeSectionNode(tag, text, className) {
 }
 
 function sectionJump(model, row, label) {
-  if (!model.points.has(row)) return null;
-  const link = makeSectionNode("a", label, "p-section-jump");
+  const point = model.points.get(row);
+  if (!point) return null;
+  const link = makeSectionNode("a", label ?? point.name, "p-section-jump");
   link.href = "#change-" + row;
   return link;
 }
@@ -271,7 +272,7 @@ function buildSectionTrees(ids, model) {
   return block;
 }
 
-function buildSectionItemJump(model) {
+function buildSectionItemJump(model, onPointJump) {
   const options = new Map();
   for (const row of model.rows) {
     if (row.anchor !== "unique-items" || row.parent || !sectionUniqueKind(row)) continue;
@@ -308,7 +309,7 @@ function buildSectionItemJump(model) {
       if (matches.length === 1) id = matches[0][1];
     }
     if (id) {
-      location.hash = "change-" + id;
+      onPointJump(id);
     } else {
       input.setCustomValidity("Выберите точное название из списка.");
       input.reportValidity();
@@ -318,7 +319,7 @@ function buildSectionItemJump(model) {
   return block;
 }
 
-export function renderPatchSectionLead({ section, model, omitHeading = false }) {
+export function renderPatchSectionLead({ section, model, omitHeading = false, onPointJump }) {
   const lead = makeSectionNode("section", null, "p-section-lead");
   if (section === "overview") {
     if (!omitHeading) lead.append(makeSectionNode("h2", "Главное в 1.0"));
@@ -343,7 +344,7 @@ export function renderPatchSectionLead({ section, model, omitHeading = false }) 
   } else if (section === "ascendancies") {
     lead.append(buildSectionTrees(["knight", "master", "assassin", "infiltrator"], model));
   } else if (section === "uniques") {
-    sectionAppend(lead, buildSectionItemJump(model));
+    sectionAppend(lead, buildSectionItemJump(model, onPointJump));
   } else {
     return null;
   }
@@ -385,6 +386,50 @@ function sectionSortSupports(rows) {
     const right = b[0].raw.split(":")[0].trim();
     return sectionCollator.compare(left, right);
   }).flat();
+}
+
+// Search and filters can return a bullet without its heading. Keep that heading and
+// the rename alongside it, but preserve matching counts and links to every bullet.
+export function groupPatchNotes(rows, model) {
+  const shown = new Set(rows.map(row => row.id));
+  const roots = new Map();
+  for (const row of rows) {
+    let root = row;
+    while (model.points.has(root.contextFor??root.parent)) root = model.points.get(root.contextFor??root.parent);
+    roots.set(root.id, root);
+  }
+  function branch(row, includeAll) {
+    const children = (model.children.get(row.id) ?? [])
+      .map(child => branch(child, includeAll));
+    const visible = children.filter(child => child.visible);
+    return {
+      row,
+      children: visible,
+      visible: includeAll || shown.has(row.id) || Boolean(row.rename) || visible.some(child=>child.matched),
+      matched: shown.has(row.id) || visible.some(child=>child.matched),
+    };
+  }
+  return [...roots.values()].map(root => branch(root, shown.has(root.id)));
+}
+
+export function groupPatchSummaryLinks(note, summaryLinks) {
+  const linksByRow = new Map();
+  const byTarget = new Map();
+  function visit({row, children}) {
+    const links = [...new Map((summaryLinks.get(row.id) ?? []).map(link => [link.hash, link])).values()];
+    linksByRow.set(row.id, links);
+    for (const link of links) {
+      const match = byTarget.get(link.hash);
+      if (match) match.count++;
+      else byTarget.set(link.hash, {link, count: 1});
+    }
+    children.forEach(visit);
+  }
+  visit(note);
+  return {
+    shared: [...byTarget.values()].filter(({count}) => count > 1).map(({link}) => link),
+    forRow: id => (linksByRow.get(id) ?? []).filter(({hash}) => byTarget.get(hash).count === 1),
+  };
 }
 
 export function groupPatchRows(rows, section, model) {
