@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Калькулятор урона · PoE 2</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="damage.css">
+  <script defer src="damage-model.js"></script>
+  <script defer src="damage-ui.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <div class="brand"><span class="sigil" aria-hidden="true">II</span><span>ЛАБОРАТОРИЯ<small>PATH OF EXILE 2</small></span></div>
+    <a class="muted dl-back" href="../../patch-1.0.html" id="patch-link">К патчноуту ↗</a>
+  </header>
+  <main class="wrap dl-main">
+    <header class="dl-heading">
+      <h1 class="page-title">Калькулятор <em>урона</em></h1>
+      <p class="muted">Урон одного попадания до крита и защиты цели. Крути ползунки или вводи точные числа.</p>
+    </header>
+    <div class="dl-actions" aria-label="Готовые примеры">
+      <button type="button" class="preset" data-preset="extra">30% физы как огонь</button>
+      <button type="button" class="preset" data-preset="conversion">Конверсия + Extra</button>
+      <button type="button" class="preset" data-preset="infusion">Насыщение огнём · до / после</button>
+      <button type="button" id="reset">Сбросить</button>
+    </div>
+    <div class="dl-layout">
+      <div class="dl-editor">
+        <section class="dl-section" aria-labelledby="base-title">
+          <h2 id="base-title"><small>01</small> База и добавленный урон</h2>
+          <div class="dl-tabs" id="type-tabs" aria-label="Редактируемый тип урона"></div>
+          <div id="base-controls"></div>
+          <details class="dl-options">
+            <summary>Коэффициенты умения</summary>
+            <div class="dl-control-grid" id="coefficients"></div>
+            <p class="muted">Для атаки коэффициент урона от атаки применяется и к базе оружия, и к внешнему добавленному урону. Если ввёл уже пересчитанные значения, оставь 100%. Локальные свойства оружия, уже учтённые в его карточке, второй раз не добавляй.</p>
+          </details>
+        </section>
+        <section class="dl-section" aria-labelledby="transfer-title">
+          <h2 id="transfer-title"><small>02</small> Конверсия и Extra</h2>
+          <p class="muted">Конверсия переносит часть урона в другой тип. Extra создаёт урон, не отнимая исходный. Сначала считаются правила самого умения, затем остальные.</p>
+          <div class="dl-rules" id="transfers"></div>
+          <div class="dl-actions"><button type="button" data-add="conversion">+ Конверсия</button><button type="button" data-add="extra">+ Extra</button></div>
+        </section>
+        <section class="dl-section" aria-labelledby="scale-title">
+          <h2 id="scale-title"><small>03</small> Increased и More</h2>
+          <p class="muted">Increased / Reduced складываются. Каждый More / Less умножается отдельно. Область действия проверяется по итоговому типу урона.</p>
+          <div class="dl-rules" id="scales"></div>
+          <div class="dl-actions"><button type="button" data-add="increased">+ Increased</button><button type="button" data-add="reduced">+ Reduced</button><button type="button" data-add="more">+ More</button><button type="button" data-add="less">+ Less</button></div>
+        </section>
+      </div>
+      <aside class="dl-results" aria-labelledby="result-title">
+        <section class="dl-total">
+          <h2 id="result-title">Урон за попадание</h2>
+          <div class="dl-total-number" id="total"></div>
+          <div class="dl-bar" id="breakdown" aria-hidden="true"></div>
+          <div class="dl-values" id="totals"></div>
+          <div class="dl-compare">
+            <p id="comparison">Зафиксируй результат, чтобы сравнить с новой раскладкой.</p>
+            <div class="dl-actions">
+              <button type="button" id="pin">Зафиксировать для сравнения</button>
+              <button type="button" id="unpin" hidden>Очистить</button>
+            </div>
+          </div>
+          <p id="warnings" role="status" hidden></p>
+        </section>
+        <section class="dl-steps">
+          <h2>Как получился урон</h2>
+          <div id="steps"></div>
+        </section>
+      </aside>
+    </div>
+    <footer class="footer dl-footer">
+      <p>Модель попадания: без крита, скорости действий, брони, сопротивлений, модификаторов получаемого целью урона и постепенного урона. Диапазон показывает возможные минимум и максимум, не средний урон.</p>
+      <p>Игровые подсказки: <a href="https://poe2db.tw/us/Damage_Conversion">Конверсия ↗</a> · <a href="https://poe2db.tw/us/Damage_Gained_as_extra_X">Extra ↗</a></p>
+    </footer>
+  </main>
+  <a class="dl-mobile-total" href="#result-title">Урон за попадание <b id="mobile-value"></b></a>
+</body>
+</html>
