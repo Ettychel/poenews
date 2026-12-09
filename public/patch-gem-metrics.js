@@ -16,20 +16,56 @@ const gemMatcher=expression=>new RegExp(expression,"giu");
 const gemMetric = (kind,label,before,after,from) => ({kind,label,before,after,from});
 const gemMetricRules=[
   {
+    test: gemMatcher(gemNum()+"\\s+(Lightning|Cold|Fire|Physical|Chaos) Damage per second (?:from|at) Gem levels? ("+gemLevel+")"+gemOld+gemNum()+"\\)"),
+    map: ([,now,type,level,old])=>["damage",gemDamageKind(type.toLowerCase())+" в секунду"+gemLevelLabel(level),old,now,""],
+  },
+  {
+    test: gemMatcher("(Debuff Duration)\\s+is\\s+"+gemNum(false)+"\\s+seconds?\\s*\\(from\\s+"+gemNum(false)+"\\s+seconds?\\)"),
+    map: ([,,now,old])=>["time","Длительность отрицательного эффекта",old,now," с"],
+  },
+  {
+    test: gemMatcher("only has one Cooldown Use"+gemOld+"("+gemNumber+")\\)"),
+    map: ([,old])=>["time","Заряды перезарядки",old,"1",""],
+  },
+  {
+    test: gemMatcher(gemNum(false)+"%\\s+base attack speed"+gemOld+gemNum(false)+"%\\)"),
+    map: ([,now,old])=>["time","Скорость атаки от базовой",old,now,"%"],
+  },
+  {
+    test: gemMatcher(gemNum(false)+"\\s+seconds?\\s+cooldown"+gemOld+gemNum(false)+"(?:\\s+seconds?)?\\)"),
+    map: ([,now,old])=>["time","Перезарядка",old,now," с"],
+  },
+  {
+    test: gemMatcher(gemNum(false)+"%\\s+movement speed penalty during (?:skill )?use"+gemOld+gemNum(false)+"%\\)"),
+    map: ([,now,old])=>["time","Штраф к скорости передвижения при применении",old,now,"%"],
+  },
+  {
+    test: gemMatcher("costs?\\s+"+gemNum(false)+"\\s+rage per second"+gemOld+gemNum(false)+"(?:\\s+rage per second)?\\)"),
+    map: ([,now,old])=>["cost","Затраты ярости в секунду",old,now,""],
+  },
+  {
+    test: gemMatcher("stores\\s+"+gemNum(false)+"%\\s+of the hit's physical damage"+gemOld+gemNum(false)+"%\\)"),
+    map: ([,now,old])=>["damage","Доля физического урона от удара",old,now,"%"],
+  },
+  {
+    test: gemMatcher("Ice Fragments now deal\\s+"+gemNum()+"%\\s+damage"+gemOld+gemNum()+"%\\)"),
+    map: ([,now,old])=>["damage","Урон Кусков льда",old,now,"%"],
+  },
+  {
     test: gemMatcher(gemNum()+"\\s+(Lightning|Cold|Fire|Physical|Chaos) Damage at (?:Gem )?level ("+gemLevel+")"+gemOld+gemNum()+"\\)"),
     map: ([,now,type,level,old])=>["damage",gemDamageKind(type.toLowerCase())+gemLevelLabel(level),old,now,""],
   },
   {
-    test: gemMatcher("(?:The )?(Explosion|Bolts?|Artillery|Icy Blast Explosions?|Toxic Pustule explosion|Pustule Explosion|Gas Cloud)?\\s*(?:now (?:deals?|has)|deals?)\\s+"+gemNum()+"%\\s+(?:of (?:base|default) )?(Attack Damage|Added Attack Damage effectiveness)\\s*(?:at (?:gem )?levels? ("+gemLevel+"))?"+gemOld+gemNum()+"%\\)"),
+    test: gemMatcher("(?:The )?(Explosion|Detonation|Bolts?|Artillery|Icy Blast Explosions?|Toxic Pustule explosion|Pustule Explosion|Gas Cloud)?\\s*(?:now (?:deals?|has)|deals?)\\s+"+gemNum()+"%\\s+(?:of (?:base|default) )?(Attack Damage|Added Attack Damage effectiveness)\\s*(?:at (?:gem )?levels? ("+gemLevel+"))?"+gemOld+gemNum()+"%\\)"),
     map: ([,part,now,type,level,old])=>{
       const component=(part??"").toLowerCase();
-      const names={explosion:"Взрыв",bolt:"Болт",bolts:"Болты",artillery:"Артиллерия","gas cloud":"Газовое облако","icy blast explosion":"Ледяной взрыв","icy blast explosions":"Ледяные взрывы","toxic pustule explosion":"Взрыв пустулы","pustule explosion":"Взрыв пустулы"};
+      const names={explosion:"Взрыв",detonation:"Детонация",bolt:"Болт",bolts:"Болты",artillery:"Артиллерия","gas cloud":"Газовое облако","icy blast explosion":"Ледяной взрыв","icy blast explosions":"Ледяной взрыв","toxic pustule explosion":"Взрыв пустулы","pustule explosion":"Взрыв пустулы"};
       const name=type.toLowerCase().startsWith("added")?"Эффективность добавленного урона атаки":"Урон от атаки";
       return ["damage",name+(names[component]?" · "+names[component]:"")+gemLevelLabel(level),old,now,"%"];
     },
   },
   {
-    test: gemMatcher("(?:Attack speed (?:is )?now|now has (?:an )?Attack Speed of)\\s+"+gemNum(false)+"%\\s+of base"+gemOld+gemNum(false)+"%\\)"),
+    test: gemMatcher("(?:Attack speed (?:is now|now|is)|now has (?:an )?Attack Speed of)\\s+"+gemNum(false)+"%\\s+of base"+gemOld+gemNum(false)+"%\\)"),
     map: ([,now,old])=>["time","Скорость атаки от базовой",old,now,"%"],
   },
   {
@@ -65,8 +101,10 @@ const gemMetricRules=[
     map: ([,now,dir,old])=>["time",(dir.toLowerCase()==="increased"?"Увеличение":"Уменьшение")+" скорости восстановления перезарядки",old,now,"%"],
   },
   {
-    test: gemMatcher(gemNum()+"%\\s+(more|less)\\s+(non-Ailment Damage over Time|Damage when Lightning Infused|Damage with Hits for each remaining Chain|Damage per Frenzy Charge Consumed|Hit Damage|Damage)"+gemOld+gemNum()+"%\\)"),
-    map: ([,now,dir,kind,old])=>{
+    test: gemMatcher("(?:(Minions from Supported Skills (?:deal|take))\\s+)?"+gemNum()+"%\\s+(more|less)\\s+(non-Ailment Damage over Time|Damage when Lightning Infused|Damage with Hits for each remaining Chain|Damage per Frenzy Charge Consumed|Hit Damage|Damage)"+gemOld+gemNum()+"%\\)"),
+    map: ([,scope,now,dir,kind,old])=>{
+      if(scope?.toLowerCase().endsWith("take"))return ["damage","Больше получаемого урона приспешниками",old,now,"%"];
+      if(scope?.toLowerCase().endsWith("deal"))return ["damage","Больше наносимого урона приспешниками",old,now,"%"];
       const names={
         "non-ailment damage over time":"постепенного урона не от состояний",
         "damage when lightning infused":"урона при насыщении молнией",
@@ -86,7 +124,7 @@ const gemMetricRules=[
     },
   },
   {
-    test: gemMatcher("(Explosion|Base)?\\s*Radius\\s+(?:of|is now)\\s+"+gemNum()+"\\s+metres?"+gemOld+gemNum()+"(?:\\s+metres?)?\\)"),
+    test: gemMatcher("(Explosion|Base)?\\s*Radius\\s+(?:of|is now)\\s+"+gemNum()+"\\s+metres?(?:\\s+at all (?:gem )?levels)?"+gemOld+gemNum()+"(?:\\s+metres?)?\\)"),
     map: ([,scope,now,old])=>["area",scope?(scope.toLowerCase()==="base"?"Базовый радиус":"Радиус взрыва"):"Радиус",old,now," м"],
   },
   {

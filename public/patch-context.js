@@ -46,16 +46,26 @@ function appendPreviousValue(row,value){
     row.append(" ",makePatchNode("span","было "+shortStatRange(value),"p-game-previous-stat"));
   }
 }
-function gameProperties(lines,game,previousProperties){
+function gameProperties(section,game){
   const block=makePatchNode("div",null,"p-game-properties");
-  for(const raw of lines){
+  for(const raw of section.properties??[]){
     if(/^(?:Base Movement Speed|(?:Модификатор )?базов[а-яё]+ скорост[а-яё]+ передвижения)\s*:/iu.test(raw.trim()))continue;
     const value=gameLine(raw,game);
     const point=value.indexOf(": ");
     const row=makePatchNode("p",null,point<0?"p-game-tags":"p-game-property");
     if(point<0)row.textContent=value;
     else row.append(makePatchNode("span",value.slice(0,point)+": "),makePatchNode("strong",value.slice(point+2)));
-    appendPreviousValue(row,previousProperties?.[raw]);
+    if(section.newProperties?.includes(raw)){
+      row.classList.add("p-game-changed-text");
+      row.append(" ",makePatchNode("span","1.0","p-badge p-kind-new"));
+    }
+    appendPreviousValue(row,section.previousProperties?.[raw]);
+    block.append(row);
+  }
+  for(const raw of section.removedProperties??[]){
+    const removed=gameRemovedStat(raw,game);
+    const row=makePatchNode("p",null,removed.className);
+    row.append(...removed.childNodes);
     block.append(row);
   }
   return block;
@@ -78,7 +88,7 @@ function gameRemovedStat(text,game){
 function gameStats(section,game,linkMod){
   const block=makePatchNode("div",null,"p-game-stats");
   for(const lines of [section.mods,section.quality]){
-    const removed=lines===section.mods?section.removedMods??[]:[];
+    const removed=lines===section.mods?section.removedMods??[]:section.removedQuality??[];
     if(!lines?.length&&!removed.length)continue;
     if(lines===section.quality)block.append(makePatchNode("p","Дополнительные эффекты от качества","p-game-quality"));
     const list=makePatchNode("ul");
@@ -87,7 +97,7 @@ function gameStats(section,game,linkMod){
     for(const line of lines??[]){
       const updated=lines===section.mods?section.updatedMods?.[line]:null;
       const previous=lines===section.mods?section.previousMods?.[line]:null;
-      const isNew=lines===section.mods&&section.newMods?.includes(line);
+      const isNew=(lines===section.mods?section.newMods:section.newQuality)?.includes(line);
       const row=gameStatNode(updated??line,game,isNew?"p-kind-new":updated&&!previous?"":null);
       const display=gameLine(updated??line,game);
       const changed=lines===section.mods?section.changedModText?.[line]:null;
@@ -108,13 +118,13 @@ function gameStats(section,game,linkMod){
   }
   return block;
 }
-function gameCardDetails(box,section,game,linkGrant,linkMod){
+function gameCardDetails(box,section,game,linkGrant,linkMod,linkDescription){
   const isGrant=line=>/^(?:Дарует умение|Grants Skill)(?:\s|:)/iu.test(line);
   const implicit=section.implicit??[];
   const mods=section.mods??[];
   const added=section.newGrantedSkills??[];
   const granted=[...new Set([...implicit.filter(isGrant),...mods.filter(isGrant),...added])];
-  if(section.properties?.length)box.append(gameProperties(section.properties,game,section.previousProperties));
+  if(section.properties?.length||section.removedProperties?.length)box.append(gameProperties(section,game));
   const removedGrants=section.removedGrantedSkills??[];
   const implicitStats=implicit.filter(line=>!isGrant(line));
   if(granted.length||removedGrants.length||implicitStats.length){
@@ -137,8 +147,16 @@ function gameCardDetails(box,section,game,linkGrant,linkMod){
     }
     box.append(list);
   }
-  if(section.description)box.append(makePatchNode("p",section.description,"p-game-description"));
-  const effects={mods:mods.filter(line=>!isGrant(line)),quality:section.quality,updatedMods:section.updatedMods,changedModText:section.changedModText,previousMods:section.previousMods,newMods:section.newMods,removedMods:section.removedMods};
+  if(section.description){
+    const row=makePatchNode("p",null,"p-game-description");
+    row.append(linkDescription?.(section.description,section.descriptionCardLinks)??section.description);
+    if(section.changedDescription){
+      row.classList.add("p-game-changed-text");
+      row.append(" ",makePatchNode("span","1.0","p-badge"));
+    }
+    box.append(row);
+  }
+  const effects={mods:mods.filter(line=>!isGrant(line)),quality:section.quality,updatedMods:section.updatedMods,changedModText:section.changedModText,previousMods:section.previousMods,newMods:section.newMods,removedMods:section.removedMods,newQuality:section.newQuality,removedQuality:section.removedQuality};
   if(effects.mods.length||effects.quality?.length||effects.removedMods?.length)box.append(gameStats(effects,game,linkMod));
   if(section.unconfirmedMods?.length){
     const history=makePatchNode("section",null,"p-game-unconfirmed");
@@ -149,16 +167,16 @@ function gameCardDetails(box,section,game,linkGrant,linkMod){
     box.append(history);
   }
 }
-function gameCardNode(game,linkGrant,linkMod){
+function gameCardNode(game,linkGrant,linkMod,linkDescription){
   const box=makePatchNode("section",null,"p-game-card");
-  gameCardDetails(box,game,game,linkGrant,linkMod);
+  gameCardDetails(box,game,game,linkGrant,linkMod,linkDescription);
   for(const variant of game.variants??[]){
     const block=makePatchNode("section",null,"p-variant");
     if(variant.modifierKind==="cultivated")block.classList.add("p-variant-cultivated");
     const title=makePatchNode("h4");
     title.append(linkMod?linkMod(variant.title):variant.title);
     block.append(title);
-    gameCardDetails(block,variant,game,linkGrant,linkMod);
+    gameCardDetails(block,variant,game,linkGrant,linkMod,linkDescription);
     box.append(block);
   }
   return box;
@@ -211,6 +229,11 @@ function createCardPanel(id){
   return {panel,body,head,closeButton:close,render};
 }
 
+function cardKindLabel(kind){
+  return /^(?:камень поддержки(?: наследия)?|поддержка|(?:lineage )?support(?: gem)?)$/iu.test(kind??"")
+    ?"Поддержка":kind;
+}
+
 function cardTone(card){
   if(card.effect)return "effect";
   if(!card.game)return "reference";
@@ -249,11 +272,12 @@ function cardSources(card,{before,after,related,officialUrl,sectionName}){
   if(safeUrl(card.game?.combinedSourceUrl)){
     addReference(card.game.combinedSourceUrl,"");
   }else if(before||after){
-    addReference(after?.url,after?.version==="1.0-preview"?"Показ 1.0":"1.0",after?.sourceLang);
+    addReference(after?.url,after?.sourceLabel??(after?.version==="1.0-preview"?"Показ 1.0":"1.0"),after?.sourceLang);
     addReference(before?.url,before?.version==="catalog"?"Справочная":"До 1.0",before?.sourceLang);
   }else{
     addReference(card.game?.url??card.url,"",card.game?.sourceLang??card.sourceLang);
   }
+  for (const {url,label,sourceLang} of card.game?.sources ?? []) addReference(url,label,sourceLang);
   if(!sections.size&&!references.size)return null;
   const footer=makePatchNode("footer",null,"p-card-source");
   footer.setAttribute("aria-label","Источники");
@@ -262,7 +286,7 @@ function cardSources(card,{before,after,related,officialUrl,sectionName}){
     footer.append(patchLink(label+" ↗",officialUrl+"#"+anchor,"p-source"));
   }
   for(const {url,label,english} of references.values()){
-    const details=[references.size>1?label:null,english?"EN":null].filter(Boolean).join(" · ");
+    const details=[references.size>1||(after&&label==="До 1.0")?label:null,english?"EN":null].filter(Boolean).join(" · ");
     footer.append(patchLink("PoE2DB"+(details?" ("+details+")":"")+" ↗",url,"p-source"));
   }
   if(card.game?.sourceNote)footer.append(makePatchNode("p",card.game.sourceNote,"p-source-note"));
@@ -345,21 +369,45 @@ export function createContextCards(model,kinds){
         value=>renderGameTerms(model.tokens(value),(linked,term)=>linked.type==="Ключевое пассивное умение"
           || Boolean(linked.linkInItemStats)
           || (value.startsWith("Умение: ")&&linked.type?.startsWith("Умение"))
-          || Boolean(linked.effect&&(value===term||value==="Дарует "+term))));
+          || Boolean(linked.effect&&(value===term||value==="Дарует "+term))),
+        (value,names)=>names?.length
+          ?renderGameTerms(model.tokens(value),(_linked,term)=>names.includes(term))
+          :value);
     }
     function appendVersion(title,game){
       const version=makePatchNode("section",null,"p-item-version");
       version.append(makePatchNode("h4",title));
-      if(game.kind&&game.kind!==card.game?.kind)version.append(makePatchNode("p",game.kind,"p-item-version-base"));
+      const versionKind=cardKindLabel(game.kind);
+      if(versionKind&&versionKind!==cardKindLabel(card.game?.kind))version.append(makePatchNode("p",versionKind,"p-item-version-base"));
       version.append(renderGame(game));
       content.append(version);
     }
     const isCurrent=["current","1.0","preview","1.0-preview","1.0-delta"].includes(card.game?.version);
     const inlinePatch=hasInlinePatch(card.game);
-    const before=card.game?.previous??(card.reworkRoot&&!isCurrent&&!inlinePatch?card.game:null);
     const after=card.game?.current??(card.reworkRoot&&isCurrent?card.game:null);
+    const directSupportNotes=card.type?.startsWith("Камень поддержки")?card.related
+      .map(id=>model.points.get(id))
+      .filter(note=>note?.anchor==="support-gem-changes"&&(note.primaryEntity?.id===card.id
+        ||note.labels.some(label=>model.termFor(label)?.id===card.id))):[];
+    const supportReference=Boolean(card.game&&!after&&!isCurrent&&directSupportNotes.some(note=>
+      Number(note.id.split(":").at(-1))>=87&&note.kind!=="new"));
+    const availability=directSupportNotes.some(note=>note.kind==="removed"||/больше нельзя получить/iu.test(note.text))
+      ?["Больше нельзя получить","removed"]
+      :directSupportNotes.some(note=>/снова (?:доступен|можно получить)/iu.test(note.text))
+        ?["Снова можно получить","new"]:null;
+    const before=card.game?.previous??(supportReference||(card.reworkRoot&&!isCurrent&&!inlinePatch)?card.game:null);
     const inlineCurrent=after?.presentation==="inline";
-    const kind=after?.kind??card.game?.kind;
+    const kind=cardKindLabel(after?.kind??card.game?.kind);
+    const previousKind=cardKindLabel(before?.kind);
+    if(availability){
+      const status=makePatchNode("div",null,"p-card-availability");
+      status.append(makePatchNode("span",availability[0],"p-badge p-kind-"+availability[1]));
+      content.append(status);
+    }
+    if(supportReference){
+      const title=before.version==="historical"?"Карточка до 1.0":"Справочная карточка PoE2DB";
+      appendVersion(title,before);
+    }
     if(card.reworkRoot){
       if(inlineCurrent)content.append(renderGame(after));
       else if(inlinePatch)content.append(renderGame(card.game));
@@ -369,7 +417,7 @@ export function createContextCards(model,kinds){
         appendVersion(label,after);
       }
       content.append(itemReworkChanges(card));
-    }else if(card.game)content.append(renderGame(card.game));
+    }else if(card.game&&!supportReference)content.append(renderGame(inlineCurrent?after:card.game));
     if(card.description&&!card.game)content.append(makePatchNode("p",card.description,"p-game-description"));
     if(card.facts?.length){
       const facts=makePatchNode("dl",null,"p-facts");
@@ -381,22 +429,37 @@ export function createContextCards(model,kinds){
         row.id!==card.reworkRoot.id&&row.id!==card.balanceRoot?.id&&row.parent!==card.reworkRoot.id&&
         row.detailsFor!==card.reworkRoot.id&&row.text!==card.renameRow?.text
       ));
-    const listedChanges=related.filter(row=>!card.game?.describesRows?.includes(row.id));
-    if(listedChanges.length){
+    const mentionedChanges=related.filter(row=>!card.game?.describesRows?.includes(row.id));
+    if(mentionedChanges.length){
       const changes=changeSection();
-      content.append(changes);
-      for(const row of listedChanges){
-        const article=makePatchNode("div",null,"p-context-change");
-        article.append(makePatchNode("span",kinds[row.kind],"p-badge p-kind-"+row.kind),
-          makePatchNode("span",row.group??sectionName.get(row.anchor),"p-context-scope"));
-        const body=makePatchNode("p",row.text);
-        body.lang=row.lang;
-        if(row.id!==trigger.dataset.fromPatchRow || !row.delta.length)article.append(body);
-        if(row.delta.length)article.append(makePatchDelta(row.delta));
-        changes.append(article);
+      const list=makePatchNode("ul",null,"p-context-mentions");
+      list.setAttribute("role","list");
+      for(const row of mentionedChanges){
+        const item=makePatchNode("li",null,"p-context-change");
+        const label=(row.labels.length>1?row.labels.join(", "):row.name)
+          ||row.group||sectionName.get(row.anchor)||"Пункт патчноута";
+        const link=makePatchNode("a",null,"p-context-mention");
+        link.href="#change-"+row.id;
+        const hash=makePatchNode("span","#","p-context-hash");
+        hash.setAttribute("aria-hidden","true");
+        link.append(makePatchNode("span",label),hash);
+        const heading=makePatchNode("div",null,"p-context-change-heading");
+        const kind=directSupportNotes.includes(row)&&/больше нельзя получить/iu.test(row.text)?"removed":row.kind;
+        if(kinds[kind])heading.append(makePatchNode("span",kinds[kind],"p-badge p-kind-"+kind));
+        heading.append(link);
+        item.append(heading);
+        if(row.text){
+          const description=makePatchNode("p",row.text);
+          description.lang=row.lang;
+          item.append(description);
+        }
+        if(row.delta.length)item.append(makePatchDelta(row.delta));
+        list.append(item);
       }
+      changes.append(list);
+      content.append(changes);
     }
-    if(before&&!inlineCurrent){
+    if(before&&!inlineCurrent&&!supportReference){
       const edition=before===card.game?.previous||before.version==="historical"||card.renameRow?"До 1.0":"Справочная карточка PoE2DB · версия не указана";
       appendVersion(edition+(card.renameRow?" · "+card.renameRow.rename.fromLabel:""),before);
     }
@@ -405,9 +468,9 @@ export function createContextCards(model,kinds){
     render({
       title:card.renameRow?.rename.to??card.title,
       subtitle:kind?[kind,after?.kindNote].filter(Boolean).join(" · ")
-        :[card.en!==card.title?card.en:null,card.type].filter(Boolean).join(" · "),
-      previousTitle:inlineCurrent?card.renameRow?.rename.fromLabel:null,
-      previousKind:inlineCurrent&&before?.kind!==kind?before?.kind:null,
+        :[card.en!==card.title?card.en:null,cardKindLabel(card.type)].filter(Boolean).join(" · "),
+      previousTitle:inlineCurrent?(card.renameRow?.rename.fromLabel??(before?.name!==after?.name?before?.name:null)):null,
+      previousKind:inlineCurrent&&previousKind!==kind?previousKind:null,
       tone:cardTone(card),
       iconUrl:safeUrl(card.game?.icon),
       sections:content,

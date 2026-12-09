@@ -106,7 +106,7 @@ const sectionTreeSpec = {
     nodes: [
       ["Reaper’s Touch", "За убийство редкого или уникального врага даёт по одному накоплению Reaper’s Touch за единицу его силы. Узел также даёт на 15% больше урона против уникальных врагов."],
       ["Soul Collector", "Даёт одно накопление серии убийств за каждую единицу силы убитого врага. После 8 секунд без убийств серия откатывается к последнему достигнутому порогу."],
-      ["Lethal Venom", "Ваши отравления наносят урон на 30% быстрее. Обычный яд больше не накладывается на уже поражённую им цель; когда он истекает, есть 20% шанс повторно наложить его как некротический яд с немодифицируемой длительностью 20 секунд."],
+      ["Lethal Venom", "Ваши отравления наносят урон на 30% быстрее. Обычный яд больше не накладывается на уже поражённую им цель; когда он истекает, есть 20% шанс повторно наложить его как некротическое отравление с немодифицируемой длительностью 20 секунд."],
       ["Prospero’s Blade", "Открывает Soul Contracts. При гибели боссы роняют Prospero’s Coins; можно экипировать до двух таких монет."],
       ["Veil of Night", "Открывает Into the Shadows. Попадания, которые вы отразили, не снимают скрытность."],
       ["Elusive Shade", "Открывает Into the Shadows. Пока вы скрыты, отражаете все попадания."],
@@ -144,7 +144,7 @@ function sectionGameCards(model) {
   if (sectionGameIndex.has(model)) return sectionGameIndex.get(model);
   const index = new Map();
   for (const card of model.termCards.values()) {
-    if (!card.game) continue;
+    if (!card.game || card.effect) continue;
     for (const name of [card.en, card.title, card.game.name]) {
       if (name && !index.has(sectionFold(name))) index.set(sectionFold(name), card.game);
     }
@@ -447,7 +447,7 @@ export function groupPatchRows(rows, section, model) {
       const basis = (row.parent && model?.points.get(row.parent)) || row;
       if (/^New (?:Lineage )?Support:/i.test(basis.raw)) return { id: "supports-new", title: "Новые камни поддержки", order: 0 };
       if (!basis.entities?.length) return { id: "supports-common", title: "Общие изменения поддержки", order: 1 };
-      return { id: "supports-az", title: "Изменения камней · A–Z", order: 2 };
+      return { id: "supports-az", title: "Изменения камней", order: 2 };
     });
     for (const group of groups) if (group.id === "supports-az") group.rows = sectionSortSupports(group.rows);
     return groups;

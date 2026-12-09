@@ -14,6 +14,15 @@ assert.ok(skills.length>140,"named active gem groups");
 assert.ok(supports.length>280,"named support gem groups");
 assert.equal(new Set(skills.map(g=>g.key)).size,skills.length);
 assert.equal(new Set(supports.map(g=>g.key)).size,supports.length);
+const lightningArrow=model.points.get("bow-skill-changes:007");
+const poisonburst=model.points.get("bow-skill-changes:008");
+assert.deepEqual(lightningArrow.delta,[["Скорость атаки от базовой","90%","100%"]]);
+assert.deepEqual(poisonburst.delta,[["Длительность отравления","3 с","4 с"]]);
+assert.deepEqual(model.points.get("primal-skill-changes:003").delta,[
+  ["Перезарядка","10 с","6 с"],["Штраф к скорости передвижения при применении","40%","30%"],
+]);
+assert.ok(model.points.get("bow-skill-changes:003").delta.every(([label])=>!/время атаки/u.test(label)));
+
 const arc=skills.find(g=>g.en==="Arc");
 assert.equal(arc.title,"Цепь молний");
 assert.equal(arc.kind,"mixed");

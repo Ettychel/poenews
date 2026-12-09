@@ -43,7 +43,7 @@ const supports = model.rows.filter((row) => row.anchor === "support-gem-changes"
 const sg = checkSectionGroups("supports", supports, [
   "Новые камни поддержки",
   "Общие изменения поддержки",
-  "Изменения камней · A–Z",
+  "Изменения камней",
 ]);
 assert.equal(sg[0].rows.length, 82);
 assert.equal(sg[2].rows.findIndex((row) => row.id === "support-gem-changes:090") > 0, true);

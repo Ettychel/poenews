@@ -1,3 +1,6 @@
+import {gemMetricsFor} from "./patch-gem-metrics.js";
+import {applySupportCardChanges} from "./patch-support-cards.js";
+import {applySkillCardChanges} from "./patch-skill-cards.js";
 import { getPatchRowLead } from "./patch-sections.js";
 
 export const kindLabels={new:"Новое",buff:"Усиление",nerf:"Ослабление",fix:"Исправление",rework:"Переработка",removed:"Удалено",change:"Изменение"};
@@ -26,6 +29,23 @@ function getConservativeDelta(text) {
     const format=v=>v.replace(".",",").replace(/(?<=\d)-(?=\d)/g,"–")+suffix;
     return ["",format(old),format(value)];
   });
+}
+
+function getRowDelta(point, translation) {
+  if(point.release?.delta!=null)return point.release.delta;
+  if(translation?.delta!=null)return translation.delta;
+
+  // Prefer named pairs from the same source used in the gem comparison view.
+  const metrics=gemMetricsFor({id:point.id,raw:point.text});
+  const named=metrics.map(({label,before,after})=>[label,before,after]);
+  const pairs=new Set(named.map(([,before,after])=>JSON.stringify([before,after])));
+  const simple=getConservativeDelta(point.text).filter(([,before,after])=>{
+    const key=JSON.stringify([before,after]);
+    if(pairs.has(key))return false;
+    pairs.add(key);
+    return before!==after;
+  });
+  return [...named,...simple];
 }
 
 const patchWord=/[\p{L}\p{N}]/u;
@@ -193,7 +213,7 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
     const text=translation?.text??p.text;
     const rename=p.rename ? {...p.rename,fromLabel:translation?.renameFrom??p.rename.from} : null;
     return {...p,contextFor:translation?.contextFor??null,detailsFor:translation?.detailsFor??null,rename,renameExtra:translation?.renameExtra,cardNote:translation?.cardNote,primaryEntity,group:editorial.sectionTitles?.[p.scope]??p.group,name,labels,text,raw:p.text,lang:translation?.text?"ru":"en",kind:translation?.contextFor?"context":p.release?.kind??translation?.kind??getKind(p),
-      delta:p.release?.delta??translation?.delta??getConservativeDelta(p.text),
+      delta:getRowDelta(p,translation),
       plainTerms:translation?.plainTerms??[],
       terms:[...(translation?.aliases??[]),...candidates.flatMap(e=>[e.title,e.en,gameCatalog[e.en]?.name,...(e.aliases??[])])]};
   });
@@ -223,6 +243,24 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
       card.reworkRoot??=row;
     }else card.reworkRoot=row;
   }
+  applySkillCardChanges({termCards,dictionary,fold:foldPatch},editorial.skillCardChanges);
+  applySupportCardChanges({termCards,dictionary,points,contextualTerms,fold:foldPatch},editorial.supportCardChanges);
+  const freeTrigger = "Расход ресурсов при срабатывании: отсутствует";
+  for (const [name, titles] of Object.entries(editorial.triggeredVariantCosts ?? {})) {
+    const card = termCards.get(dictionary.get(foldPatch(name)));
+    if (!card?.game) continue;
+    const activeGame = card.game.current ?? card.game;
+    const variants = activeGame.variants?.map(variant => {
+      if (!titles.includes(variant.title)) return variant;
+      const properties = variant.properties ?? [];
+      const old = properties.find(line => /^Расход ресурсов:\s*0\s*ман/iu.test(line));
+      return {...variant, properties: [freeTrigger, ...properties.filter(line => line !== old && line !== freeTrigger)],
+        ...(old && {previousProperties: {...variant.previousProperties, [freeTrigger]: "0 маны"}})};
+    });
+    if (variants) card.game = card.game.current
+      ? {...card.game, current: {...activeGame, variants}}
+      : {...activeGame, variants};
+  }
   const summaryLinks=new Map();
   for(const [section,{title,points:ids}] of Object.entries(editorial.summaryLinks??{})){
     for(const id of ids){
@@ -233,15 +271,37 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
   }
   const sections=payload.sections.map(s=>({...s,originalTitle:s.title,title:editorial.sectionTitles?.[s.id]??s.title}));
   const bySection=new Map(sections.map(s=>[s.id,s]));
+  for(const [rowId,aliases] of Object.entries(editorial.rowCardAliases??{})){
+    const scoped=contextualTerms.get(rowId)??new Map();
+    for(const [label,target] of Object.entries(aliases)){
+      const id=dictionary.get(foldPatch(target));
+      if(!id)continue;
+      scoped.set(foldPatch(label),{id,bodyOnly:true});
+    }
+    contextualTerms.set(rowId,scoped);
+  }
   const tokens=createPatchTermMatcher(dictionary,contextualTerms);
 
   // Index mentions once, including rows the name catalogue filed under another section.
   if(payload.related){
-    for(const [id,card] of termCards) if(Object.hasOwn(payload.related,id))card.related=payload.related[id];
+    for(const [id,card] of termCards){
+      if(Object.hasOwn(payload.related,id)){
+        card.related=[...new Set([...payload.related[id],...card.game?.patchRows??[]])];
+      }
+    }
   }else for(const row of rows){
     for(const id of new Set(tokens(row.raw,row.id).map(part=>part.id).filter(Boolean))){
       const card=termCards.get(id);
       if(card?.game&&!card.effect&&!card.related.includes(row.id))card.related.push(row.id);
+    }
+  }
+  for(const id of editorial.supportCardContextRows??[]){
+    const row=points.get(id);
+    if(!row)continue;
+    for(const part of tokens(row.text,id)){
+      const card=termCards.get(part.id);
+      if(!card?.type?.startsWith("Камень поддержки")||row.plainTerms?.includes(card.en))continue;
+      if(!card.related.includes(id))card.related=[...card.related,id];
     }
   }
   const termFor=name=>termCards.get(dictionary.get(foldPatch(name)));

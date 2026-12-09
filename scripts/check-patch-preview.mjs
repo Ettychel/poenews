@@ -5,8 +5,15 @@ import {createPatchModel} from "../public/patch-model.js";
 const read=name=>JSON.parse(fs.readFileSync("public/"+name));
 const source=read("patch-data.local.json");
 const manual=read("patch-notes-editorial.json");
-const model=createPatchModel(source,manual,read("search-aliases.json"));
+const catalogOnly={...manual,supportCardChanges:undefined};
+const model=createPatchModel(source,catalogOnly,read("search-aliases.json"));
 
+const skillQuoteExceptions=new Set(["Удар","Нежить","Детонатор","Огонь","Холод","Молния","На 100% больше силы накладываемого кровотечения"]);
+for(const entry of source.patch.filter(row=>row.category==="s10")){
+  for(const [,quote] of model.points.get(entry.id).text.matchAll(/«([^»]+)»/gu)){
+    assert.ok(skillQuoteExceptions.has(quote),entry.id+": "+quote);
+  }
+}
 assert.equal(model.points.size,source.patch.length);
 assert.ok(model.points.size>=1700);
 assert.equal(source.updateCount,12);
@@ -49,7 +56,7 @@ assert.equal(manual.glossary.find(card=>card.en==="Answered Call").related.lengt
 
 assert.ok(model.rows.every(row=>row.lang==="ru"),"English descriptions remaining");
 const cards=read("patch-game-cards.local.json");
-const withCards=createPatchModel(source,manual,read("search-aliases.json"),cards);
+const withCards=createPatchModel(source,catalogOnly,read("search-aliases.json"),cards);
 const infection=Array.from(withCards.termCards.values()).find(card=>card.en==="Contagion");
 assert.ok(infection?.game?.properties.some(line=>line.startsWith("Расход ресурсов")));
 assert.ok(infection.game.description.includes("постепенный урон"));
@@ -119,15 +126,16 @@ assert.ok(!resolved.get("Sandblast").game&&!resolved.get("Cobra Lash").game);
 const wardbound=resolved.get("Wardbound Minions");
 assert.equal(wardbound.type,"Умение");
 assert.equal(wardbound.game.kind,"Чары");
-assert.equal(wardbound.game.version,"historical");
+assert.equal(wardbound.game.version,"1.0-delta");
 assert.equal(wardbound.game.url,"https://poe2db.tw/ru/Wardbound_Minions");
 assert.ok(wardbound.related.includes("support-gem-changes:300"));
 assert.equal(resolved.get("Headhunter").game.current.version,"1.0-delta");
 console.log("Fire Trap variants and historical-incompatible card guard checked.");
 
 const ambush = resolved.get("Ambush Support");
-assert.equal(ambush.game.url,"https://poe2db.tw/ru/Ambush");
-assert.equal(ambush.game.version,"historical");
+assert.equal(ambush.game.previous.url,"https://poe2db.tw/ru/Ambush");
+assert.equal(ambush.game.previous.version,"historical");
+assert.equal(ambush.game.current.version,"1.0-delta");
 assert.ok(ambush.related.includes("support-gem-changes:096"));
 
 const legacyHoghunt = styled.termFor("Legacy of Hoghunt");

@@ -177,6 +177,26 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     return nav;
   }
 
+  function buildTriggeredSkillsList(row, text) {
+    if (row.id !== "skill-changes:020") return null;
+    const separator = "Изменение касается: ";
+    const start = row.text.indexOf(separator);
+    const lastJoin = row.text.lastIndexOf(" и ");
+    if (start < 0 || lastJoin <= start + separator.length || !row.text.endsWith(".")) return null;
+
+    text.append(localContext.richText(row.text.slice(0, start + separator.length).trimEnd(), row.id));
+    const names = row.text.slice(start + separator.length, lastJoin).split(", ");
+    names.push(row.text.slice(lastJoin + 3, -1));
+    const list = makePatchNode("ul", null, "p-triggered-skills");
+    list.setAttribute("role", "list");
+    for (const name of names) {
+      const item = makePatchNode("li");
+      item.append(localContext.richText(name, row.id));
+      list.append(item);
+    }
+    return list;
+  }
+
   function buildRow(row, { parent = null, grouped = false, showSourceLabel = false, links = [] } = {}) {
     const nested = Boolean(parent);
     const sameRenamedItem = nested && row.primaryEntity?.id && row.primaryEntity.id === parent.primaryEntity?.id &&
@@ -217,8 +237,12 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       if (row.renameExtra) content.append(text, makePatchNode("p", row.renameExtra));
       else content.append(text);
     } else if (!grouped || row.text !== "Уникальный предмет переработан.") {
-      text.append(localContext.richText(lead || row.text.slice(englishPrefix).trimStart(), row.id));
-      content.append(text);
+      const skillList = buildTriggeredSkillsList(row, text);
+      if (skillList) content.append(text, skillList);
+      else {
+        text.append(localContext.richText(lead || row.text.slice(englishPrefix).trimStart(), row.id));
+        content.append(text);
+      }
     }
     if (row.delta.length && compareToggle.checked) content.append(makePatchDelta(row.delta));
     if (row.detailsFor && model.points.has(row.detailsFor)) {
@@ -348,7 +372,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     const highlight = matches.length && createPatchHighlight(queryText);
     if (highlight) {
       for (const field of view.querySelectorAll(
-        ".p-entity:not(ul), .p-entity-list > li, .p-row-content > p, .p-delta, " +
+        ".p-entity:not(ul), .p-entity-list > li, .p-row-content > p, .p-triggered-skills > li, .p-delta, " +
         ".p-row-backlinks > a, .p-group-head > h2, .p-result-context",
       )) highlight(field);
     }
