@@ -33,7 +33,7 @@ const releaseModel = createPatchModel(published, editorial, aliases, cards, over
 for (const row of local.rows) {
   const copy = releaseModel.points.get(row.id);
   const metrics = r => gemMetricsFor(r).map(({from, ...metric})=>metric);
-  for (const [a,b] of [[row.text,copy.text],[row.name,copy.name],[row.labels,copy.labels],[row.kind,copy.kind],[row.delta,copy.delta],
+  for (const [a,b] of [[row.text,copy.text],[row.name,copy.name],[row.labels,copy.labels],[row.kind,copy.kind],[row.exploitClosed,copy.exploitClosed],[row.delta,copy.delta],
     [row.primaryEntity,copy.primaryEntity],[metrics(row),metrics(copy)],[getPatchRowLead(row,local),getPatchRowLead(copy,releaseModel)]]) {
     if(JSON.stringify(a)!==JSON.stringify(b)) throw Error("Release output differs at " + row.id);
   }

@@ -1,5 +1,5 @@
 export function applyCardEdits(section, patch, key) {
-  for (const field of ["description","properties","mods","variants"]) {
+  for (const field of ["kind","description","properties","mods","variants"]) {
     if (Object.hasOwn(patch, field)) section[field] = patch[field];
   }
   if (Object.hasOwn(patch, "previousDescription")) section.changedDescription = true;
@@ -30,6 +30,7 @@ export function applyCardEdits(section, patch, key) {
     } else if (field === "quality") {
       if (!value || style === "replace") section.removedQuality = [...section.removedQuality ?? [], {text:was ?? old,after:value ?? null}];
       if (value && (style === "new" || style === "replace")) section.newQuality = [...section.newQuality ?? [], value];
+      else if (value && was) section.previousQuality = {...section.previousQuality, [value]:was};
     } else if (style === "replace" || !value) {
       section.removedMods = [...section.removedMods ?? [], {text:was ?? old,after:value ?? null}];
       if (value) section.newMods = [...section.newMods ?? [], value];

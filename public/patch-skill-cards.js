@@ -32,6 +32,7 @@ export function applySkillCardChanges({termCards, dictionary, fold}, updates) {
     const base = card.game;
     const game = {...base, version: "1.0-delta"};
     applyCardEdits(game, patch, en);
+    if (patch.statCardLinks) game.statCardLinks = patch.statCardLinks;
     if (patch.variantChanges || patch.appendVariants || patch.dropVariants) {
       const variants = (game.variants ?? []).filter(variant => !patch.dropVariants?.includes(variant.title)).map(variant => ({...variant}));
       for (const [title, delta] of Object.entries(patch.variantChanges ?? {})) {

@@ -1,8 +1,10 @@
-import { createPatchModel, kindLabels } from "./patch-model.js";
-import { createContextCards, makePatchNode, makePatchDelta, patchLink } from "./patch-context.js";
+import { createPatchModel, exploitClosedLabel, kindLabels, matchesPatchKind } from "./patch-model.js";
+import { createContextCards, makePatchBadge, makePatchNode, makePatchDelta, patchLink } from "./patch-context.js";
 import { createPatchCompare } from "./patch-compare.js";
 import { createPatchHighlight } from "./patch-highlight.js";
 import { getPatchRowLead, groupPatchNotes, groupPatchRows, groupPatchSummaryLinks, renderPatchSectionLead } from "./patch-sections.js";
+
+const filterLabels = {...kindLabels, "exploit-closed":exploitClosedLabel};
 
 const atlasTabs = [
   { id: "overview", label: "Главное", categories: ["s1", "s3", "s2"], exclude: ["new-class-the-duelist", "new-class-the-shadow", "other-new-skills"] },
@@ -21,6 +23,11 @@ const atlasTabs = [
   { id: "updates", label: "Дополнения GGG" },
   { id: "added", label: "Добавлено", kind: "new", standalone: true },
   { id: "removed", label: "Удалено", kind: "removed" },
+  { id: "buffs", label: kindLabels.buff, kind: "buff" },
+  { id: "nerfs", label: kindLabels.nerf, kind: "nerf" },
+  { id: "reworks", label: kindLabels.rework, kind: "rework" },
+  { id: "qol", label: kindLabels.qol, kind: "qol" },
+  { id: "exploit-closed", label: exploitClosedLabel, kind: "exploit-closed" },
   { id: "all", label: "Полный патчноут" },
 ];
 const atlasPages = new Map(atlasTabs.map(page => [page.id, page]));
@@ -31,7 +38,7 @@ const atlasPartId = group => "part-" + group.id.replace(/\s/gu, "_");
 
 function atlasMatchesPage(page, row) {
   if (page.id === "updates") return row.anchor === atlasUpdateAnchor;
-  if (page.kind) return page.kind === row.kind;
+  if (page.kind) return matchesPatchKind(row, page.kind);
   if (page.id === "all") return true;
   return !page.exclude?.includes(row.anchor) &&
     (page.categories?.includes(row.category) || page.anchors?.includes(row.anchor));
@@ -103,7 +110,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     const page = params.get("tab");
     selected = shownTabs.some(tab => tab.id === page) ? page : "overview";
     query.value = params.get("q") || "";
-    kind.value = Object.hasOwn(kindLabels, params.get("kind")) ? params.get("kind") : "";
+    kind.value = Object.hasOwn(filterLabels, params.get("kind")) ? params.get("kind") : "";
     if (params.get("mode") === "compare") modes.set(selected, "compare");
     if (params.get("mode") === "list") modes.set(selected, "list");
   }
@@ -135,7 +142,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       }
       tabBar.append(nav);
     }
-    for (const [key, title] of Object.entries(kindLabels)) {
+    for (const [key, title] of Object.entries(filterLabels)) {
       const option = makePatchNode("option", title);
       option.value = key;
       kind.append(option);
@@ -221,7 +228,10 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       label.append(localContext.richText(row.name, row.id, true));
       title.append(label);
     }
-    if (!nested && kindLabels[row.kind]) title.append(makePatchNode("span", kindLabels[row.kind], "p-badge p-kind-" + row.kind));
+    // A grouped note can contain bullets with opposite balance effects.
+    const showKind = !nested || ["buff", "nerf", "qol"].includes(row.kind);
+    if (showKind && kindLabels[row.kind]) title.append(makePatchBadge(row.kind, kindLabels[row.kind]));
+    if (row.exploitClosed) title.append(makePatchBadge("exploit-closed", exploitClosedLabel));
     if (row.lang === "en") title.append(makePatchNode("span", "EN", "p-language"));
     if (showSourceLabel && !nested) {
       title.append(makePatchNode("span", sections.get(row.anchor)?.title ?? row.group, "p-result-context"));
@@ -326,7 +336,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       sectionLead.replaceChildren(...(lead ? [lead] : []));
     }
     atlasGet("patch-count").textContent = atlasFormat.format(matches.length) + " · " +
-      (queryText ? "по всем разделам" : kind.value ? kindLabels[kind.value] : "в разделе");
+      (queryText ? "по всем разделам" : kind.value ? filterLabels[kind.value] : "в разделе");
     const canCompare = !queryText && (active === "skills" || active === "supports");
     atlasGet("patch-modes").hidden = !canCompare;
     liveMode = canCompare && modes.get(active) === "compare" ? "compare" : "list";
@@ -338,7 +348,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     if (liveMode === "compare") {
       subtoc.hidden = true;
       const compareRows = active === "skills"
-        ? [...matches, ...canonicalRows.filter(row => (!kind.value || row.kind === kind.value) && (atlasMatchesPage(atlasPages.get("duelist"), row) || atlasMatchesPage(atlasPages.get("shadow"), row)))]
+        ? [...matches, ...canonicalRows.filter(row => matchesPatchKind(row, kind.value) && (atlasMatchesPage(atlasPages.get("duelist"), row) || atlasMatchesPage(atlasPages.get("shadow"), row)))]
         : matches;
       results.replaceChildren(compareView.render(compareRows, { kind: active }));
       return;
@@ -348,7 +358,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     renderSubsections(groups, active);
     const view = document.createDocumentFragment();
     const renderedSections = new Set();
-    const showSourceLabel = Boolean(queryText) || active === "added" || active === "removed";
+    const showSourceLabel = Boolean(queryText || page.kind);
     for (const group of groups) {
       const { block, body } = atlasGroupNode(group.title, model.officialUrl + "#" + group.anchor, atlasPartId(group));
       const notes = groupPatchNotes(group.rows, model);

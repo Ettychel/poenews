@@ -39,8 +39,8 @@ const sections = {
 };
 const skillSections = {
   bow: "Луки", crossbow: "Арбалеты", elemental: "Стихийные умения", mace: "Булавы",
-  occult: "Оккультные умения", primal: "Природные умения", spear: "Копья",
-  quarterstaff: "Боевые посохи", kalguuran: "Калгуурские умения", spirit: "Умения духа",
+  occult: "Оккультные умения", primal: "Первобытные умения", spear: "Копья",
+  quarterstaff: "Боевые посохи", kalguuran: "Калгууранские умения", spirit: "Умения духа",
   item: "Умения от предметов",
 };
 const bugSections = {
@@ -86,7 +86,14 @@ function add(raw, path, parent, type) {
   const text = clean(raw);
   if (!text) return parent;
   const section = headings[anchor];
-  const id = `${anchor}:${String(++section.count).padStart(3, "0")}`;
+  let ordinal = ++section.count;
+  // GGG inserted Ravenous Swarm before two previously published links.
+  if (anchor === "spirit-skill-changes") {
+    if (text.startsWith("Ravenous Swarm:")) ordinal = 19;
+    else if (text.startsWith("Trail of Caltrops:")) ordinal = 17;
+    else if (text.startsWith("Wind Dancer:")) ordinal = 18;
+  }
+  const id = `${anchor}:${String(ordinal).padStart(3, "0")}`;
   ledger.push({ id, anchor, path, parent, category: section.category, type, text, entries: [] });
   return id;
 }

@@ -7,6 +7,17 @@ const model = createPatchModel(read("patch-data"), read("patch-notes-editorial")
   read("patch-game-cards"), read("patch-card-overrides"));
 const rows = model.rows.filter(row => row.anchor === "mace-skill-changes");
 assert.equal(rows.length, 19);
+const expectedKinds = {"buff":[1,4,5,7,12,13,14,15,16,17,18],"nerf":[9],"rework":[10],"change":[2,3,6,8,11,19]};
+for (const [kind, numbers] of Object.entries(expectedKinds)) {
+  assert.deepEqual(rows.flatMap((note, i) => note.kind === kind ? [i + 1] : []), numbers);
+  assert.deepEqual(model.search("",kind).filter(note=>note.anchor==="mace-skill-changes").map(note=>note.id),
+    rows.filter(note=>note.kind===kind).map(note=>note.id));
+}
+assert.deepEqual(rows.filter(note => /[a-z]/i.test(note.name + note.text)).map(note => note.id), ["mace-skill-changes:007"]);
+const wave = model.termFor("Sunder").game.variants.find(part => part.title === "Волна");
+assert.ok(Object.entries(wave.previousMods).some(([now,old]) => now.includes("25%") && old === "20%"));
+assert.ok(Object.entries(wave.previousMods).some(([now,old]) => now.includes("наследует её") && old.includes("6 сек.")));
+
 const row = n => rows[n - 1];
 function tokens(n, text, heading = false) {
   return model.tokens(text, row(n).id, heading).filter(token => token.id)
@@ -50,10 +61,15 @@ const bones = game("Boneshatter");
 assert.match(bones.newMods[0], /заряд выносливости, редких — 2, уникальных — 3/u);
 assert.ok(variant(bones, "Первый удар").removedQuality[0].text.includes("скорости атаки"));
 const quake = game("Earthquake");
-assert.match(quake.description, /Можно создать участок поверх уже существующего/u);
+assert.ok(!quake.changedDescription);
+assert.deepEqual(quake.newMods, ["Вздыбленную землю можно создать поверх существующего участка"]);
 for (const v of quake.variants) assert.ok(v.removedMods.some(({text}) => text.includes("100% увеличение")));
 assert.ok(variant(quake, "Воздействие").newMods.some(s => s.includes("Время детонации")));
-const pillars = variant(game("Earthshatter"), "Мощный удар");
+const earthshatter = game("Earthshatter");
+assert.ok(!earthshatter.changedDescription);
+assert.match(earthshatter.description, /Боевой клич/u);
+assert.deepEqual(earthshatter.newMods, ["При атаке герой делает шаг вперёд"]);
+const pillars = variant(earthshatter, "Мощный удар");
 assert.equal(pillars.previousMods["Название столбов: Earthen Pillars"], "Шипы");
 assert.equal(pillars.previousMods["Длительность столбов: 8 сек."], "6 сек.");
 assert.equal(pillars.previousMods["Лимит столбов: (6–9) на 7–20-м уровнях камня"], "6 на всех уровнях");
@@ -74,7 +90,12 @@ assert.match(game("Stampede").newMods[0], /на 70% короче и больше
 assert.ok(!game("Stampede").changedDescription);
 assert.match(game("Stampede").description, /После начала разбега/u);
 assert.ok(!game("Stampede").description.includes("70%"));
-for (const name of ["Perfect Strike","Supercharged Slam"]) assert.ok(game(name).newMods.includes("Можно заряжать в движении"));
+for (const name of ["Perfect Strike","Supercharged Slam"]) {
+  const skill = game(name);
+  assert.ok(!skill.changedDescription);
+  assert.deepEqual(skill.newMods, ["Можно заряжать в движении"]);
+  assert.ok(!skill.description.includes("на ходу"));
+}
 assert.match(game("Ancestral Warrior Totem").description, /поглощает 3 заряда выносливости/u);
 assert.ok(game("Ancestral Warrior Totem").properties.includes("Расход маны на установку тотема: отсутствует"));
 console.log("Mace: 19 notes, 17 skill cards, scoped inline links and deltas verified.");

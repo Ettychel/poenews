@@ -190,7 +190,7 @@ assert.equal(titleCard("player-changes:012","Колдовской выброс")
 assert.ok(targets(model.points.get("support-gem-changes:101").text,"support-gem-changes:101")
   .some(card=>card.en==="Arcane Surge"&&card.effect));
 assert.equal(titleCard("support-gem-changes:199","Разрез").type,"Камень поддержки");
-for(const id of ["item-changes:146","item-changes:151"]){
+for(const id of ["item-changes:146","item-changes:151","passive-skill-tree-changes:029"]){
   const incision=targets(model.points.get(id).text,id).find(card=>card.en==="Incision");
   assert.equal(incision.type,"Отрицательный эффект");
   assert.match(incision.game.icon,/\/IncisionDebuff\.webp$/);

@@ -3668,7 +3668,7 @@
     "sourceLang": "ru",
     "version": "historical",
     "icon": "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/huntressbucklerparry.webp",
-    "sourceNote": "Параметры выше взяты из карточки до 1.0. Масштабирование урона и расчёт добавленного физического урона в 1.0 указаны в правках GGG."
+    "sourceNote": "Изменения урона взяты из патчноута GGG. Точные коэффициенты добавленного физического урона в 1.0 не указаны."
   },
   "Dance with Death": {
     "en": "Dance with Death",
@@ -9508,5 +9508,19 @@
     "version": "1.0-delta",
     "name": "Осколок Лоратты",
     "ignoreCatalog": true
+  },
+  "Galvanic Field": {
+    "icon": "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/galvanicfieldweaponskill.webp",
+    "sourceLang": "ru",
+    "implicit": [
+      "Источник умения: Электризующий жезл"
+    ]
+  },
+  "Sigil of Power": {
+    "icon": "https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/sigilofpowerweaponskill.webp",
+    "sourceLang": "ru",
+    "implicit": [
+      "Источник умения: Звенящий посох"
+    ]
   }
 }

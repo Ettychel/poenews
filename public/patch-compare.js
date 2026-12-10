@@ -1,5 +1,5 @@
 import {foldPatch, kindLabels} from "./patch-model.js";
-import {makePatchNode, patchLink} from "./patch-context.js";
+import {makePatchBadge, makePatchNode, patchLink} from "./patch-context.js";
 import {gemMetricsFor} from "./patch-gem-metrics.js";
 
 const gemChangeLabels = {
@@ -159,7 +159,7 @@ function gemMakeRow(group,model,context,state) {
     en.lang="en";
     identity.append(en);
   }
-  identity.append(makePatchNode("span",gemChangeLabels[group.kind]??gemChangeLabels.change,"p-badge p-kind-"+group.kind));
+  identity.append(makePatchBadge(group.kind,gemChangeLabels[group.kind]??gemChangeLabels.change));
   if(group.tags.length)identity.append(makePatchNode("p",group.tags.join(" · "),"p-compare-tags"));
   const content=makePatchNode("div",null,"p-compare-content");
   const values=state.parameter?group.metrics.filter(m=>m.kind===state.parameter):group.metrics;

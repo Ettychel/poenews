@@ -175,7 +175,7 @@ assert.ok(!styled.termFor("Расколотые свойства").related.inclu
 assert.equal(styled.termFor("Parry").type,"Умение");
 const parryCard = styled.termFor("Парирование");
 assert.equal(parryCard.game.icon,"https://cdn.poe2db.tw/image/art/2dart/skillicons/4k/huntressbucklerparry.webp");
-assert.equal(parryCard.game.version,"historical");
+assert.equal(parryCard.game.version,"1.0-delta");
 assert.ok(parryCard.related.includes("item-skill-changes:002"));
 assert.ok(parryCard.related.includes("item-skill-changes:003"));
 const danceWithDeath = styled.termFor("Танец со смертью");

@@ -3,7 +3,9 @@ import {applySupportCardChanges} from "./patch-support-cards.js";
 import {applySkillCardChanges} from "./patch-skill-cards.js";
 import { getPatchRowLead } from "./patch-sections.js";
 
-export const kindLabels={new:"Новое",buff:"Усиление",nerf:"Ослабление",fix:"Исправление",rework:"Переработка",removed:"Удалено",change:"Изменение"};
+export const exploitClosedLabel="Абуз закрыт";
+export const kindLabels={new:"Новое",buff:"Усиление",nerf:"Ослабление",fix:"Исправление",rework:"Переработка",removed:"Удалено",qol:"QoL",change:"Изменение"};
+export const matchesPatchKind=(row,kind)=>!kind||(kind==="exploit-closed"?row.exploitClosed:row.kind===kind);
 
 export const foldPatch = value => String(value??"").normalize("NFKC").toLowerCase().replace(/ё/g,"е").replace(/[’‘]/g,"'").trim();
 const protect = value => value.replace(/[.*+?^\${}()|[\]\\]/g,"\\$&");
@@ -213,6 +215,7 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
     const text=translation?.text??p.text;
     const rename=p.rename ? {...p.rename,fromLabel:translation?.renameFrom??p.rename.from} : null;
     return {...p,contextFor:translation?.contextFor??null,detailsFor:translation?.detailsFor??null,rename,renameExtra:translation?.renameExtra,cardNote:translation?.cardNote,primaryEntity,group:editorial.sectionTitles?.[p.scope]??p.group,name,labels,text,raw:p.text,lang:translation?.text?"ru":"en",kind:translation?.contextFor?"context":p.release?.kind??translation?.kind??getKind(p),
+      exploitClosed:translation?.exploitClosed===true,
       delta:getRowDelta(p,translation),
       plainTerms:translation?.plainTerms??[],
       terms:[...(translation?.aliases??[]),...candidates.flatMap(e=>[e.title,e.en,gameCatalog[e.en]?.name,...(e.aliases??[])])]};
@@ -323,13 +326,13 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
       const visibleText=foldPatch([row.name,lead??row.text,row.renameExtra].filter(Boolean).join(" "));
       const haystack=foldPatch([visibleText,row.text,row.raw,note?.title,note?.originalTitle,...row.terms,
         ...Object.values(rename??{}),points.get(renames.get(row.parent??row.id)?.id)?.rename?.fromLabel,
-        ...mentions].join(" "));
+        row.exploitClosed?exploitClosedLabel:"",row.kind==="qol"?kindLabels.qol:"",...mentions].join(" "));
       return {row,visibleText,haystack};
     });
   }
   function search(query,kind,category){
     const normalized=foldPatch(query);
-    const eligible=row=>(!kind||row.kind===kind)&&(!category||category===row.category||
+    const eligible=row=>matchesPatchKind(row,kind)&&(!category||category===row.category||
       (category==="updates"&&row.anchor==="updated-patch-notes"));
     if(!normalized)return rows.filter(eligible);
     const words=normalized.split(/[\s,;/]+/).filter(Boolean);

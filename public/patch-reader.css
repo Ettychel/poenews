@@ -100,6 +100,9 @@
 .p-badge,.p-language{display:inline-block;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.015em;border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--muted)}
 .p-kind-buff{color:var(--green)} .p-kind-nerf,.p-kind-removed{color:var(--red)}
 .p-kind-new{color:var(--gold)} .p-kind-fix{color:var(--blue)} .p-kind-rework{color:#d7b4f1}
+.p-badge.p-kind-buff{color:#9be48b} .p-badge.p-kind-nerf{color:#ff7567}
+.p-badge.p-kind-exploit-closed{color:#f2c682}
+.p-badge.p-kind-qol{color:#9edce4}
 .p-language{color:#97b1c9}
 .p-jump{color:var(--muted);align-self:start;justify-self:end;text-decoration:none}
 .p-jump:hover{color:var(--gold)}

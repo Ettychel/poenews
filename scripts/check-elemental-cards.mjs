@@ -5,6 +5,17 @@ const read = f => JSON.parse(fs.readFileSync(new URL("../public/"+f+".json",impo
 const model=createPatchModel(read("patch-data"),read("patch-notes-editorial"),read("search-aliases"),read("patch-game-cards"),read("patch-card-overrides"));
 const rows=model.rows.filter(row=>row.anchor==="elemental-skill-changes");
 assert.equal(rows.length,18);
+const expectedKinds={"qol":[1],"buff":[2,4,6,8,9,11,13,14,18],"nerf":[7,12,15,17],"change":[3,5,10,16]};
+for (const [kind,numbers] of Object.entries(expectedKinds)) {
+  assert.deepEqual(rows.flatMap((row,i)=>row.kind===kind?[i+1]:[]),numbers);
+  assert.deepEqual(model.search("",kind).filter(row=>row.anchor==="elemental-skill-changes").map(row=>row.id),
+    rows.filter(row=>row.kind===kind).map(row=>row.id));
+}
+assert.ok(rows.every(row=>!/[A-Za-z]/u.test(row.name+row.text)));
+assert.ok(rows[6].delta.some(([,before,after])=>before==="900%"&&after==="400%"));
+assert.ok(rows[8].delta.some(([,before,after])=>before==="100% увеличение"&&after==="на 100% больше"));
+assert.ok(rows[13].delta.some(([,before,after])=>before==="1 общий"&&after==="1 на врага"));
+
 function cards(text,id,heading=false) {
   return model.tokens(text,id,heading).filter(t=>t.id).map(t=>[t.text,model.termCards.get(t.id)]);
 }

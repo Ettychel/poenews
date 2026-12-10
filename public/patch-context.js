@@ -1,3 +1,4 @@
+import {exploitClosedLabel} from "./patch-model.js";
 import {createPatchCardWindows} from "./patch-card-windows.js";
 
 const safeUrl=url=>typeof url==="string"&&/^https:\/\//.test(url)?url:null;
@@ -7,6 +8,18 @@ export function makePatchNode(tag,text,cls){
   if(text)node.textContent=text;
   if(cls)node.className=cls;
   return node;
+}
+export function makePatchBadge(kind, label){
+  const badge=makePatchNode("span",null,"p-badge p-kind-"+kind);
+  if(kind==="qol")badge.title="Улучшение удобства";
+  const marker=kind==="buff"?"↑":kind==="nerf"?"↓":kind==="exploit-closed"?"⊘":null;
+  if(marker){
+    const icon=makePatchNode("span",marker+" ","p-change-badge-icon");
+    icon.setAttribute("aria-hidden","true");
+    badge.append(icon);
+  }
+  badge.append(document.createTextNode(label));
+  return badge;
 }
 export function patchLink(text,url,cls){
   const a=makePatchNode("a",text,cls);
@@ -96,7 +109,7 @@ function gameStats(section,game,linkMod){
     for(const mod of removed)if(mod.after===null)appendRemoved(mod);
     for(const line of lines??[]){
       const updated=lines===section.mods?section.updatedMods?.[line]:null;
-      const previous=lines===section.mods?section.previousMods?.[line]:null;
+      const previous=lines===section.mods?section.previousMods?.[line]:section.previousQuality?.[line];
       const isNew=(lines===section.mods?section.newMods:section.newQuality)?.includes(line);
       const row=gameStatNode(updated??line,game,isNew?"p-kind-new":updated&&!previous?"":null);
       const display=gameLine(updated??line,game);
@@ -156,7 +169,7 @@ function gameCardDetails(box,section,game,linkGrant,linkMod,linkDescription){
     }
     box.append(row);
   }
-  const effects={mods:mods.filter(line=>!isGrant(line)),quality:section.quality,updatedMods:section.updatedMods,changedModText:section.changedModText,previousMods:section.previousMods,newMods:section.newMods,removedMods:section.removedMods,newQuality:section.newQuality,removedQuality:section.removedQuality};
+  const effects={mods:mods.filter(line=>!isGrant(line)),quality:section.quality,updatedMods:section.updatedMods,changedModText:section.changedModText,previousMods:section.previousMods,newMods:section.newMods,removedMods:section.removedMods,newQuality:section.newQuality,previousQuality:section.previousQuality,removedQuality:section.removedQuality};
   if(effects.mods.length||effects.quality?.length||effects.removedMods?.length)box.append(gameStats(effects,game,linkMod));
   if(section.unconfirmedMods?.length){
     const history=makePatchNode("section",null,"p-game-unconfirmed");
@@ -366,8 +379,9 @@ export function createContextCards(model,kinds){
     function renderGame(game){
       return gameCardNode(game,
         value=>renderGameTerms(model.tokens(value),linked=>linked.type?.startsWith("Умение")),
-        value=>renderGameTerms(model.tokens(value),(linked,term)=>linked.type==="Ключевое пассивное умение"
+        value=>renderGameTerms(model.tokens(value,game.statCardLinks?.length?trigger.dataset.fromPatchRow:undefined),(linked,term)=>linked.type==="Ключевое пассивное умение"
           || Boolean(linked.linkInItemStats)
+          || Boolean(game.statCardLinks?.includes(linked.en))
           || (value.startsWith("Умение: ")&&linked.type?.startsWith("Умение"))
           || Boolean(linked.effect&&(value===term||value==="Дарует "+term))),
         (value,names)=>names?.length
@@ -401,7 +415,7 @@ export function createContextCards(model,kinds){
     const previousKind=cardKindLabel(before?.kind);
     if(availability){
       const status=makePatchNode("div",null,"p-card-availability");
-      status.append(makePatchNode("span",availability[0],"p-badge p-kind-"+availability[1]));
+      status.append(makePatchBadge(availability[1],availability[0]));
       content.append(status);
     }
     if(supportReference){
@@ -445,7 +459,8 @@ export function createContextCards(model,kinds){
         link.append(makePatchNode("span",label),hash);
         const heading=makePatchNode("div",null,"p-context-change-heading");
         const kind=directSupportNotes.includes(row)&&/больше нельзя получить/iu.test(row.text)?"removed":row.kind;
-        if(kinds[kind])heading.append(makePatchNode("span",kinds[kind],"p-badge p-kind-"+kind));
+        if(kinds[kind])heading.append(makePatchBadge(kind,kinds[kind]));
+        if(row.exploitClosed)heading.append(makePatchBadge("exploit-closed",exploitClosedLabel));
         heading.append(link);
         item.append(heading);
         if(row.text){

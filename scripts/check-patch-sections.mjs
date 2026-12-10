@@ -13,6 +13,33 @@ const model = createPatchModel(
   read("patch-card-overrides.json"),
 );
 
+assert.equal(read("patch-data.json").sections.find(({id}) => id === "primal-skill-changes")?.title,
+  "Первобытные умения");
+assert.equal(read("index.json").sectionAnchors.s10.find(({id}) => id === "primal-skill-changes")?.title,
+  "Первобытные умения");
+
+const closedExploit = "bug-fixes-endgame:001";
+assert.equal(model.points.get(closedExploit).kind, "fix");
+const pustulesExploit = "bow-skill-changes:009";
+assert.equal(model.points.get(pustulesExploit).kind, "change");
+const twisterExploit = "bug-fixes-skill-gems:054";
+assert.equal(model.points.get(twisterExploit).kind, "fix");
+assert.deepEqual(new Set(model.search("", "exploit-closed").map(({id}) => id)), new Set([closedExploit, pustulesExploit]));
+assert.ok(model.search("Абуз закрыт").some(({id}) => id === pustulesExploit));
+assert.ok(model.search("Абуз закрыт").some(({id}) => id === closedExploit));
+
+const generalSkills = model.rows.filter(({anchor}) => anchor === "skill-changes");
+assert.equal(generalSkills.length, 34);
+assert.deepEqual(generalSkills.filter(({kind}) => kind === "buff").map(({id}) => Number(id.split(":").at(-1))),
+  [9, 12, 15, 20, 21, 26, 28, 29, 31, 33, 34]);
+assert.deepEqual(generalSkills.filter(({kind}) => kind === "nerf").map(({id}) => Number(id.split(":").at(-1))),
+  [5, 10, 16, 17, 18, 22, 25, 30, 32]);
+assert.deepEqual(model.search("", "qol").filter(({anchor}) => anchor === "skill-changes").map(({id}) => id),
+  ["skill-changes:004", "skill-changes:006", "skill-changes:008", "skill-changes:027"]);
+for (const n of ["002", "003", "007", "014", "019", "024"]) {
+  assert.equal(model.points.get("skill-changes:" + n).kind, "change");
+}
+
 function checkSectionGroups(section, rows, titles) {
   const groups = groupPatchRows(rows, section, model);
   const output = groups.flatMap((group) => group.rows).map((row) => row.id);

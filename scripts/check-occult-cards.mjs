@@ -5,8 +5,20 @@ import {createPatchModel} from "../public/patch-model.js";
 const read = file => JSON.parse(fs.readFileSync(new URL("../public/" + file + ".json", import.meta.url)));
 const model = createPatchModel(read("patch-data"), read("patch-notes-editorial"), read("search-aliases"),
   read("patch-game-cards"), read("patch-card-overrides"));
+for (const query of ["Profane Ritual", "Нечестивый ритуал"]) {
+  assert.ok(model.search(query).some(row => row.id === "occult-skill-changes:012"), query);
+}
 const rows = model.rows.filter(row => row.anchor === "occult-skill-changes");
 assert.equal(rows.length, 18);
+const expectedKinds = {buff:[5,7,9,10,11,12,13,14,15,17,18], change:[1,2,8,16], new:[3,4], fix:[6]};
+for (const [kind, numbers] of Object.entries(expectedKinds)) {
+  assert.deepEqual(rows.flatMap((note, i) => note.kind === kind ? [i + 1] : []), numbers);
+  assert.deepEqual(model.search("",kind).filter(note=>note.anchor==="occult-skill-changes").map(note=>note.id),
+    rows.filter(note=>note.kind===kind).map(note=>note.id));
+}
+assert.deepEqual(rows.filter(note => /[a-z]/i.test(note.name + note.text)).map(note => note.id),
+  [1,3,4].map(n => rows[n-1].id));
+for (const n of [2,7,9,10,13,15,16,17,18]) assert.ok(rows[n-1].delta.length, rows[n-1].id);
 const row = n => rows[n - 1];
 function tokens(n, text, heading = false) {
   return model.tokens(text, row(n).id, heading).filter(token => token.id)
@@ -29,6 +41,10 @@ for (const [i, name] of names.entries()) {
   assert.equal(card.game.version, [3,4].includes(n) ? "1.0" : "1.0-delta");
   assert.ok(card.game.description && card.related.includes(row(n).id), name);
   if (n !== 4) assert.ok(card.game.icon && card.game.url, name);
+  if (![3,4].includes(n)) {
+    assert.ok(!card.game.changedDescription, name);
+    for (const part of card.game.variants ?? []) assert.ok(!part.changedDescription, part.title);
+  }
   checked.add(card.id);
 }
 assert.equal(checked.size, 16);
@@ -55,6 +71,7 @@ const contagion = game("Contagion");
 assert.ok(contagion.newMods.some(s => s.includes("(1–47) ед. Разложения")));
 assert.ok(contagion.newMods.some(s => s.includes("только одному врагу")));
 assert.ok(!contagion.changedDescription);
+assert.ok(contagion.description.includes("кроме отравлений"));
 assert.equal(game("Enfeeble").previousMods["Длительность проклятия: (8–9) сек."], "(6,2–7,4) сек.");
 assert.equal(game("Dark Effigy").previousProperties["Расход маны: (12–40) маны (расчётно)"], "(40–133) маны");
 assert.ok(!game("Hexblast").description.includes("половину"));
@@ -71,6 +88,9 @@ const ice = variant(game("Skeletal Frost Mage"), "Ледяная броня");
 assert.equal(ice.previousProperties["Перезарядка: 6 сек."], "12 сек.");
 assert.equal(ice.previousMods["Длительность Ледяной брони: 4 сек."], "6 сек.");
 assert.ok(variant(game("Skeletal Frost Mage"), "Ледяная бомба").properties.includes("Перезарядка: 8.00 сек."));
-assert.equal(variant(game("Skeletal Snipers"), "Воздействие").previousProperties["Перезарядка: 4 сек."], "6 сек.");
+const sniper = variant(game("Skeletal Snipers"), "Воздействие");
+assert.equal(sniper.previousProperties["Перезарядка: 4 сек."], "6 сек.");
+assert.ok(sniper.properties.includes("Скорость снарядов: 7,5 м/с"));
+assert.ok(!sniper.previousProperties["Скорость снарядов: 7,5 м/с"]);
 assert.equal(game("Vulnerability").previousMods["Длительность проклятия: (8,4–9) сек."], "(6,4–7,4) сек.");
 console.log("Occult: 18 official notes, 16 distinct skill cards, scoped links and localized deltas verified.");
