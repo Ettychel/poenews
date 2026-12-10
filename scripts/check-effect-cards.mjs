@@ -311,6 +311,50 @@ for(const cry of [cryI,cryII]){
   assert.ok(!cry.variants[1].mods.some(x=>x.includes("физического урона в секунду")));
 }
 
+const supportKinds244=[
+ "nerf","removed","change","change","buff","buff","nerf","removed","change","change",
+ "removed","removed","rework","rework","buff","change","change","buff","buff","change",
+];
+const id244=i=>"support-gem-changes:"+i;
+const note244=i=>model.points.get(id244(i));
+const cards244=i=>targets(note244(i).name,id244(i),true).filter(c=>c.game&&!c.effect);
+const cur244=i=>cards244(i)[0].game.current;
+const inline244=i=>targets(note244(i).text,id244(i)).map(c=>c.en);
+for(const [offset,kind] of supportKinds244.entries()){
+ const i=244+offset,row=note244(i);
+ assert.equal(row.kind,kind,row.id);
+ assert.equal(cards244(i).length,i===251?2:1,row.id);
+ assert.equal(Boolean(row.delta.length),kind!=="removed",row.id);
+}
+assert.equal(cards244(245)[0].id,cards244(246)[0].id);
+assert.deepEqual(cards244(246)[0].game.patchRows,[id244(245),id244(246)]);
+assert.match(cur244(244).mods[0],/20% увеличение скорости атаки/);
+assert.ok(cur244(247).properties.includes("Категория: Два ствола"));
+assert.match(cur244(247).removedMods[0].text,/10%/);
+for(const [i,pct] of [[248,25],[249,35]]){
+ assert.deepEqual(inline244(i),["Hazard","Chance can Surpass 100%"]);
+ assert.match(cur244(i).mods[0],new RegExp(pct+"% превосходящим шансом"));
+}
+assert.equal(cards244(250)[0].title,"Subjugation");
+assert.match(cur244(250).mods[0],/2%.*1 000.*50%/);
+assert.match(cur244(250).removedMods[0].text,/Преломляющий распад.*80%/);
+assert.ok(inline244(250).includes("Refractive Dissolution"));
+assert.match(cur244(252).mods[0],/25% увеличение эффекта сгустков/);
+assert.match(cur244(253).mods.join(" "),/5 секунд после сбора.*40% увеличение эффекта/);
+assert.ok(cur244(253).properties.includes("Ранг: 5"));
+assert.match(cur244(257).mods.join(" "),/сильного оглушения.*40% больше.*шкала оглушения не пуста/);
+assert.deepEqual(inline244(258),["Recently"]);
+assert.doesNotMatch(cur244(258).mods[0],/в ближнем бою от атаки/);
+for(const [i,chance] of [[259,75],[260,100]]){
+ assert.deepEqual(inline244(i),["Chain Mechanic"]);
+ assert.match(cur244(i).mods[0],new RegExp(chance+"% шансом.*дополнительный удар по цепи"));
+ assert.ok(cur244(i).properties.includes("Множитель расхода ресурсов: 120%"));
+}
+assert.deepEqual(inline244(261),["Remnant"]);
+assert.match(cur244(261).mods.join(" "),/сгустки существуют в течение 8 секунд.*10% на 8 секунд.*100%/);
+assert.match(cur244(262).mods[0],/12% больше.*последние 8 секунд/);
+assert.match(cur244(263).mods.join(" "),/10% меньше урона ударами.*50% больше силы поджога/);
+
 const supportKinds224=[
   "change","removed","removed","removed","removed","change","buff","change","removed","buff",
   "change","nerf","rework","removed","buff","buff","change","buff","change","nerf",
@@ -657,3 +701,126 @@ assert.ok(model.termFor("Accelerated Growth I").related.includes("support-gem-ch
 assert.ok(model.termFor("Wardbound Minions").game.properties[0].includes("Холод"));
 assert.ok(!model.termFor("Wardbound Minions").game.properties[0].includes("Повторяемое"));
 console.log("Support gem highlights, related notes, and scoped name collisions verified.");
+
+const supportKinds264 = [
+  "change","change","nerf","change","buff","buff","rework","rework","buff","buff",
+  "change","buff","buff","change","nerf","nerf","buff","change","removed","change",
+];
+const note264 = n => model.points.get(batchId(n));
+const cards264 = n => targets(note264(n).name,batchId(n),true).filter(card => card.game && !card.effect);
+const tooltip264 = n => targets(note264(n).text,batchId(n)).filter(card => card.effect).map(card => card.en);
+const current264 = n => cards264(n)[0].game.current;
+for (const [offset,kind] of supportKinds264.entries()) {
+  const n=264+offset,row=note264(n),cards=cards264(n);
+  assert.equal(row.kind,kind,row.id);
+  assert.equal(row.exploitClosed,false,row.id);
+  assert.ok(model.search("",kind).some(match => match.id===row.id),row.id);
+  assert.equal(cards.length,n===265?3:n===280?2:1,row.id);
+  assert.equal(row.delta.length>0,n!==265&&n!==282,row.id);
+  for (const card of cards) {
+    assert.ok(card.en && card.game.icon,card.title);
+    if(n!==282) assert.ok(card.game.patchRows.includes(row.id) && card.game.current,card.title);
+  }
+}
+assert.deepEqual(tooltip264(264),["Hit Damage","Ignite"]);
+for(const {game} of cards264(265)) {
+  assert.match(game.current.description,/немгновенные умения с перезарядкой.*сами/);
+  assert.deepEqual(game.current.mods,game.mods);
+}
+assert.match(cards264(265)[2].game.current.description,/восстанавливает здоровье/);
+assert.deepEqual(tooltip264(266),["Remnant"]);
+assert.equal(current264(267).removedMods.length,1);
+assert.deepEqual(Object.values(current264(267).previousMods),["на 20% больше урона"]);
+for(const n of [268,269]) {
+  const card=current264(n);
+  assert.equal(card.removedMods.length,2);
+  assert.match(card.mods.join(" "),/меньше области действия.*меньше урона/);
+  assert.doesNotMatch(card.mods.join(" "),/скорости умений|максимума здоровья/);
+}
+for(const n of [270,271]) {
+  const [support,minion]=current264(n).variants;
+  assert.match(support.mods[0],/при разрушении/);
+  assert.match(support.removedMods[0].text,/убийства 5 врагов в радиусе 4 м/);
+  assert.ok(minion.mods.includes("Длительность приспешника: 20 секунд"));
+  assert.ok(minion.mods.includes("Призывает ходячих камней: 1"));
+  assert.ok(minion.properties.includes("Расход ресурсов при срабатывании: отсутствует"));
+  assert.deepEqual(tooltip264(n),["Earthen Formation"]);
+}
+assert.deepEqual(tooltip264(274),["Default Attack Damage"]);
+assert.match(current264(274).variants[1].mods[0],/1–20-м уровнях камня усиленного умения.*50–156/);
+assert.deepEqual(tooltip264(275),["Ignite","Shock"]);
+assert.deepEqual(tooltip264(276),["Reload Speed"]);
+assert.equal(cards264(277)[0].title,"Relentless Stun");
+assert.equal(cards264(281)[0].title,"Acute Affliction");
+assert.ok(tooltip264(278).includes("Heavy Stun"));
+assert.deepEqual(tooltip264(279),["Critical Damage Bonus"]);
+assert.deepEqual(tooltip264(280),["Damaging Ailments"]);
+for(const {game} of cards264(280)) {
+  assert.match(game.current.mods.join(" "),/меньше длительности/);
+  assert.equal(game.current.newMods.length,1);
+}
+assert.deepEqual(tooltip264(283),["Perfect Timing"]);
+assert.deepEqual(Object.values(current264(283).previousMods),["10%","30%","5"]);
+assert.match(current264(283).mods.at(-1),/100% большее окно идеального момента/);
+console.log("Support gems :264–:283, card deltas, and tooltips verified.");
+
+const supportKinds284 = [
+  "buff","buff","buff","buff","nerf","change","change","removed","removed","nerf",
+  "rework","rework","removed","change","buff","buff","change","change","buff","buff",
+];
+const note284 = n => model.points.get(batchId(n));
+const cards284 = n => targets(note284(n).name,batchId(n),true).filter(card => card.game && !card.effect);
+const tooltip284 = n => targets(note284(n).text,batchId(n)).filter(card => card.effect).map(card=>card.en);
+const current284 = n => cards284(n)[0].game.current;
+for (const [offset,kind] of supportKinds284.entries()) {
+  const n=284+offset,row=note284(n),cards=cards284(n);
+  assert.equal(row.kind,kind,row.id);
+  assert.equal(row.exploitClosed,false,row.id);
+  assert.ok(model.search("",kind).some(match => match.id===row.id),row.id);
+  assert.equal(cards.length,n===291?2:1,row.id);
+  assert.equal(row.delta.length>0,kind!=="removed",row.id);
+  for (const card of cards) {
+    assert.ok(card.en && card.game.icon,card.title);
+    if(kind!=="removed" && n!==300)assert.ok(card.game.patchRows.includes(row.id) && card.game.current,card.title);
+  }
+}
+assert.deepEqual(tooltip284(284),["Aftershock"]);
+for(const n of [285,286]){
+ const card=current284(n);
+ assert.deepEqual(tooltip284(n),["Culling Strike"]);
+ assert.match(card.mods[0],/При добивании.*8 секунд.*25%/);
+ assert.equal(card.previousMods[card.mods[0]],"только для атак");
+}
+assert.match(current284(286).mods[1],/40% увеличение шанса наложения шока/);
+assert.deepEqual(tooltip284(287),["Empower"]);
+assert.match(current284(287).mods[0],/25% шансом/);
+assert.ok(current284(288).properties.includes("Множитель расхода ресурсов: 150%"));
+assert.equal(current284(289).mods.filter(stat=>stat.includes("за последние 8 секунд")).length,2);
+assert.equal(cards284(290)[0].title,"Seismic Upheaval");
+assert.deepEqual(tooltip284(293),["Armour Break"]);
+for(const [n,bounds,old] of [[294,"10–200",4],[295,"15–300",6]]) {
+ const card=current284(n);
+ assert.ok(tooltip284(n).includes("Guard"));
+ assert.ok(tooltip284(n).includes("Heavy Stun"));
+ assert.ok(card.mods[1].includes(bounds));
+ assert.equal(card.previousMods[card.mods[1]],"ещё "+old+" за каждые 10 силы");
+ assert.ok(card.mods.includes("Длительность обороны: 4 секунды"));
+}
+assert.match(note284(296).text,/удалены при входе/);
+assert.doesNotMatch(note284(292).text,/при входе/);
+assert.deepEqual(tooltip284(297),["Default Attack Damage"]);
+assert.match(current284(297).variants[1].mods[1],/20-м уровне усиленного умения.*20–62.*урона оружия/);
+assert.deepEqual(tooltip284(298),["Chain Mechanic"]);
+assert.match(current284(298).newMods[0],/1 дополнительный удар по цепи за каждые 40/);
+assert.deepEqual(tooltip284(299),["Isolated"]);
+assert.equal(cards284(300)[0].type,"Умение");
+assert.deepEqual(note284(300).delta,[["Метки умения","Повторяемое","Холод"]]);
+assert.deepEqual(tooltip284(301),["Perfect Timing"]);
+assert.match(current284(301).removedMods[0].text,/15% от уклонения/);
+assert.match(current284(301).mods[0],/35% более короткое окно/);
+assert.deepEqual(tooltip284(302),["Withered"]);
+assert.match(current284(302).removedMods[0].text,/25% меньше урона/);
+for (const n of [297,303]) assert.ok(current284(n).variants[1].properties.includes("Расход ресурсов при срабатывании: отсутствует"));
+assert.ok(current284(303).variants[1].mods.includes("Радиус взрыва равен 2 м"));
+assert.ok(current284(303).variants[1].mods.includes("Взрывает трупы в радиусе 3,5 м"));
+console.log("Support gems :284–:303, card deltas, and verified in-game terms checked.");
