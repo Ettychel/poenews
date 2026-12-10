@@ -148,7 +148,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       kind.append(option);
     }
     const opening = renderPatchSectionLead({ section: "overview", model, omitHeading: true });
-    if (opening) atlasGet("patch-highlights").append(opening);
+    if (opening) atlasGet("patch-highlights").replaceChildren(opening);
     toc.open = !mobile.matches;
     toc.hidden = false;
     mobile.addEventListener("change", () => { toc.open = !mobile.matches; });
@@ -464,6 +464,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     }
   });
   navigate(true);
+  document.documentElement.classList.remove("patch-opening-detail");
 }
 
 async function atlasFetchPayload(url, fallback) {

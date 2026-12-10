@@ -8,5 +8,9 @@
   if (url.hash === "#sources") url.hash = "#site-footer";
   url.searchParams.delete("view");
   if (url.searchParams.get("kind") === "index") url.searchParams.delete("kind");
+  const homeTab = ["", "overview"].includes(url.searchParams.get("tab") ?? "");
+  const detail = !homeTab || url.searchParams.get("q") || url.searchParams.get("kind")
+    || /^#(?:change-|section-|part-|tab-(?!overview$))/u.test(url.hash);
+  if (detail) document.documentElement.classList.add("patch-opening-detail");
   if (url.href !== location.href) history.replaceState(null, "", url);
 })();

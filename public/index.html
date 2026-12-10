@@ -3,10 +3,26 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark"><title>Патчноут 1.0 · Path of Exile 2</title>
 <link rel="canonical" href="https://ettychel.github.io/poenews/">
-<script src="./patch-route.js?v=2"></script>
+<script src="./patch-route.js?v=3"></script>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./patch-reader.css">
 <link rel="stylesheet" href="./patch-sections.css"><link rel="stylesheet" href="./patch-compare.css">
 <script type="module" src="./patch-reader.js"></script>
+<link rel="modulepreload" href="./patch-model.js">
+<link rel="modulepreload" href="./patch-context.js">
+<link rel="modulepreload" href="./patch-compare.js">
+<link rel="modulepreload" href="./patch-highlight.js">
+<link rel="modulepreload" href="./patch-sections.js">
+<link rel="modulepreload" href="./patch-gem-metrics.js">
+<link rel="modulepreload" href="./patch-support-cards.js">
+<link rel="modulepreload" href="./patch-skill-cards.js">
+<link rel="modulepreload" href="./patch-card-windows.js">
+<link rel="modulepreload" href="./patch-card-edits.js">
+<link rel="modulepreload" href="./patch-card-placement.js">
+<link rel="preload" as="fetch" href="./patch-data.json" crossorigin>
+<link rel="preload" as="fetch" href="./patch-notes-editorial.json" crossorigin>
+<link rel="preload" as="fetch" href="./search-aliases.json" crossorigin>
+<link rel="preload" as="fetch" href="./patch-game-cards.json" crossorigin>
+<link rel="preload" as="fetch" href="./patch-card-overrides.json" crossorigin>
 </head>
 <body class="patch-page">
 <header class="wrap top">
@@ -35,7 +51,7 @@
       <header class="p-hero" id="patch-home">
         <p class="eyebrow">Path of Exile 2 · обновление 1.0.0</p>
         <h1>Главное в <em>1.0</em></h1>
-        <div id="patch-highlights" class="p-highlights"></div>
+        <div id="patch-highlights" class="p-highlights"><section class="p-section-lead"><ul class="p-section-key-list"><li class="p-section-key"><h3>Кампания завершена</h3><p>Акты 5 и 6 добавляют 24 области и 18 уникальных боссов. Интерлюдии убрали, но их содержимое распределили по игре.</p><div class="p-section-key-actions"><a href="#change-the-complete-six-act-campaign:002">Новые области</a><a href="#change-the-complete-six-act-campaign:005">Что стало с интерлюдиями</a></div></li><li class="p-section-key"><h3>Карты можно поручать армии</h3><p>В лиге набирайте войска и отдавайте командиру камни пути. Отряд зачистит карту и соберёт награды.</p><div class="p-section-key-actions"><a href="#change-conquerors-of-wraeclast-league:009">Как работает поручение</a></div></li><li class="p-section-key"><h3>Два новых класса</h3><p>Дуэлянт играет мечами и стойками; Тень использует кинжалы, ловушки и скрытность. У каждого два восхождения.</p><div class="p-section-key-actions"><a href="#change-new-class-the-duelist:002">Дуэлянт</a><a href="#change-new-class-the-shadow:002">Тень</a></div></li><li class="p-section-key"><h3>Кровотечение быстрее и дольше</h3><p>От того же удара одно кровотечение по монстру наносит в 3,2 раза больше базового урона за полную длительность, без модификаторов.</p><div class="p-section-key-actions"><a href="#change-player-changes:008">Урон в секунду</a><a href="#change-player-changes:009">Длительность на монстрах</a></div></li><li class="p-section-key"><h3>Пересчитайте крит-связки</h3><p>Критическая уязвимость прибавляет к итоговому шансу, не к базовому. У умения «Сотворение чар при критическом попадании» убрали скрытый множитель набора энергии.</p><div class="p-section-key-actions"><a href="#change-player-changes:017">Критическая уязвимость</a><a href="#change-spirit-skill-changes:005">Сотворение чар при критическом попадании</a></div></li><li class="p-section-key"><h3>Атлас не требует всех карт крепости</h3><p>Для полного основного дерева нужно 75 очков. Большинство карт со значками необязательны: очки дают и цели заданий.</p><div class="p-section-key-actions"><a href="#change-endgame-changes:001">Дерево Атласа</a><a href="#change-endgame-changes:002">Где взять очки</a></div></li></ul></section></div>
         <div class="p-home-links"><a href="./summary/">Выжимка, сборки и расчёты →</a><a href="#tab-all">Полный патчноут</a></div>
       </header>
       <div class="p-subpage" id="patch-subpage" hidden>

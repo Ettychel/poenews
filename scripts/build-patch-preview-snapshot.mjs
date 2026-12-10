@@ -50,9 +50,10 @@ function bundle(entry) {
 const localTrees = Object.fromEntries(fs.readdirSync("public/ascendancy")
   .filter(name => /^[a-z0-9-]+\.webp$/u.test(name)).map(name => [name, asset("ascendancy/" + name)]));
 const standalonePatch = embedAssets(inlineStyles(read("index.html")))
+  .replace(/^<link rel="(?:modulepreload|preload)"[^>]*>\r?\n/gmu, "")
   .replace('<script type="module" src="./patch-reader.js"></script>', "")
   .replaceAll('href="./"', 'href="./patch-1.0.html"')
-  .replace('<script src="./patch-route.js?v=2"></script>', "")
+  .replace(/<script src="\.\/patch-route\.js(?:\?v=\d+)?"><\/script>/u, "")
   .replaceAll('href="./summary/"', 'href="./summary.html"')
   .replace('<body class="patch-page">', '<body class="patch-page" data-summary-url="./summary.html">')
   .replace("</body>", () => inlineJson("patch-section-assets", localTrees) +

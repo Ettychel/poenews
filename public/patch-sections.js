@@ -57,7 +57,7 @@ const sectionClassConfig = {
   },
 };
 
-const sectionHighlights = [
+export const sectionHighlights = [
   ["Кампания завершена", "Акты 5 и 6 добавляют 24 области и 18 уникальных боссов. Интерлюдии убрали, но их содержимое распределили по игре.", [
     ["Новые области", "the-complete-six-act-campaign:002"], ["Что стало с интерлюдиями", "the-complete-six-act-campaign:005"],
   ]],

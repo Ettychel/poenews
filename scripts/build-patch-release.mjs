@@ -4,6 +4,7 @@ import {createPatchModel, foldPatch} from "../public/patch-model.js";
 import {collectPatchComparisons} from "../public/patch-compare.js";
 import {getPatchRowLead} from "../public/patch-sections.js";
 import {gemMetricsFor} from "../public/patch-gem-metrics.js";
+import {writePatchOpening} from "./build-patch-opening.mjs";
 
 const read = file => JSON.parse(fs.readFileSync("public/" + file, "utf8"));
 const payload = read("patch-data.local.json");
@@ -50,4 +51,5 @@ for(const section of ["skills","supports"]) {
 }
 fs.writeFileSync("public/patch-data.json", JSON.stringify(published) + "\n");
 fs.writeFileSync("public/patch-game-cards.json", JSON.stringify(cards) + "\n");
+writePatchOpening(releaseModel);
 console.log(partial.length + " Russian entries verified; original English corpus not included.");
