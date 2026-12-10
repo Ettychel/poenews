@@ -34,6 +34,11 @@ export function applySupportCardChanges(model, updates) {
     };
     if (!Object.hasOwn(patch, "description") && (patch.edits?.length || patch.variantChanges)) current.description = "";
     applyCardEdits(current, patch, en);
+    if (patch.statCardLinks) current.statCardLinks = patch.statCardLinks;
+    if (patch.descriptionCardLinks) {
+      current.descriptionCardLinks = patch.descriptionCardLinks;
+      current.descriptionCardRow = ids[0];
+    }
     for (const [variant, delta] of Object.entries(patch.variantChanges ?? {})) {
       const index = current.variants?.findIndex(section => section.title === variant) ?? -1;
       if (index < 0) throw new Error("Missing support variant: " + en + ": " + variant);

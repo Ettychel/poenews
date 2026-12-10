@@ -66,6 +66,11 @@ const getText = (node) => {
 const isList = (node) => node.type === "bulletList" || node.type === "orderedList";
 let anchor;
 let top;
+const addedSupportOrdinals = new Map([
+  ["New Lineage Support: Sin's Lament.", 304],
+  ["New Support: Sand and Death.", 305],
+]);
+let insertedSupportCount = 0;
 
 function heading(node) {
   const title = clean(getText(node));
@@ -92,6 +97,16 @@ function add(raw, path, parent, type) {
     if (text.startsWith("Ravenous Swarm:")) ordinal = 19;
     else if (text.startsWith("Trail of Caltrops:")) ordinal = 17;
     else if (text.startsWith("Wind Dancer:")) ordinal = 18;
+  }
+  // New support entries occupy fresh IDs without shifting the original 303.
+  if (anchor === "support-gem-changes") {
+    const newOrdinal = addedSupportOrdinals.get(text);
+    if (newOrdinal) {
+      ordinal = newOrdinal;
+      insertedSupportCount++;
+    } else {
+      ordinal -= insertedSupportCount;
+    }
   }
   const id = `${anchor}:${String(ordinal).padStart(3, "0")}`;
   ledger.push({ id, anchor, path, parent, category: section.category, type, text, entries: [] });

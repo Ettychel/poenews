@@ -13,6 +13,7 @@
 .p-section-tree-block h3,.p-section-tree-card h4{margin:0 0 8px;color:var(--gold);font:600 18px/1.3 Georgia,serif}
 .p-section-tree-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .p-section-tree-image{display:block;min-width:0;border:1px solid var(--line);border-radius:4px;background:var(--bg);overflow:hidden}
+.p-section-tree-sources{font-size:.875em;margin:.5rem 0}
 .p-section-tree-image:hover{border-color:var(--gold)}
 .p-section-tree-image img{display:block;width:100%;height:auto}
 .p-section-tree-text{margin-top:8px;color:var(--muted);font-size:13px}

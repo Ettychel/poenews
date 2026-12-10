@@ -385,7 +385,7 @@ export function createContextCards(model,kinds){
           || (value.startsWith("Умение: ")&&linked.type?.startsWith("Умение"))
           || Boolean(linked.effect&&(value===term||value==="Дарует "+term))),
         (value,names)=>names?.length
-          ?renderGameTerms(model.tokens(value),(_linked,term)=>names.includes(term))
+          ?renderGameTerms(model.tokens(value,game.descriptionCardRow),(_linked,term)=>names.includes(term))
           :value);
     }
     function appendVersion(title,game){

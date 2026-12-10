@@ -194,11 +194,25 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     text.append(localContext.richText(row.text.slice(0, start + separator.length).trimEnd(), row.id));
     const names = row.text.slice(start + separator.length, lastJoin).split(", ");
     names.push(row.text.slice(lastJoin + 3, -1));
-    const list = makePatchNode("ul", null, "p-triggered-skills");
+    return buildNameList(names.map(name => ({ name, id: row.id })));
+  }
+
+  function buildNameList(entries, compactSupports = false) {
+    const layout = compactSupports ? "p-new-supports" : "p-triggered-skills";
+    const list = makePatchNode("ul", null, "p-name-list " + layout);
     list.setAttribute("role", "list");
-    for (const name of names) {
+    for (const { name, id } of entries) {
       const item = makePatchNode("li");
-      item.append(localContext.richText(name, row.id));
+      const label = makePatchNode("span", null, "p-name-label");
+      label.append(localContext.richText(name, id, compactSupports));
+      item.append(label);
+      if (compactSupports) {
+        item.id = "change-" + id;
+        item.tabIndex = -1;
+        const jump = atlasLink("#", item.id, "p-jump");
+        jump.setAttribute("aria-label", "Ссылка на камень " + name);
+        item.append(jump);
+      }
       list.append(item);
     }
     return list;
@@ -361,6 +375,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     const showSourceLabel = Boolean(queryText || page.kind);
     for (const group of groups) {
       const { block, body } = atlasGroupNode(group.title, model.officialUrl + "#" + group.anchor, atlasPartId(group));
+      const compactSupports = group.id === "supports-new";
       const notes = groupPatchNotes(group.rows, model);
       for (const [index, note] of notes.entries()) {
         const {row} = note;
@@ -372,8 +387,9 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
           if (!index) view.append(anchor);
           else body.append(anchor);
         }
-        body.append(buildNote(note, showSourceLabel));
+        if (!compactSupports) body.append(buildNote(note, showSourceLabel));
       }
+      if (compactSupports) body.append(buildNameList(group.rows, true));
       view.append(block);
     }
     if (!matches.length) {
@@ -382,7 +398,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     const highlight = matches.length && createPatchHighlight(queryText);
     if (highlight) {
       for (const field of view.querySelectorAll(
-        ".p-entity:not(ul), .p-entity-list > li, .p-row-content > p, .p-triggered-skills > li, .p-delta, " +
+        ".p-entity:not(ul), .p-entity-list > li, .p-row-content > p, .p-name-label, .p-delta, " +
         ".p-row-backlinks > a, .p-group-head > h2, .p-result-context",
       )) highlight(field);
     }
@@ -396,7 +412,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       if (!el.isConnected) return;
       el.focus({ preventScroll: true });
       el.scrollIntoView({ block: "start", behavior: "instant" });
-      if (el.classList.contains("p-row")) el.classList.add("p-row-arrival");
+      if (el.matches(".p-row, .p-new-supports > li")) el.classList.add("p-row-arrival");
     });
     return true;
   }

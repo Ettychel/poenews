@@ -14,7 +14,7 @@ const asset = path => {
   const format = path.split(".").at(-1);
   return "data:image/" + mediaTypes[format] + ";base64," + fs.readFileSync("public/" + path).toString("base64");
 };
-const embedAssets = html => html.replace(/src="\.\/((?:social|ascendancy)\/[a-z0-9-]+\.(?:svg|png|webp))"/gu, (_, path) => 'src="' + asset(path) + '"');
+const embedAssets = html => html.replace(/src="\.\/((?:social|ascendancy-ru)\/[A-Za-z0-9_-]+\.(?:svg|png|webp))"/gu, (_, path) => 'src="' + asset(path) + '"');
 const inlineStyles = html => html.replace(/<link rel="stylesheet" href="\.\/([a-z0-9-]+\.css)">/gu, (_, path) => "<style>" + read(path) + "</style>");
 const escapeScript = code => code.replace(/<\/script/gi, "<\\/script");
 
@@ -47,8 +47,9 @@ function bundle(entry) {
   return escapeScript("const modules=Object.create(null);\n" + [...chunks.values()].join("\n"));
 }
 
-const localTrees = Object.fromEntries(fs.readdirSync("public/ascendancy")
-  .filter(name => /^[a-z0-9-]+\.webp$/u.test(name)).map(name => [name, asset("ascendancy/" + name)]));
+const localTrees = Object.fromEntries(fs.readdirSync("public/ascendancy-ru")
+  .filter(name => /^(?:Knight|Master|Assassin|Infiltrator)[1-5]_RU\.webp$/u.test(name))
+  .map(name => [name, asset("ascendancy-ru/" + name)]));
 const standalonePatch = embedAssets(inlineStyles(read("index.html")))
   .replace(/^<link rel="(?:modulepreload|preload)"[^>]*>\r?\n/gmu, "")
   .replace('<script type="module" src="./patch-reader.js"></script>', "")
@@ -65,6 +66,7 @@ const standaloneSummaryHtml = read("summary/index.html")
   .replaceAll('href="./"', 'href="./summary.html"')
   .replace(/(href|src)="\.\.\//gu, '$1="./');
 const standaloneSummary = embedAssets(inlineStyles(standaloneSummaryHtml))
+  .replaceAll('href="./ascendancy-ru/', 'href="./public/ascendancy-ru/')
   .replace('<script type="module" src="./summary.js"></script>', "")
   .replace('<body class="brief">', '<body class="brief" data-patch-reader="./patch-1.0.html">')
   .replace("</body>", () => inlineJson("summary-links", {summaryLinks:editorial.summaryLinks, sectionTitles:editorial.sectionTitles}) +

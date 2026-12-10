@@ -1,5 +1,7 @@
 import { getPatchCardPlacement, getNestedPatchCardPlacement, clampPatchCardPosition } from "./patch-card-placement.js";
 
+const HOVER_DELAY_MS=200;
+
 function bindActivation(button,activate){
   let touch, consumedTouch=false;
   button.addEventListener("pointerdown",event=>{
@@ -29,6 +31,7 @@ export function createPatchCardWindows(createPanel, renderCard){
   const cardsByPanel=new Map();
   const pinnedCards=new Map();
   let nextId=0, layer=20, timer, focusOnClose=false;
+  let pendingHover;
   const viewport=()=>({width:document.documentElement.clientWidth,height:window.innerHeight});
 
   function foreground(card){
@@ -57,6 +60,7 @@ export function createPatchCardWindows(createPanel, renderCard){
   }
 
   function hide(){
+    cancelHover();
     for(const card of [...cardsByTrigger.values()]){
       if(!card.pinned&&cardsByTrigger.has(card.trigger))close(card);
     }
@@ -179,8 +183,23 @@ export function createPatchCardWindows(createPanel, renderCard){
     });
   }
 
+  function cancelHover(){
+    if(!pendingHover)return;
+    clearTimeout(pendingHover.timer);
+    pendingHover=null;
+  }
+
+  function scheduleHover(trigger){
+    cancelHover();
+    pendingHover={trigger,timer:setTimeout(()=>{
+      pendingHover=null;
+      if(trigger.isConnected&&trigger.matches(":hover"))open(trigger);
+    },HOVER_DELAY_MS)};
+  }
+
   function open(trigger,lock=false){
     if(focusOnClose)return;
+    cancelHover();
     scheduleClose();
     const key=trigger.dataset.patchTerm;
     const existing=cardsByTrigger.get(trigger);
@@ -233,7 +252,9 @@ export function createPatchCardWindows(createPanel, renderCard){
     if(!event.target.closest(".p-context,[data-patch-term]"))hide();
   });
   document.addEventListener("keydown",event=>{
-    if(event.key!=="Escape"||!cardsByTrigger.size||event.defaultPrevented)return;
+    if(event.key!=="Escape"||event.defaultPrevented)return;
+    cancelHover();
+    if(!cardsByTrigger.size)return;
     const cards=[...cardsByTrigger.values()].sort((a,b)=>a.layer-b.layer);
     const origin=cards.findLast(card=>card.pinned&&card.trigger.isConnected&&!card.trigger.closest(".p-context"));
     event.stopPropagation();
@@ -259,8 +280,13 @@ export function createPatchCardWindows(createPanel, renderCard){
       trigger.dataset.patchTerm=key;
       trigger.dataset.fromPatchRow=from;
       trigger.setAttribute("aria-expanded","false");
-      trigger.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")open(trigger);});
-      trigger.addEventListener("pointerleave",scheduleClose);
+      trigger.addEventListener("pointerenter",event=>{
+        if(event.pointerType==="mouse")scheduleHover(trigger);
+      });
+      trigger.addEventListener("pointerleave",()=>{
+        if(pendingHover?.trigger===trigger)cancelHover();
+        scheduleClose();
+      });
       // Pointer activation pins directly; don't insert a popup between touch focus and click.
       trigger.addEventListener("focus",()=>{if(trigger.matches(":focus-visible"))open(trigger);});
       trigger.addEventListener("blur",scheduleClose);

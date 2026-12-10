@@ -82,27 +82,27 @@ const sectionTreeSpec = {
   knight: {
     name: "The Knight",
     row: "new-class-the-duelist:003",
-    images: [["knight-1.webp", "Knight1.png"], ["knight-2.webp", "Knight2.png"]],
+    images: [["Knight1_RU","https://web.poecdn.com/public/news/2026-12-08/Knight1.png"],["Knight2_RU","https://web.poecdn.com/public/news/2026-12-08/Knight2.png"]],
     nodes: [
       ["Honourbound", "Открывает Honourbound Blade. В присутствии редкого или уникального монстра даёт 4 доблести каждые 2 секунды, а также 4 доблести за каждые 10 потраченных единиц славы."],
       ["Lead the Crusade", "Умения, требующие славу, получают 3 славы каждые 2 секунды. Выберите один из четырёх бонусов к урону или защите: против одиночного редкого или уникального врага либо в окружении."],
       ["Oathsworn", "Когда срабатывает Honourbound, даёт случайный эффект святилища без урона на 20 секунд."],
       ["Righteous Bastion", "Блокирование даёт защитный эффект Guard на 4 секунды в размере 25% заблокированного урона."],
       ["Glorious Entrance", "Открывает Liberator’s Chariot: атаки накапливают славу, максимум позволяет начать натиск на колеснице. Во время движения действует аура знамени; после натиска знамя остаётся на месте."],
-      ["Esteemed Mentor", "Открывает Summon Squire: можно призвать оруженосца и дать ему снаряжение."],
+      ["Esteemed Mentor", "Открывает Summon Squire: можно призвать оруженосца-компаньона и дать ему снаряжение."],
       ["Bannerlord", "Даёт выбор одного из пяти знамён: Maraketh, Karui, Vaal, Ezomyte или Kalguuran."],
     ],
   },
   master: {
     name: "The Master at Arms",
     row: "new-class-the-duelist:004",
-    images: [],
+    images: [["Master1_RU","https://web.poecdn.com/public/news/2026-12-10/Master1.png"],["Master2_RU","https://web.poecdn.com/public/news/2026-12-10/Master2.png"],["Master3_RU","https://web.poecdn.com/public/news/2026-12-10/Master3.png"],["Master4_RU","https://web.poecdn.com/public/news/2026-12-10/Master4.png"],["Master5_RU","https://web.poecdn.com/public/news/2026-12-10/Master5.png"]],
     nodes: [],
   },
   assassin: {
     name: "The Assassin",
     row: "new-class-the-shadow:003",
-    images: [["assassin-1.webp", "Assassin_Tree_Part1.png"], ["assassin-2.webp", "Assassin_Tree_Part2.png"]],
+    images: [["Assassin1_RU","https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part1.png"],["Assassin2_RU","https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part2.png"]],
     nodes: [
       ["Reaper’s Touch", "За убийство редкого или уникального врага даёт по одному накоплению Reaper’s Touch за единицу его силы. Узел также даёт на 15% больше урона против уникальных врагов."],
       ["Soul Collector", "Даёт одно накопление серии убийств за каждую единицу силы убитого врага. После 8 секунд без убийств серия откатывается к последнему достигнутому порогу."],
@@ -118,15 +118,15 @@ const sectionTreeSpec = {
   infiltrator: {
     name: "The Infiltrator",
     row: "new-class-the-shadow:004",
-    images: [["infiltrator-1.webp", "Infiltrator_Part1.png"], ["infiltrator-2.webp", "Infiltrator_Part2.png"]],
+    images: [["Infiltrator1_RU","https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part1.png"],["Infiltrator2_RU","https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part2.png"]],
     nodes: [
       ["Stolen Sight", "У ослеплённых вами врагов на 30% уменьшен шанс критического удара. Пока ослеплённый враг находится в вашем присутствии, действует Stolen Sight."],
       ["Perfect Crime", "Открывает Scapegoat. 20% урона от попаданий сначала снимается со здоровья ближайшей тени."],
       ["Leave No Trace", "Непостоянные умения огня по области становятся детонаторами. Умения, подорванные детонатором, наносят на 20% больше урона."],
       ["Expert Planning", "Скорость восстановления перезарядки увеличена на 30%. Немгновенные умения получают одно дополнительное применение перезарядки."],
-      ["Target: Maligaro’s Workshop", "Пронзания становятся призрачными. Урон хаосом по области, нанесённый при их извлечении, накапливает нейротоксин."],
+      ["Target: Maligaro’s Workshop", "Проколы становятся призрачными. Урон хаосом по области, нанесённый при их извлечении, накапливает нейротоксин."],
       ["The Grand Heist", "Даёт выбор: предмет Maligaro’s Perfection либо одно из умений Izaro’s Prototype или Cadigan’s Masterwork."],
-      ["Target: The Lord’s Labyrinth", "Открывает Dart Traps: когда детонирует одна из ваших Опасностей, умение выпускает дротики с отравлением и увечьем."],
+      ["Target: The Lord’s Labyrinth", "Открывает Dart Traps: когда детонирует одна из ваших помех, умение выпускает дротики с отравлением и увечьем."],
       ["Target: Cadigan’s Forge", "Повышает максимум рунического барьера в зависимости от защиты на нагруднике. Выбранное умение не резервирует ресурсы и эффективнее расходует барьер."],
     ],
   },
@@ -215,6 +215,10 @@ function buildSectionKeyList(items, model) {
   return list;
 }
 
+function sectionTreeAsset(asset) {
+  return (document.getElementById("patch-embedded") ? "./public/" : "./") + "ascendancy-ru/" + asset;
+}
+
 function sectionTreeImage(asset) {
   try {
     const assets = document.getElementById("patch-section-assets");
@@ -223,7 +227,7 @@ function sectionTreeImage(asset) {
   } catch {
     // The local thumbnail still works if no inline assets are supplied.
   }
-  return (document.getElementById("patch-embedded") ? "./public/ascendancy/" : "./ascendancy/") + asset;
+  return sectionTreeAsset(asset);
 }
 
 function buildSectionTreeCard(data, model) {
@@ -231,14 +235,16 @@ function buildSectionTreeCard(data, model) {
   article.append(makeSectionNode("h4", data.name));
   if (data.images.length) {
     const figs = makeSectionNode("div", null, "p-section-tree-images");
+    const sources = makeSectionNode("p", null, "p-section-tree-sources");
+    sources.append(makeSectionNode("span", "Оригиналы GGG: "));
     data.images.forEach(([asset, original], index) => {
       const link = makeSectionNode("a", null, "p-section-tree-image");
-      link.href = "https://web.poecdn.com/public/news/2026-12-08/" + original;
+      link.href = sectionTreeAsset(asset + ".png");
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label", data.name + ", часть " + (index + 1) + ": открыть изображение GGG");
+      link.setAttribute("aria-label", data.name + ", часть " + (index + 1) + ": открыть перевод в полном размере");
       const image = makeSectionNode("img");
-      image.src = sectionTreeImage(asset);
+      image.src = sectionTreeImage(asset + ".webp");
       image.alt = "Дерево " + data.name + ", часть " + (index + 1);
       image.loading = "lazy";
       image.decoding = "async";
@@ -246,16 +252,25 @@ function buildSectionTreeCard(data, model) {
       image.height = 432;
       link.append(image);
       figs.append(link);
+      const source = makeSectionNode("a", String(index + 1));
+      source.href = original;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.setAttribute("aria-label", data.name + ", оригинал GGG, часть " + (index + 1));
+      if (index) sources.append(makeSectionNode("span", " · "));
+      sources.append(source);
     });
-    article.append(figs);
-    const details = makeSectionNode("details", null, "p-section-tree-text");
-    details.append(makeSectionNode("summary", "Узлы со схемы: главное"));
-    const dl = makeSectionNode("dl");
-    for (const [term, summary] of data.nodes) {
-      dl.append(makeSectionNode("dt", term), makeSectionNode("dd", summary));
+    article.append(figs, sources);
+    if (data.nodes.length) {
+      const details = makeSectionNode("details", null, "p-section-tree-text");
+      details.append(makeSectionNode("summary", "Узлы со схемы: главное"));
+      const dl = makeSectionNode("dl");
+      for (const [term, summary] of data.nodes) {
+        dl.append(makeSectionNode("dt", term), makeSectionNode("dd", summary));
+      }
+      details.append(dl);
+      article.append(details);
     }
-    details.append(dl);
-    article.append(details);
   } else {
     article.append(makeSectionNode("p", "Восхождение подтверждено. Дерево и эффекты узлов пока не опубликованы в патчноуте GGG."));
   }
@@ -442,10 +457,13 @@ export function groupPatchRows(rows, section, model) {
       return { id: row.anchor + "::" + type[0], title: type[1], order: type[2] };
     });
   }
-  if (section === "supports") {
+  if (section === "supports" || section === "all" || section === "added") {
     const groups = sectionBaseGroups(rows, (row) => {
       const basis = (row.parent && model?.points.get(row.parent)) || row;
-      if (/^New (?:Lineage )?Support:/i.test(basis.raw)) return { id: "supports-new", title: "Новые камни поддержки", order: 0 };
+      if (basis.anchor === "support-gem-changes" && /^New (?:Lineage )?Support:/i.test(basis.raw)) {
+        return { id: "supports-new", title: "Новые камни поддержки", order: 0 };
+      }
+      if (section !== "supports") return sectionCanonicalGroup(row, model);
       if (!basis.entities?.length) return { id: "supports-common", title: "Общие изменения поддержки", order: 1 };
       return { id: "supports-az", title: "Изменения камней", order: 2 };
     });

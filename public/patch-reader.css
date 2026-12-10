@@ -109,13 +109,24 @@
 .p-term{display:inline;background:none;font:inherit;color:inherit;border:0;padding:0;line-height:inherit;text-align:inherit;max-width:100%;overflow-wrap:anywhere}
 .p-term-label{text-decoration:underline dotted var(--gold) 1px;text-underline-offset:.18em}
 .p-term:hover,.p-term[aria-expanded=true]{color:var(--gold)}
-.p-triggered-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:4px 12px;list-style:none;padding:0;margin:8px 0 0}
-.p-triggered-skills>li{min-width:0}
-.p-triggered-skills .p-term{display:block;width:100%;min-height:32px;padding:4px 8px;border-radius:4px;cursor:pointer}
-.p-triggered-skills .p-term:is(:hover,:focus-visible,[aria-expanded=true]){background:#272117}
+.p-name-list{list-style:none;padding:0;margin:0}
+.p-name-list>li,.p-name-label{min-width:0;overflow-wrap:anywhere}
+.p-name-list .p-term{display:block;width:100%;min-height:32px;padding:4px 8px;border-radius:4px;cursor:pointer}
+.p-name-list .p-term:is(:hover,:focus-visible,[aria-expanded=true]){background:#272117}
+.p-triggered-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:4px 12px;margin:8px 0 0}
+.p-new-supports{background:var(--panel);padding:8px;column-gap:12px}
+.p-new-supports>li{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;min-height:32px;break-inside:avoid;scroll-margin-block-start:var(--p-scroll-offset);border-radius:4px}
+.p-new-supports .p-name-label{display:block;font-size:14px}
+.p-new-supports .p-name-label:not(:has(.p-term)){padding:4px 8px}
+.p-new-supports .p-jump{align-self:center;justify-self:center;padding:3px}
+@media screen and (min-width:1040px) and (pointer:fine){
+ .p-new-supports{column-count:4}
+ .p-new-supports .p-jump{opacity:0}
+ .p-new-supports>li:is(:hover,:focus-within) .p-jump{opacity:1}
+}
 @media (max-width:720px),(pointer:coarse){
  .p-triggered-skills{grid-template-columns:minmax(0,1fr)}
- .p-triggered-skills .p-term{min-height:44px}
+ .p-name-list .p-term,.p-new-supports>li{min-height:44px}
 }
 .p-deltas{display:flex;gap:5px 8px;flex-wrap:wrap;margin:8px 0 0}
 .p-delta{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;border:1px solid var(--line);border-radius:3px;background:#151411;padding:2px 7px;font-size:12px}

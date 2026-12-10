@@ -1,6 +1,6 @@
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createPatchModel } from "../public/patch-model.js";
 import { getPatchRowLead, groupPatchRows, renderPatchSectionLead } from "../public/patch-sections.js";
 
@@ -72,7 +72,29 @@ const sg = checkSectionGroups("supports", supports, [
   "Общие изменения поддержки",
   "Изменения камней",
 ]);
-assert.equal(sg[0].rows.length, 82);
+assert.equal(sg[0].rows.length, 84);
+const expectedNewSupports = sg[0].rows.map(row => row.id);
+assert.equal(expectedNewSupports[0], "support-gem-changes:001");
+for (const tab of ["all", "added"]) {
+  const input = tab === "all" ? model.rows : model.rows.filter(row => row.kind === "new");
+  const groups = groupPatchRows(input, tab, model);
+  const added = groups.find(group => group.id === "supports-new");
+  assert.deepEqual(added.rows.map(row => row.id), expectedNewSupports, tab);
+  assert.equal(added.title, sg[0].title);
+  assert.equal(groups.flatMap(group => group.rows).filter(row => row.id === expectedNewSupports[0]).length, 1);
+}
+
+for (const [ordinal, next, name] of [
+  ["304", "011", "Sin's Lament"],
+  ["305", "070", "Sand and Death"],
+]) {
+  const id = "support-gem-changes:" + ordinal;
+  const position = sg[0].rows.findIndex(row => row.id === id);
+  assert.ok(position >= 0);
+  assert.equal(sg[0].rows[position].name, name);
+  assert.equal(sg[0].rows[position].kind, "new");
+  assert.equal(sg[0].rows[position + 1].id, "support-gem-changes:" + next);
+}
 assert.equal(sg[2].rows.findIndex((row) => row.id === "support-gem-changes:090") > 0, true);
 const skills = model.rows.filter((row) => row.category === "s10");
 const sk = checkSectionGroups("skills", skills);
@@ -112,11 +134,24 @@ for (const query of ["CoC", "кок", cocTitle]) {
 }
 for (const link of noteLinks) assert.ok(model.points.has(link.href.slice(8)), link.href);
 const knight = walk(renderPatchSectionLead({ section: "duelist", model }));
-assert.equal(knight.filter((n) => n.tag === "img").length, 2);
-assert.ok(knight.some((n) => n.textContent?.includes("Дерево и эффекты узлов пока не опубликованы")));
+assert.equal(knight.filter((n) => n.tag === "img").length, 7);
+assert.ok(knight.some((n) => n.href?.endsWith("2026-12-10/Master5.png")));
 const allTrees = walk(renderPatchSectionLead({ section: "ascendancies", model }));
-assert.equal(allTrees.filter((n) => n.tag === "img").length, 6);
+const previews = allTrees.filter((n) => n.tag === "img");
+const translatedTrees = allTrees.filter(n => n.href?.startsWith("./ascendancy-ru/"));
+const summary = readFileSync("public/summary/index.html", "utf8");
+assert.equal(previews.length, 11);
+assert.equal(translatedTrees.length, previews.length);
+for (const image of previews) {
+  assert.match(image.src, /^\.\/ascendancy-ru\/.+_RU\.webp$/);
+  const full = image.src.replace(/webp$/, "png");
+  assert.ok(translatedTrees.some(n => n.href === full), full);
+  for (const asset of [image.src, full]) {
+    assert.ok(existsSync("public/" + asset.slice(2)), asset);
+    assert.ok(summary.includes('"../' + asset.slice(2) + '"'), asset + " on summary");
+  }
+}
 assert.equal(allTrees.filter((n) => n.tag === "details").length, 3);
 assert.equal(renderPatchSectionLead({ section: "fixes", model }), null);
 
-console.log("Atlas sections: 23 Duelist and 29 Shadow skills, 66 new uniques, 82 new supports, verified deep links and six tree thumbnails.");
+console.log("Atlas sections: 23 Duelist and 29 Shadow skills, 66 new uniques, 84 new supports, verified deep links and eleven Russian tree previews.");
