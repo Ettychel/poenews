@@ -10166,5 +10166,210 @@
       "При использовании атаки вы получаете физический урон в размере 8% максимума здоровья",
       "Полученный таким образом физический урон вызывает кровопотерю"
     ]
+  },
+  "Turtle Charm": {
+    "name": "Оберег черепахи",
+    "kind": "Пассивное умение · Вестник войны",
+    "url": "https://poe2db.tw/ru/Turtle_Charm",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Warbringer/WarbringerCanBlockAllDamageShieldNotRaised.webp",
+    "mods": [
+      "Вы получаете 15% урона от заблокированных ударов",
+      "Максимальный шанс блока равен 75%"
+    ],
+    "previousMods": {
+      "Вы получаете 15% урона от заблокированных ударов": "20%"
+    },
+    "properties": [
+      "Восхождение: Вестник войны",
+      "Герой: Воин"
+    ],
+    "implicit": []
+  },
+  "Wooden Wall": {
+    "name": "Стена из дерева",
+    "kind": "Пассивное умение · Вестник войны",
+    "url": "https://poe2db.tw/ru/Wooden_Wall",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Warbringer/WarbringerDamageTakenByTotems.webp",
+    "mods": [
+      "30% получаемого урона от ударов берётся из здоровья вашего ближайшего тотема"
+    ],
+    "previousMods": {
+      "30% получаемого урона от ударов берётся из здоровья вашего ближайшего тотема": "20%"
+    },
+    "properties": [
+      "Восхождение: Вестник войны",
+      "Герой: Воин"
+    ],
+    "implicit": []
+  },
+  "Answered Call": {
+    "name": "Услышанный зов",
+    "kind": "Пассивное умение · Вестник войны",
+    "url": "https://poe2db.tw/ru/Answered_Call",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Warbringer/WarbringerTotemsDefendedByAncestors.webp",
+    "mods": [
+      "Дарует умение: Духи предков",
+      "+1 к максимальному количеству установленных тотемов",
+      "Вызывает срабатывание Духов предков, когда вы призываете тотем"
+    ],
+    "statCardLinks": [
+      "Ancestral Spirits"
+    ],
+    "properties": [
+      "Восхождение: Вестник войны",
+      "Герой: Воин"
+    ],
+    "implicit": []
+  },
+  "Heat of the Forge": {
+    "name": "Сердце кузни",
+    "kind": "Пассивное умение восхождения",
+    "url": "https://poe2db.tw/ru/Heat_of_the_Forge",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "properties": [
+      "Восхождение: Кузнец Китавы",
+      "Герой: Воин"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaTriggerFireSpellsMeleeWeapon.webp",
+    "implicit": [],
+    "mods": [
+      "Дарует умение: Чары огня при ударе"
+    ],
+    "statCardLinks": [
+      "Fire Spell on Hit"
+    ]
+  },
+  "Living Weapon": {
+    "name": "Живое оружие",
+    "kind": "Пассивное умение восхождения",
+    "url": "https://poe2db.tw/ru/Living_Weapon",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "properties": [
+      "Восхождение: Кузнец Китавы",
+      "Герой: Воин"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCreateMinionMeleeWeapon.webp",
+    "implicit": [],
+    "mods": [
+      "Дарует умение: Призыв оружия"
+    ],
+    "statCardLinks": [
+      "Manifest Weapon"
+    ]
+  },
+  "Earthbreaker": {
+    "name": "Землелом",
+    "kind": "Пассивное умение восхождения",
+    "url": "https://poe2db.tw/ru/Earthbreaker",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "properties": [
+      "Восхождение: Титан",
+      "Герой: Воин"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsAftershock.webp",
+    "implicit": [],
+    "mods": [
+      "У используемых вами умений мощных ударов 35% превосходящего шанса вызвать дополнительную остаточную волну"
+    ],
+    "previousMods": {
+      "У используемых вами умений мощных ударов 35% превосходящего шанса вызвать дополнительную остаточную волну": "25% обычного шанса"
+    },
+    "statCardLinks": [
+      "Slam",
+      "Aftershock",
+      "Surpassing Chance"
+    ]
+  },
+  "Harmony Within": {
+    "name": "Внутренняя гармония",
+    "kind": "Пассивное умение восхождения",
+    "url": "https://poe2db.tw/ru/Harmony_Within",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "properties": [
+      "Восхождение: Оракул",
+      "Герой: Друид"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Oracle/OracleLifeManaHits.webp",
+    "implicit": [],
+    "mods": [
+      "Получаемый урон от ударов берется сначала из маны вместо здоровья, если ваш текущий уровень маны выше, чем текущий уровень здоровья",
+      "На 15% меньше максимума здоровья",
+      "На 15% меньше максимума маны",
+      "Умения, используемые тотемами, имеют 50% увеличения эффективности затрат"
+    ],
+    "newMods": [
+      "Умения, используемые тотемами, имеют 50% увеличения эффективности затрат"
+    ],
+    "statCardLinks": [
+      "Efficiency"
+    ]
+  },
+  "Whoever Pays Best": {
+    "name": "Кто больше заплатит",
+    "kind": "Пассивное умение восхождения",
+    "url": "https://poe2db.tw/ru/Whoever_Pays_Best",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "properties": [
+      "Восхождение: Тактик",
+      "Герой: Наёмник"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Tactician/TacticianMultipleBanners.webp",
+    "implicit": [],
+    "mods": [
+      "Знамена получают 5 славы в секунду",
+      "Умения могут хранить до двойного максимума славы"
+    ],
+    "newMods": [
+      "Умения могут хранить до двойного максимума славы"
+    ],
+    "removedMods": [
+      {
+        "text": "Нет ограничений на количество устанавливаемых вами знамен",
+        "after": "Умения могут хранить до двойного максимума славы"
+      }
+    ],
+    "statCardLinks": [
+      "Glory"
+    ]
+  },
+  "Obsessive Rituals": {
+    "name": "Навязчивые ритуалы",
+    "kind": "Пассивное умение восхождения",
+    "url": "https://poe2db.tw/ru/Obsessive_Rituals",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "presentation": "inline",
+    "properties": [
+      "Восхождение: Охотник на ведьм",
+      "Герой: Наёмник"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterArmourEvasionConvertedSpellAegis.webp",
+    "implicit": [],
+    "mods": [
+      "Дарует умение: Чародейский барьер",
+      "На 50% меньше брони и уклонения"
+    ],
+    "statCardLinks": [
+      "Sorcery Ward"
+    ]
   }
 }

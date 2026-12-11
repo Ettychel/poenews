@@ -214,7 +214,9 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
       ?catalogName:label??entity?.title??"");
     const text=translation?.text??p.text;
     const rename=p.rename ? {...p.rename,fromLabel:translation?.renameFrom??p.rename.from} : null;
-    return {...p,inlineDetails:translation?.inlineDetails===true,contextFor:translation?.contextFor??null,detailsFor:translation?.detailsFor??null,rename,renameExtra:translation?.renameExtra,cardNote:translation?.cardNote,primaryEntity,group:editorial.sectionTitles?.[p.scope]??p.group,name,labels,text,raw:p.text,lang:translation?.text?"ru":"en",kind:translation?.contextFor?"context":p.release?.kind??translation?.kind??getKind(p),
+    const groupParent=rawById.get(translation?.groupUnder);
+    const parent=groupParent?.anchor===p.anchor&&groupParent.id!==p.id?groupParent.id:p.parent;
+    return {...p,parent,inlineDetails:translation?.inlineDetails===true,contextFor:translation?.contextFor??null,detailsFor:translation?.detailsFor??null,rename,renameExtra:translation?.renameExtra,cardNote:translation?.cardNote,primaryEntity,group:editorial.sectionTitles?.[p.scope]??p.group,name,labels,text,raw:p.text,lang:translation?.text?"ru":"en",kind:translation?.contextFor?"context":p.release?.kind??translation?.kind??getKind(p),
       exploitClosed:translation?.exploitClosed===true,
       delta:getRowDelta(p,translation),
       plainTerms:translation?.plainTerms??[],

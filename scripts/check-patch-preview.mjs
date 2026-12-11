@@ -94,7 +94,7 @@ if(cards.Arc){
 if(cards["Turtle Charm"]){
   const turtle=resolved.get("Turtle Charm");
   assert.equal(turtle.game.url,"https://poe2db.tw/ru/Turtle_Charm");
-  assert.ok(turtle.game.implicit.some(line=>line.includes("75%")));
+  assert.ok(turtle.game.mods.some(line=>line.includes("75%")));
   assert.ok(turtle.related.includes("warbringer:001"));
 }
 if(cards["Arcane Parry"]){
