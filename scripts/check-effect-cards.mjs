@@ -6,6 +6,10 @@ import {getPatchRowLead} from "../public/patch-sections.js";
 const read=file=>JSON.parse(fs.readFileSync("public/"+file,"utf8"));
 const editorial=read("patch-notes-editorial.json");
 const model=createPatchModel(read("patch-data.json"),editorial,read("search-aliases.json"),read("patch-game-cards.json"),read("patch-card-overrides.json"));
+assert.equal(model.termFor("Executioner").title,"Палач");
+for(const [query,id] of [["Executioner","unique-items:079"],["Executioner","unique-items:340"],["Radiant Grief","unique-items:196"],["Runemastered Verisium","unique-items:196"]]){
+  assert.ok(model.search(query).some(row=>row.id===id),query+" must find "+id);
+}
 const effects=[...model.termCards.values()].filter(card=>card.effect);
 const targets=(value,from,heading=false)=>model.tokens(value,from,heading)
   .filter(part=>part.id).map(part=>model.termCards.get(part.id));
@@ -17,11 +21,18 @@ for(const card of effects){
   if(card.game){
     if(card.game.source==="official-patch"){
       assert.ok(card.related.length&&card.game.version==="1.0-delta",card.en);
+    }else if(card.en==="Surprised"){
+      assert.equal(card.game.url,"https://www.youtube.com/watch?v=EbDVFY13mvw&t=65s");
+      assert.equal(card.game.version,"1.0-preview");
     }else assert.match(card.game.url,/^https:\/\/poe2db\.tw\/(ru|us)\//);
     if(card.game.icon)assert.match(card.game.icon,/^https:\/\/cdn\.poe2db\.tw\/image\/Art\/2DArt\/(BuffIcons|SkillIcons)\/.*\.webp$/);
   }
   if(card.contextRows?.length){
-    assert.notEqual(model.termFor(card.en)?.id,card.id,card.en);
+    if (card.globalTerms?.includes(card.en)) {
+      assert.equal(model.termFor(card.en)?.id,card.id,card.en);
+    } else {
+      assert.notEqual(model.termFor(card.en)?.id,card.id,card.en);
+    }
     assert.ok(card.contextRows.some(row=>targets(card.title,row).includes(card)),card.en);
   }else assert.equal(model.termFor(card.en)?.id,card.id,card.en);
 }
@@ -177,7 +188,7 @@ assert.ok(bloodExplosion.game.variants.find(variant=>variant.title==="Крова
 assert.ok(![...model.termCards.values()].some(card=>card.en==="Blood Explosion"));
 
 const undeadRow=model.points.get("skill-changes:023");
-const undeadNames=["Поднятие зомби", "Кристалл души", "Скелет-поджигатель", "Скелет-громила", "Скелет-клерик", "Скелет-маг льда", "Скелет-разоритель", "Скелет-снайпер", "Призрак", "Скелет-маг молний", "Приспешник скелет-воин", "Эксгумация"];
+const undeadNames=["Поднятие зомби", "Неистовые духи", "Кристалл души", "Скелет-поджигатель", "Скелет-громила", "Скелет-клерик", "Скелет-маг льда", "Скелет-разоритель", "Скелет-снайпер", "Призрак", "Скелет-маг молний", "Приспешник скелет-воин", "Эксгумация"];
 for(const name of undeadNames)assert.equal(targets(name,undeadRow.id)[0]?.title,name);
 assert.match(targets("Призрак",undeadRow.id)[0].game.url,/Spectre%3A_%7B0%7D$/u);
 for(const id of ["skill-changes:026","monster-changes:002"]){

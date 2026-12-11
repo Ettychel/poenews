@@ -2,7 +2,7 @@ import { createPatchModel, exploitClosedLabel, kindLabels, matchesPatchKind } fr
 import { createContextCards, makePatchBadge, makePatchNode, makePatchDelta, patchLink } from "./patch-context.js";
 import { createPatchCompare } from "./patch-compare.js";
 import { createPatchHighlight } from "./patch-highlight.js";
-import { getPatchRowLead, groupPatchNotes, groupPatchRows, groupPatchSummaryLinks, renderPatchSectionLead } from "./patch-sections.js";
+import { getPatchRowLead, groupPatchNotes, groupPatchRows, groupPatchSummaryLinks, hasNewUniqueCard, renderPatchSectionLead } from "./patch-sections.js";
 
 const filterLabels = {...kindLabels, "exploit-closed":exploitClosedLabel};
 
@@ -197,20 +197,23 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     return buildNameList(names.map(name => ({ name, id: row.id })));
   }
 
-  function buildNameList(entries, compactSupports = false) {
-    const layout = compactSupports ? "p-new-supports" : "p-triggered-skills";
+  function buildNameList(entries, compact = null) {
+    const layout = compact ? "p-compact-names p-new-" + compact : "p-triggered-skills";
     const list = makePatchNode("ul", null, "p-name-list " + layout);
     list.setAttribute("role", "list");
     for (const { name, id } of entries) {
       const item = makePatchNode("li");
       const label = makePatchNode("span", null, "p-name-label");
-      label.append(localContext.richText(name, id, compactSupports));
+      const showCard = compact !== "uniques" || model.tokens(name, id, true)
+        .some(part => part.id && hasNewUniqueCard(model.termCards.get(part.id)));
+      if (showCard) label.append(localContext.richText(name, id, Boolean(compact)));
+      else label.textContent = name;
       item.append(label);
-      if (compactSupports) {
+      if (compact) {
         item.id = "change-" + id;
         item.tabIndex = -1;
         const jump = atlasLink("#", item.id, "p-jump");
-        jump.setAttribute("aria-label", "Ссылка на камень " + name);
+        jump.setAttribute("aria-label", (compact === "uniques" ? "Ссылка на предмет " : "Ссылка на камень ") + name);
         item.append(jump);
       }
       list.append(item);
@@ -218,7 +221,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     return list;
   }
 
-  function buildRow(row, { parent = null, grouped = false, showSourceLabel = false, links = [] } = {}) {
+  function buildRow(row, { parent = null, grouped = false, showSourceLabel = false, links = [], details = [] } = {}) {
     const nested = Boolean(parent);
     const sameRenamedItem = nested && row.primaryEntity?.id && row.primaryEntity.id === parent.primaryEntity?.id &&
       model.children.get(parent.id)?.some(child => child.rename);
@@ -268,7 +271,16 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
         content.append(text);
       }
     }
-    if (row.delta.length && compareToggle.checked) content.append(makePatchDelta(row.delta));
+    for (const detail of details) {
+      const paragraph = makePatchNode("p", null, "p-inline-detail");
+      paragraph.id = "change-" + detail.id;
+      paragraph.tabIndex = -1;
+      paragraph.lang = detail.lang;
+      paragraph.append(localContext.richText(getPatchRowLead(detail, model) || detail.text, detail.id));
+      content.append(paragraph);
+    }
+    const deltas = details.length ? [...row.delta, ...details.flatMap(detail => detail.delta)] : row.delta;
+    if (deltas.length && compareToggle.checked) content.append(makePatchDelta(deltas));
     if (row.detailsFor && model.points.has(row.detailsFor)) {
       content.append(atlasLink("К полному описанию правки →", "change-" + row.detailsFor, "p-source"));
     }
@@ -285,6 +297,13 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
   function buildNote(branch, showSourceLabel) {
     const {row, children} = branch;
     const links = groupPatchSummaryLinks(branch, model.summaryLinks);
+    if (row.inlineDetails && children.every(child => !child.children.length)) {
+      return buildRow(row, {
+        showSourceLabel,
+        details: children.map(child => child.row),
+        links: [...links.forRow(row.id), ...children.flatMap(child => links.forRow(child.row.id)), ...links.shared],
+      });
+    }
     const heading = buildRow(row, {grouped: Boolean(children.length), showSourceLabel, links: links.forRow(row.id)});
     if (!children.length) return heading;
     const note = makePatchNode("div", null, "p-note");
@@ -375,7 +394,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
     const showSourceLabel = Boolean(queryText || page.kind);
     for (const group of groups) {
       const { block, body } = atlasGroupNode(group.title, model.officialUrl + "#" + group.anchor, atlasPartId(group));
-      const compactSupports = group.id === "supports-new";
+      const compact = group.id === "supports-new" ? "supports" : group.id === "uniques-new" ? "uniques" : null;
       const notes = groupPatchNotes(group.rows, model);
       for (const [index, note] of notes.entries()) {
         const {row} = note;
@@ -387,9 +406,9 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
           if (!index) view.append(anchor);
           else body.append(anchor);
         }
-        if (!compactSupports) body.append(buildNote(note, showSourceLabel));
+        if (!compact) body.append(buildNote(note, showSourceLabel));
       }
-      if (compactSupports) body.append(buildNameList(group.rows, true));
+      if (compact) body.append(buildNameList(group.rows, compact));
       view.append(block);
     }
     if (!matches.length) {
@@ -412,7 +431,7 @@ function mountAtlas(payload, editorial, aliases, gameCatalog, cardOverrides) {
       if (!el.isConnected) return;
       el.focus({ preventScroll: true });
       el.scrollIntoView({ block: "start", behavior: "instant" });
-      if (el.matches(".p-row, .p-new-supports > li")) el.classList.add("p-row-arrival");
+      if (el.matches(".p-row, .p-inline-detail, .p-compact-names > li")) el.classList.add("p-row-arrival");
     });
     return true;
   }

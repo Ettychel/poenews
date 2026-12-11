@@ -273,13 +273,14 @@ function cardSources(card,{before,after,related,officialUrl,sectionName}){
     let parsed;
     try{parsed=new URL(url);}catch{return;}
     const poe2db=parsed.hostname==="poe2db.tw";
+    const provider=parsed.hostname==="www.youtube.com"?"Показ GGG":"PoE2DB";
     const russian=/^\/ru(?:\/|$)/.test(parsed.pathname);
     const english=!russian&&(lang==='en'||(poe2db&&/^\/(?:us|en)(?:\/|$)/.test(parsed.pathname)));
     // Locale variants of one page are duplicates; a deep link to another version is not.
     const key=poe2db?parsed.pathname.replace(/^\/(?:ru|us|en)(?=\/)/,"").replace(/\/$/,"")+parsed.search+parsed.hash:parsed.href;
     const existing=references.get(key);
     if(!existing||(!existing.russian&&russian)){
-      references.set(key,{url,label,russian,english});
+      references.set(key,{url,label,russian,english,provider});
     }
   };
   if(safeUrl(card.game?.combinedSourceUrl)){
@@ -298,9 +299,9 @@ function cardSources(card,{before,after,related,officialUrl,sectionName}){
     const label=sections.size>1&&title?"GGG: "+title:"Патчноут GGG";
     footer.append(patchLink(label+" ↗",officialUrl+"#"+anchor,"p-source"));
   }
-  for(const {url,label,english} of references.values()){
+  for(const {url,label,english,provider} of references.values()){
     const details=[references.size>1||(after&&label==="До 1.0")?label:null,english?"EN":null].filter(Boolean).join(" · ");
-    footer.append(patchLink("PoE2DB"+(details?" ("+details+")":"")+" ↗",url,"p-source"));
+    footer.append(patchLink(provider+(details?" ("+details+")":"")+" ↗",url,"p-source"));
   }
   if(card.game?.sourceNote)footer.append(makePatchNode("p",card.game.sourceNote,"p-source-note"));
   return footer;
@@ -378,7 +379,7 @@ export function createContextCards(model,kinds){
     }
     function renderGame(game){
       return gameCardNode(game,
-        value=>renderGameTerms(model.tokens(value),linked=>linked.type?.startsWith("Умение")),
+        value=>renderGameTerms(model.tokens(value,game.grantCardRow),linked=>linked.type?.startsWith("Умение")),
         value=>renderGameTerms(model.tokens(value,game.statCardLinks?.length?trigger.dataset.fromPatchRow:undefined),(linked,term)=>linked.type==="Ключевое пассивное умение"
           || Boolean(linked.linkInItemStats)
           || Boolean(game.statCardLinks?.includes(linked.en))

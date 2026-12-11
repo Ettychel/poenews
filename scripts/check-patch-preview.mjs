@@ -199,7 +199,7 @@ assert.deepEqual(bleedingCard.related,["player-changes:008","player-changes:009"
 console.log("Hoghunt, fracture, Parry icon, Engage wording, Blade Conduit and Bleeding checked.");
 
 const auditedItemRows=styled.rows.filter(row=>row.anchor==="item-changes");
-assert.equal(auditedItemRows.length,176);
+assert.equal(auditedItemRows.length,177);
 for(const [id,en,ru,slug] of [
   ["009","Soul Core of Vizoma","Ядро душ Визомы","Soul_Core_of_Vizoma"],
   ["021","Legacy of Wanderlust","Наследие Странников","Legacy_of_Wanderlust"],

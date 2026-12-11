@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createPatchModel } from "../public/patch-model.js";
-import { getPatchRowLead, groupPatchRows, renderPatchSectionLead } from "../public/patch-sections.js";
+import { getPatchRowLead, groupPatchRows, renderPatchSectionLead, hasNewUniqueCard } from "../public/patch-sections.js";
 
 const read = (file) => JSON.parse(readFileSync(new URL("../public/" + file, import.meta.url), "utf8"));
 const model = createPatchModel(
@@ -62,7 +62,28 @@ const ug = checkSectionGroups("uniques", uniques, [
   "Баланс уникальных предметов",
   "Другие изменения уникальных предметов",
 ]);
-assert.equal(ug[0].rows.length, 66);
+assert.equal(ug[0].rows.length, 67);
+const expectedNewUniques=ug[0].rows.map(row=>row.id);
+for (const tab of ["all","added"]) {
+  const view=tab==="all"?model.rows:model.rows.filter(row=>row.kind==="new");
+  const groups=groupPatchRows(view,tab,model);
+  const added=groups.find(group=>group.id==="uniques-new");
+  assert.deepEqual(added.rows.map(row=>row.id),expectedNewUniques,tab);
+  assert.equal(added.title,ug[0].title);
+  assert.ok(groups.some(group=>group.id==="supports-new"),tab);
+  assert.ok(!added.rows.some(row=>row.id==="unique-items:420"),tab);
+}
+const fullUniques=groupPatchRows(model.rows,"all",model);
+const newUniquesIndex=fullUniques.findIndex(group=>group.id==="uniques-new");
+assert.equal(fullUniques[newUniquesIndex-1].id,"other-new-skills");
+assert.equal(fullUniques[newUniquesIndex+1].id,"unique-items");
+assert.equal(fullUniques[newUniquesIndex+2].id,"player-changes");
+assert.ok(hasNewUniqueCard(model.termFor("Ako's Answer")));
+for (const name of ["Nightwalker", "Fidelio", "Belmund's Bane", "Ashcaller", "Hiltless", "Siegebreaker"]) assert.ok(hasNewUniqueCard(model.termFor(name)),name);
+assert.ok(!hasNewUniqueCard(model.termFor("Silver Wolves Heirloom")));
+assert.ok(!hasNewUniqueCard({type:"Уникальный предмет",game:{version:"historical",properties:["Archive"]}}));
+assert.ok(!hasNewUniqueCard({type:"Уникальный предмет",game:{url:"https://poe2db.tw"}}));
+
 assert.equal(groupPatchRows([model.points.get("unique-items:069")], "uniques", model)[0].id, "uniques-reworked");
 assert.equal(groupPatchRows([model.points.get("unique-items:307")], "uniques", model)[0].id, "uniques-rebalanced");
 
@@ -154,4 +175,34 @@ for (const image of previews) {
 assert.equal(allTrees.filter((n) => n.tag === "details").length, 3);
 assert.equal(renderPatchSectionLead({ section: "fixes", model }), null);
 
-console.log("Atlas sections: 23 Duelist and 29 Shadow skills, 66 new uniques, 84 new supports, verified deep links and eleven Russian tree previews.");
+console.log("Atlas sections: 23 Duelist and 29 Shadow skills, 67 new uniques, 84 new supports, verified deep links and eleven Russian tree previews.");
+
+const uniquesWithSkills = [
+  ["Agnar","unique-items:004",["Fangs of Agnar"]],
+  ["Benevolence","unique-items:009",["Tear Through Reality"]],
+  ["Belmund's Bane","unique-items:008",["Batwing Brume"]],
+  ["Elysium","unique-items:020",["Siege of Sands"]],
+  ["Fidelio","unique-items:023",["Curtain Call"]],
+  ["Hand of Weeping Black","unique-items:028",["Skeletal Warrior Minion"]],
+  ["Kaom's Roots","unique-items:032",["Mountain's Wake"]],
+  ["Oro's Sacrifice","unique-items:036",["Infernal Step"]],
+  ["Riptide","unique-items:042",["Spear Throw (Riptide)","Tasalio's Charge"]],
+  ["The Watcher in the Dark","unique-items:062",["Abyssal Pact","Lightless Stalker"]],
+  ["Windripper","unique-items:065",["Perfect Squall"]],
+];
+for(const [en,id,expected] of uniquesWithSkills){
+  const c=model.termFor(en);
+  assert.ok(c.related.includes(id),en);
+  const links=c.game.implicit.flatMap(line=>model.tokens(line,c.game.grantCardRow)
+    .map(part=>model.termCards.get(part.id))).filter(card=>card?.type.startsWith("Умение"));
+  assert.deepEqual(links.map(card=>card.en),expected,en);
+  assert.ok(links.every(card=>card.game?.url?.startsWith("https://poe2db.tw/us/")&&card.game.properties?.length>=3),en);
+}
+for(const [en,src] of [["Belmund's Bane","Belmunds_Bane.webp"],["Fidelio","Fidelio.webp"]]){
+  assert.equal(model.termFor(en).game.icon,"https://cdn.poe2db.tw/image/1.0.0/"+src);
+}
+assert.equal(model.termFor("Batwing Brume").game.icon, "https://cdn.poe2db.tw/image/1.0.0/Batwing_Brume.webp");
+assert.equal(model.termFor("Skeletal Warrior").game.url,"https://poe2db.tw/ru/Skeletal_Warrior");
+assert.equal(model.tokens("Приспешник скелет-воин","unique-items:028")[0].id,
+  model.tokens("Приспешник скелет-воин","unique-items:028").find(token=>model.termCards.get(token.id)?.en==="Skeletal Warrior Minion").id);
+console.log("11 unique items with 13 linked granted skills and verified Deferred images.");

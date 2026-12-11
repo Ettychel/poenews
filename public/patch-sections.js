@@ -447,6 +447,18 @@ export function groupPatchSummaryLinks(note, summaryLinks) {
   };
 }
 
+export function hasNewUniqueCard(card) {
+  const game = card?.game?.current ?? card?.game;
+  if (card?.type !== "Уникальный предмет" || !game || game.version === "historical") return false;
+  return Boolean(game.description || ["properties", "implicit", "mods", "variants"].some(field => game[field]?.length));
+}
+
+function newUniqueGroup(row) {
+  return row.anchor === "unique-items" && sectionUniqueKind(row) === "new"
+    ? { id: "uniques-new", title: "Новые уникальные предметы", order: 0 }
+    : null;
+}
+
 export function groupPatchRows(rows, section, model) {
   if (sectionClassConfig[section]) {
     return sectionBaseGroups(rows, (row) => {
@@ -463,18 +475,27 @@ export function groupPatchRows(rows, section, model) {
       if (basis.anchor === "support-gem-changes" && /^New (?:Lineage )?Support:/i.test(basis.raw)) {
         return { id: "supports-new", title: "Новые камни поддержки", order: 0 };
       }
-      if (section !== "supports") return sectionCanonicalGroup(row, model);
+      if (section !== "supports") return newUniqueGroup(basis) ?? sectionCanonicalGroup(row, model);
       if (!basis.entities?.length) return { id: "supports-common", title: "Общие изменения поддержки", order: 1 };
       return { id: "supports-az", title: "Изменения камней", order: 2 };
     });
     for (const group of groups) if (group.id === "supports-az") group.rows = sectionSortSupports(group.rows);
+    if (section === "all") {
+      const changesIndex = groups.findIndex(group => group.id === "unique-items");
+      const newIndex = groups.findIndex(group => group.id === "uniques-new");
+      if (changesIndex >= 0 && newIndex > changesIndex) {
+        const [added] = groups.splice(newIndex, 1);
+        groups.splice(changesIndex, 0, added);
+      }
+    }
     return groups;
   }
   if (section === "uniques") {
     return sectionBaseGroups(rows, (row) => {
       const basis = (row.parent && model?.points.get(row.parent)) || row;
+      const added = newUniqueGroup(basis);
+      if (added) return added;
       switch (sectionUniqueKind(basis)) {
-        case "new": return { id: "uniques-new", title: "Новые уникальные предметы", order: 0 };
         case "reworked": return { id: "uniques-reworked", title: "Переработанные уникальные предметы", order: 1 };
         case "rebalanced": return { id: "uniques-rebalanced", title: "Баланс уникальных предметов", order: 2 };
         default: return { id: "uniques-other", title: "Другие изменения уникальных предметов", order: 3 };

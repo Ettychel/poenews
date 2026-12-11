@@ -122,7 +122,7 @@ for(const text of [point(88).text,beetlebite.current.newGrantedSkills[0]]){
   assert.ok(model.tokens(text,point(88).id).some(term=>term.id===beetleSwarm.id));
 }
 const reworks=model.rows.filter(row=>row.category==="s12"&&/^Reworked Unique item:/i.test(row.raw));
-assert.equal(reworks.length,48);
+assert.equal(reworks.length,50);
 for(const row of reworks){
   const card=model.termFor(row.name);
   assert.ok(card?.reworkRoot?.id===row.id,row.id);
@@ -398,7 +398,7 @@ console.log("Conquerors league and its new mechanics are not classified as gener
 
 
 const balance=model.rows.filter(row=>row.category==="s12"&&/^Rebalanced Unique Item:/i.test(row.raw));
-assert.equal(balance.length,64);
+assert.equal(balance.length,65);
 for(const row of balance){
   const card=model.termFor(row.name);
   assert.equal(card.balanceRoot.id,row.id);
@@ -427,7 +427,7 @@ assert.equal(killjoy.kind,"Обмотки с пряжками");
 assert.equal(killjoy.previousProperties["Требуется: Уровень 45, 32 Ловк., 32 Инт."],"Уровень 16, 13 Ловк., 13 Инт.");
 assert.ok(model.termFor("Перстень ледяного клыка").game.current.previousMods);
 assert.ok(model.termFor("Брюхо Зверя").game.current.newMods.length);
-console.log("All 64 unique balance families have an integrated card or an in-card scoped comparison.");
+console.log("All 65 unique balance families have an integrated card or an in-card scoped comparison.");
 
 for(const [n,title,slug] of [[255,"Разбивающая злоба","Shattering_Spite"],[257,"Преломляющее зеркало","Mirror_of_Refraction"],[265,"Стрелы крещендо","Crescendo_Arrows"],[266,"Алмазные стрелы","Diamond_Arrows"],[283,"Дух кабана","Spirit_Of_The_Boar"],[297,"Расплавленное сокрушение","Molten_Crash"],[325,"Реквием","Requiem"],[329,"Петляющие снаряды","Coiling_Bolts"],[343,"Парящая полночь","Soaring_Midnight"],[344,"На крыльях ночи","Soaring_Midnight"],[351,"Взрывной ритм","Explosive_Rhythm"],[354,"Культивирующая сфера ваал","Vaal_Cultivation_Orb"],[359,"Доблесть","Valour"],[368,"Ритуал восстановления","Rite_of_Restoration"],[371,"Звёздный вердикт","The_Stars_Answer"],[385,"Ворон тумана","Mist_Raven"],[393,"Праведное нисхождение","Righteous_Descent"],[402,"Его гиблое явление","His_Foul_Emergence"],[403,"Его мрачный приказ","His_Grave_Command"],[407,"Звёздный прорыв","Starborn_Onslaught"]]){
   const row=point(n);

@@ -10,7 +10,7 @@ for (const query of ["Profane Ritual", "Нечестивый ритуал"]) {
 }
 const rows = model.rows.filter(row => row.anchor === "occult-skill-changes");
 assert.equal(rows.length, 18);
-const expectedKinds = {buff:[5,7,9,10,11,12,13,14,15,17,18], change:[1,2,8,16], new:[3,4], fix:[6]};
+const expectedKinds = {buff:[5,6,9,10,11,12,13,14,15,17,18], change:[1,2,7,8,16], new:[3,4], fix:[]};
 for (const [kind, numbers] of Object.entries(expectedKinds)) {
   assert.deepEqual(rows.flatMap((note, i) => note.kind === kind ? [i + 1] : []), numbers);
   assert.deepEqual(model.search("",kind).filter(note=>note.anchor==="occult-skill-changes").map(note=>note.id),
@@ -59,13 +59,17 @@ assert.equal(game("Soul Rend").kind, "Умение от предмета");
 assert.ok(!game("Soul Rend").icon && !game("Soul Rend").properties);
 assert.equal(game("Rending Staff").name, "Раздирающий посох");
 assert.ok(game("Soul Extraction").description.includes("увеличенный урон"));
-assert.equal(row(6).kind, "fix");
+assert.equal(row(6).kind, "buff");
+assert.equal(row(7).kind, "change");
 
 const drain = variant(game("Essence Drain"), "Постепенный урон");
 assert.equal(drain.previousMods["Урон хаосом в секунду на 30-м уровне камня: 2 368,1"], "1 955,8");
 assert.ok(drain.newMods.includes("Накладывает Разложение"));
 const bone = game("Bone Offering");
-assert.ok(bone.newMods.some(s => s.includes("30% меньше")));
+assert.ok(bone.newMods.includes("Взрыв щита накладывает 3 прокола"));
+assert.ok(bone.newMods.includes("Снижение получаемого урона сохраняется 3 секунды после потери щита"));
+assert.ok(bone.newQuality.some(s=>s.includes("+2 с")&&s.includes("при 20% качества")));
+assert.ok(bone.removedQuality.some(({text})=>text.includes("(0—30)% меньше")));
 assert.ok(Object.values(bone.previousMods).some(s => s.includes("25%")));
 const contagion = game("Contagion");
 assert.ok(contagion.newMods.some(s => s.includes("(1–47) ед. Разложения")));

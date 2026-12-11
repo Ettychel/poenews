@@ -2070,7 +2070,7 @@
   "Benevolence": {
     "en": "Benevolence",
     "name": "Benevolence",
-    "kind": "Одноручный меч",
+    "kind": "Меч командира",
     "sourceLang": "en",
     "url": "https://poe2db.tw/us/Benevolence",
     "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Benevolence.png?key=lKCdPAvh5-zO6DwDGMRKzw",
@@ -2101,7 +2101,7 @@
   "Elysium": {
     "en": "Elysium",
     "name": "Elysium",
-    "kind": "Одноручный меч",
+    "kind": "Хопеш",
     "sourceLang": "en",
     "url": "https://poe2db.tw/us/Elysium",
     "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Elysium.png?key=j7NlC18R9guNOc1HIr_pYw",
@@ -2133,7 +2133,7 @@
   "Hand of Weeping Black": {
     "en": "Hand of Weeping Black",
     "name": "Hand of Weeping Black",
-    "kind": "Скипетр",
+    "kind": "Гремящий скипетр",
     "sourceLang": "en",
     "url": "https://poe2db.tw/us/Hand_of_Weeping_Black",
     "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/HandofWeepingBlack.png?key=oxSj4w23AEJ1NRVKEnbr_A",
@@ -2142,26 +2142,27 @@
       "Требуется: уровень 26"
     ],
     "implicit": [
-      "Дарует умение: Скелет-воин 20-го уровня"
+      "Дарует умение: Приспешник скелет-воин 20-го уровня"
     ],
     "mods": [
       "Не даёт духа",
       "Атаки союзников в вашем присутствии наносят от 10 до 14 добавленного физического урона",
-      "Поднятие зомби не расходует труп или заряд энергии",
+      "Поднятие зомби не поглощает труп или заряд энергии",
       "При поднятии зомби вы получаете физический урон в размере 20% от суммы максимального здоровья и максимального энергетического щита",
-      "Поднятые зомби всегда усилены",
+      "Поднятые зомби всегда улучшены",
       "Время жизни поднятых зомби не ограничено"
     ],
     "quality": [],
     "variants": [],
     "description": "Показанный GGG экземпляр. Значения на карточке относятся к этому примеру и не задают диапазон выпадения.",
     "evidenceUrl": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/HandofWeepingBlack.png?key=oxSj4w23AEJ1NRVKEnbr_A",
-    "translation": "editorial"
+    "translation": "editorial",
+    "grantCardRow": "unique-items:028"
   },
   "Kaom's Roots": {
     "en": "Kaom's Roots",
-    "name": "Kaom's Roots",
-    "kind": "Сапоги",
+    "name": "Корни Каома",
+    "kind": "Монументальные поножи",
     "sourceLang": "en",
     "url": "https://poe2db.tw/us/Kaoms_Roots",
     "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/KaomsRoots.png?key=gPb8rdF0t0SZLtfMzx5lvw",
@@ -2189,7 +2190,7 @@
   },
   "Oro's Sacrifice": {
     "en": "Oro's Sacrifice",
-    "name": "Oro's Sacrifice",
+    "name": "Жертва Оро",
     "kind": "Двуручный меч",
     "sourceLang": "en",
     "url": "https://poe2db.tw/us/Oros_Sacrifice",
@@ -2222,7 +2223,7 @@
   "Riptide": {
     "en": "Riptide",
     "name": "Riptide",
-    "kind": "Копьё",
+    "kind": "Копьё из морского стекла",
     "sourceLang": "en",
     "url": "https://poe2db.tw/us/Riptide",
     "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Riptide.png?key=lZDVopeu9bEuX4RaSWFfBQ",
@@ -2243,13 +2244,17 @@
       "Вы получаете 25% урона в виде дополнительного урона от холода по замороженным целям",
       "+5,88% к шансу критического удара",
       "+26 к ловкости",
-      "246% увеличение накопления заморозки на целях, удар которых вы парировали"
+      "246% увеличение накопления заморозки на целях под эффектом Парирован"
     ],
     "quality": [],
     "variants": [],
     "description": "Показанный GGG экземпляр. Значения на карточке относятся к этому примеру и не задают диапазон выпадения.",
     "evidenceUrl": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Riptide.png?key=lZDVopeu9bEuX4RaSWFfBQ",
-    "translation": "editorial"
+    "translation": "editorial",
+    "grantCardRow": "unique-items:042",
+    "statCardLinks": [
+      "Parried"
+    ]
   },
   "The Leviathan": {
     "en": "The Leviathan",
@@ -2307,7 +2312,7 @@
   },
   "The Watcher in the Dark": {
     "en": "The Watcher in the Dark",
-    "name": "The Watcher in the Dark",
+    "name": "Смотрящий в темноте",
     "kind": "Посох",
     "sourceLang": "en",
     "url": "https://poe2db.tw/us/The_Watcher_in_the_Dark",
@@ -2335,8 +2340,8 @@
   },
   "Windripper": {
     "en": "Windripper",
-    "name": "Windripper",
-    "kind": "Лук",
+    "name": "Рассекатель ветра",
+    "kind": "Большой лук",
     "sourceLang": "en",
     "url": "https://poe2db.tw/us/Windripper",
     "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/Windripper.png?key=sZB2aiVLNjD4X_guM7o3rA",
@@ -9591,5 +9596,575 @@
     ],
     "quality": [],
     "variants": []
+  },
+  "Ako's Answer": {
+    "en": "Ako's Answer",
+    "name": "Ako's Answer",
+    "kind": "Барьерный боевой посох",
+    "url": "https://poe2db.tw/us/Akos_Answer",
+    "sourceLang": "en",
+    "version": "1.0-preview",
+    "ignoreCatalog": true,
+    "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/AkosAnswer.png?key=rFy52vz6nq3x5mYdwTwI3Q",
+    "sourceLabel": "Показ 1.0",
+    "properties": [
+      "Физический урон: 92-154",
+      "Шанс критического удара: 10%",
+      "Атак в секунду: 1,30",
+      "Требуется: уровень 37, 52 Ловк., 22 Инт."
+    ],
+    "implicit": [
+      "+15% к шансу блока"
+    ],
+    "mods": [
+      "149% увеличение физического урона",
+      "+1 к уровню всех умений ближнего боя",
+      "50% увеличение накопления оглушения",
+      "Удары, создающие колокола, усилены предками",
+      "+2 к пределу умений, создающих колокола",
+      "Создаваемые вами колокола невосприимчивы к стихийным состояниям",
+      "Попадания этим оружием не учитываются в числе попаданий, необходимых, чтобы уничтожить колокол"
+    ],
+    "statCardLinks": [
+      "Strike",
+      "Ancestral Boost"
+    ]
+  },
+  "Redblade Banner": {
+    "en": "Redblade Banner",
+    "name": "Знамя Красных сабель",
+    "kind": "Геральдический ростовой щит",
+    "url": "https://poe2db.tw/ru/Redblade_Banner",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "(20-30)% увеличение шанса блока",
+      "(60-100)% повышение брони",
+      "+(20-30) к силе",
+      "+(100-150) к порогу оглушения",
+      "Враги в вашем присутствии считаются имеющими двойной уровень угрозы",
+      "Дарует Redblade Ferocity на 8 секунд, если боевой клич учитывает не менее 20 ед. угрозы"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Uniques/RedbladeBanner.webp",
+    "newMods": [
+      "Дарует Redblade Ferocity на 8 секунд, если боевой клич учитывает не менее 20 ед. угрозы"
+    ],
+    "previousMods": {
+      "(20-30)% увеличение шанса блока": "(10-15)%"
+    },
+    "presentation": "inline",
+    "properties": [
+      "Щиты",
+      "Шанс блока: 31% (показ GGG)",
+      "Броня: 231 (показ GGG)",
+      "Требуется: уровень 33, 48 Сил."
+    ],
+    "implicit": [
+      "Дарует умение: Поднять щит"
+    ],
+    "statCardLinks": [
+      "Raise Shield",
+      "Monster Power",
+      "Redblade Ferocity"
+    ]
+  },
+  "The Fallen Formation": {
+    "en": "The Fallen Formation",
+    "name": "The Fallen Formation",
+    "kind": "Ламеллярный доспех",
+    "url": "https://poe2db.tw/us/The_Fallen_Formation",
+    "sourceLang": "en",
+    "version": "1.0-preview",
+    "ignoreCatalog": true,
+    "icon": "https://web.poecdn.com/protected/image/poe2/announcements/conquerors/items/TheFallenFormation.png?key=uTBfVumpJjPKuU0CIPzL_w",
+    "presentation": "inline",
+    "sourceLabel": "Показ 1.0",
+    "properties": [
+      "Нательные доспехи",
+      "Броня: 476",
+      "Уклонение: 431",
+      "Требуется: уровень 54, 48 Сил., 48 Ловк."
+    ],
+    "implicit": [
+      "Дарует умение Enduring Legacy 19-го уровня"
+    ],
+    "mods": [
+      "(100-200)% увеличение брони и уклонения",
+      "+60 к духу",
+      "+(20-30) к силе и ловкости",
+      "(8-12) регенерации здоровья в секунду",
+      "Союзники в вашем присутствии получают 22% от суммарной брони на надетых вами доспехах",
+      "Союзники в вашем присутствии получают 22% от суммарного уклонения на надетых вами доспехах"
+    ],
+    "newMods": [
+      "+60 к духу",
+      "Союзники в вашем присутствии получают 22% от суммарной брони на надетых вами доспехах",
+      "Союзники в вашем присутствии получают 22% от суммарного уклонения на надетых вами доспехах"
+    ],
+    "removedMods": [
+      {
+        "text": "-20 к максимуму доблести",
+        "after": null
+      },
+      {
+        "text": "Знамёна всегда имеют максимальную доблесть",
+        "after": null
+      }
+    ],
+    "previousProperties": {
+      "Требуется: уровень 54, 48 Сил., 48 Ловк.": "уровень 52, 46 Сил., 46 Ловк."
+    },
+    "statCardLinks": [
+      "Enduring Legacy",
+      "Valour"
+    ],
+    "newGrantedSkills": [
+      "Дарует умение Enduring Legacy 19-го уровня"
+    ]
+  },
+  "Fairgraves' Curse": {
+    "en": "Fairgraves' Curse",
+    "name": "Проклятие Фейргрейвса",
+    "kind": "Артиллерийский лук",
+    "url": "https://poe2db.tw/ru/Fairgraves_Curse",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "Добавляет от (76-98) до (126-193) урона от огня",
+      "(200-300)% увеличение силы Горючести",
+      "(75-100)% увеличение силы поджога",
+      "30% снижение скорости восстановления здоровья",
+      "-30 входящего физического урона при получении удара",
+      "Удары атаками накладывают Призрачный огонь на 8 сек."
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Uniques/DealersHand.webp",
+    "previousMods": {
+      "(200-300)% увеличение силы Горючести": "(30-50)%",
+      "(75-100)% увеличение силы поджога": "(10-20)%"
+    },
+    "presentation": "inline",
+    "properties": [
+      "Луки",
+      "Качество: +20%",
+      "Физический урон: 39-72",
+      "Шанс критического удара: 5%",
+      "Атак в секунду: 1,1",
+      "Урон от огня: от (76-98) до (126-193)",
+      "Требуется: уровень 45, 80 Ловк."
+    ],
+    "implicit": [
+      "Дарует умение Фантомная стрела 11-го уровня",
+      "50% уменьшение дальности полёта снарядов"
+    ],
+    "statCardLinks": [
+      "Phantasmal Arrow",
+      "Ghostflame",
+      "Flammability",
+      "Ignite"
+    ]
+  },
+  "Acidic Concoction": {
+    "en": "Acidic Concoction",
+    "name": "Кислотная смесь",
+    "kind": "Атака",
+    "url": "https://poe2db.tw/ru/Acidic_Concoction",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "description": "Герой расходует заряды флакона маны и бросает бутыль, наносящую физический урон от атак по области. Этот урон не рассчитывается от урона без оружия и не считается атакой без оружия.",
+    "mods": [],
+    "presentation": "inline",
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerBrewConcoctionPoisonSkill.webp",
+    "properties": [
+      "Область, Снаряд, Физический",
+      "Уровень: (1–20)",
+      "Расход ресурсов: 0 маны",
+      "Шанс критического удара: 5%",
+      "Скорость атаки: 85% от базовой",
+      "Урон от атаки: (70–185)% от базовой",
+      "Скорость снарядов: 12 м/с",
+      "Требуется: уровень (1–90), без оружия"
+    ],
+    "variants": [
+      {
+        "title": "Бутыль",
+        "mods": [
+          "От (7–196) до (11–294) базового физического урона",
+          "Выпускает снарядов: +1",
+          "Поглощает 5 зарядов флакона маны",
+          "Радиус взрыва: 1,8 м",
+          "Не может накладывать отравление",
+          "Брошенная бутыль больше не поглощает отравления для кислотного взрыва. При попадании по отравленному врагу она превращает все отравления на нём в некротические отравления и обновляет их длительность."
+        ],
+        "quality": [
+          "Радиус взрыва: +(0–0,4) м"
+        ],
+        "newMods": [
+          "Брошенная бутыль больше не поглощает отравления для кислотного взрыва. При попадании по отравленному врагу она превращает все отравления на нём в некротические отравления и обновляет их длительность."
+        ]
+      },
+      {
+        "title": "Газовое облако",
+        "mods": [
+          "Создаётся, если бутыль попала хотя бы в одного отравленного врага",
+          "За каждое отравление, снятое с цели с наибольшим числом отравлений: на 20% больше урона и на 30% больше области действия"
+        ]
+      }
+    ],
+    "statCardLinks": [
+      "Poison",
+      "Necrotic Poison"
+    ]
+  },
+  "Wildwood Persistence": {
+    "en": "Wildwood Persistence",
+    "name": "Постоянство Диколесья",
+    "kind": "Пассивное умение Восхождения",
+    "url": "https://poe2db.tw/ru/Wildwood_Persistence",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "10% повышение скорости восстановления здоровья за каждые 5% недостающего неудержанного здоровья",
+      "Иммунитет к Осквернённой крови",
+      "Урон от стихий также учитывается при расчёте силы кровотечения"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Primalist/PrimalistLifeLeechFromElementalOrChaos.webp",
+    "statCardLinks": [
+      "Corrupted Blood",
+      "Bleeding"
+    ],
+    "newMods": [
+      "Иммунитет к Осквернённой крови",
+      "Урон от стихий также учитывается при расчёте силы кровотечения"
+    ]
+  },
+  "Mind Phylacteries": {
+    "en": "Mind Phylacteries",
+    "name": "Филактерий разума",
+    "kind": "Пассивное умение Восхождения",
+    "url": "https://poe2db.tw/ru/Mind_Phylacteries",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "Поглощает 20% максимума маны для срабатывания оберегов с недостающим количеством зарядов"
+    ],
+    "previousMods": {
+      "Поглощает 20% максимума маны для срабатывания оберегов с недостающим количеством зарядов": "25%"
+    },
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Primalist/PrimalistDrainManaActivateCharms.webp"
+  },
+  "Tempest Caller": {
+    "en": "Tempest Caller",
+    "name": "Зовущая бурю",
+    "kind": "Пассивное умение Восхождения",
+    "url": "https://poe2db.tw/ru/Tempest_Caller",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "Дарует умение: Стихийная буря",
+      "Вызывает срабатывание Стихийной бури при нанесении критического удара чарами"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Stormweaver/GrantsElementalStorm.webp",
+    "statCardLinks": [
+      "Elemental Storm"
+    ]
+  },
+  "Elemental Storm": {
+    "en": "Elemental Storm",
+    "name": "Стихийная буря",
+    "kind": "Чары",
+    "url": "https://poe2db.tw/ru/Elemental_Storm",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "Не может наносить критические удары",
+      "Наносит урон каждые 0,25 сек.",
+      "Радиус бури: 1,8 м",
+      "Длительность бури: 5 сек.",
+      "Враги внутри бури сковываются",
+      "На 20% больше урона на всех уровнях"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/4K/SorceressElementalStorm.webp",
+    "presentation": "inline",
+    "description": "Герой создаёт в указанном месте бурю огня, холода или молнии. Стихия зависит от наибольшего стихийного урона вызвавшего бурю удара. Удары без стихийного урона не вызывают бурю.",
+    "properties": [
+      "Область, Активатор, Молния, Холод, Огонь, Длится, Сфера",
+      "Уровень: (1–20)",
+      "Расход ресурсов: (8–55) маны",
+      "Перезарядка: 3 сек.",
+      "Время применения: мгновенно",
+      "Требуется: уровень (1–90)"
+    ],
+    "newMods": [
+      "На 20% больше урона на всех уровнях"
+    ],
+    "quality": [
+      "(0–10)% повышение скорости перезарядки умений"
+    ],
+    "variants": []
+  },
+  "Fists of Stone Maligaro's Virtuosity": {
+    "en": "Fists of Stone Maligaro's Virtuosity",
+    "name": "Виртуозность Малигаро: Каменные кулаки",
+    "kind": "Каменные кулаки",
+    "url": "https://poe2db.tw/ru/Maligaros_Virtuosity#FistsofStone",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "На (10-15)% больше глобального уклонения и энергетического щита",
+      "(20-30)% увеличение бонуса к критическому урону",
+      "10% шанс получить Боевой раж на 4 сек. при нанесении удара",
+      "Шанс критического удара атаками равен (25-30)%",
+      "+(45-60)% превосходящий шанс выпустить дополнительный снаряд",
+      "Неизменяемый"
+    ],
+    "previousMods": {
+      "Шанс критического удара атаками равен (25-30)%": "(25-40)%"
+    },
+    "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Uniques/MaligarosVirtuosity.webp",
+    "properties": [
+      "Перчатки",
+      "Качество: +20%",
+      "Требуется: уровень 1"
+    ],
+    "implicit": [
+      "+3 к уклонению за каждые 2 уровня игрока",
+      "+1 к максимуму энергетического щита за каждые 2 уровня игрока"
+    ]
+  },
+  "Legacy of Lifesprig": {
+    "en": "Legacy of Lifesprig",
+    "name": "Наследие Живого побега",
+    "kind": "Руна",
+    "url": "https://poe2db.tw/ru/Legacy_of_Lifesprig",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "Жезлы: после траты 200 маны ваше следующее умение растений разрастается (Overgrown)",
+      "Связаны · Жезлы: похищает 1% от максимума здоровья, когда вы сотворяете чары"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.webp",
+    "removedMods": [
+      {
+        "text": "Жезлы: +2 к уровню всех камней умений чар",
+        "after": "Жезлы: после траты 200 маны ваше следующее умение растений разрастается (Overgrown)"
+      }
+    ],
+    "newMods": [
+      "Жезлы: после траты 200 маны ваше следующее умение растений разрастается (Overgrown)"
+    ],
+    "properties": [
+      "Максимум: 1 Наследие Альдура",
+      "Требуется: уровень 65"
+    ],
+    "statCardLinks": [
+      "Plant"
+    ]
+  },
+  "Predatory Instinct": {
+    "en": "Predatory Instinct",
+    "name": "Инстинкт хищницы",
+    "kind": "Пассивное умение Восхождения",
+    "url": "https://poe2db.tw/ru/Predatory_Instinct",
+    "sourceLang": "ru",
+    "version": "1.0-delta",
+    "ignoreCatalog": true,
+    "mods": [
+      "Выявляет уязвимости у редких или уникальных врагов",
+      "На 50% больше урона по врагам с раскрытыми уязвимостями"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Amazon/AmazonRareUniqueBloodlusted.webp"
+  },
+  "Nightwalker": {
+    "en": "Nightwalker",
+    "name": "Nightwalker",
+    "kind": "Потёртые ботинки",
+    "url": "https://poe2db.tw/ru/Nightwalker#Deferred",
+    "sourceLang": "en",
+    "version": "1.0-preview",
+    "ignoreCatalog": true,
+    "properties": [
+      "Сапоги",
+      "Уклонение: 38",
+      "Энергетический щит: 32",
+      "Требуется: уровень 5"
+    ],
+    "implicit": [
+      "Дарует умение Shadowstep 8-го уровня"
+    ],
+    "mods": [
+      "10% повышение скорости передвижения",
+      "+23 к уклонению",
+      "+22 к максимуму энергетического щита",
+      "+2 к лимиту теней",
+      "10% повышение скорости передвижения в скрытности"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/1.0.0/Nightwalker.webp",
+    "sources": [
+      {
+        "url": "https://www.youtube.com/watch?v=EbDVFY13mvw&t=34s",
+        "sourceLang": "en"
+      }
+    ]
+  },
+  "Fidelio": {
+    "en": "Fidelio",
+    "name": "Фиделио",
+    "kind": "Маска тени",
+    "url": "https://poe2db.tw/us/Fidelio#Deferred",
+    "sourceLang": "en",
+    "version": "1.0-preview",
+    "ignoreCatalog": true,
+    "properties": [
+      "Шлемы",
+      "Уклонение: 296",
+      "Энергетический щит: 93",
+      "Требуется: уровень 54, 42 Ловк., 42 Инт."
+    ],
+    "implicit": [
+      "Дарует умение Curtain Call 18-го уровня"
+    ],
+    "mods": [
+      "116% увеличение уклонения и энергетического щита",
+      "+17 к ловкости и интеллекту",
+      "Шансу отклонить попадание сопутствует удача, если недавно была нарушена скрытность",
+      "Накладывает Surprised на врагов в вашем присутствии, когда вы теряете скрытность",
+      "Вызывает срабатывание Curtain Call, когда срабатывают ваши метки"
+    ],
+    "statCardLinks": [
+      "Surprised",
+      "Curtain Call"
+    ],
+    "sources": [
+      {
+        "url": "https://www.youtube.com/watch?v=EbDVFY13mvw&t=65s",
+        "sourceLang": "en"
+      }
+    ],
+    "icon": "https://cdn.poe2db.tw/image/1.0.0/Fidelio.webp"
+  },
+  "Belmund's Bane": {
+    "en": "Belmund's Bane",
+    "name": "Belmund's Bane",
+    "kind": "Winged Dagger",
+    "url": "https://poe2db.tw/us/Belmunds_Bane#Deferred",
+    "sourceLang": "en",
+    "version": "1.0-preview",
+    "ignoreCatalog": true,
+    "properties": [
+      "Кинжалы",
+      "Физический урон: 83-248",
+      "Шанс критического удара: 21,51%",
+      "Атак в секунду: 1,40",
+      "Требуется: уровень 61, 69 Ловк., 49 Инт."
+    ],
+    "implicit": [
+      "Дарует умение Batwing Brume 18-го уровня",
+      "Снаряды от атак совершают 1 дополнительный переход по цепи"
+    ],
+    "mods": [
+      "260% увеличение физического урона",
+      "+6,51% к шансу критического удара",
+      "Попадания этим оружием накладывают 5 проколов",
+      "При извлечении проколов восстанавливает 1% извлечённого урона в виде здоровья за 4 секунды",
+      "Цели, из которых вы извлекли прокол, больше не могут восстанавливать здоровье"
+    ],
+    "statCardLinks": [
+      "Impale"
+    ],
+    "sources": [
+      {
+        "url": "https://www.youtube.com/watch?v=EbDVFY13mvw&t=104s",
+        "sourceLang": "en"
+      }
+    ],
+    "icon": "https://cdn.poe2db.tw/image/1.0.0/Belmunds_Bane.webp"
+  },
+  "Siegebreaker": {
+    "en": "Siegebreaker",
+    "name": "Конец осаде",
+    "kind": "Декорированный ремень",
+    "url": "https://poe2db.tw/us/Siegebreaker#Deferred",
+    "sourceLang": "en",
+    "version": "1.0-preview",
+    "ignoreCatalog": true,
+    "properties": [
+      "Пояса",
+      "Требуется: уровень 50"
+    ],
+    "implicit": [
+      "Дарует умение Bunkerbuster 14-го уровня",
+      "Имеет (1-3) ячейки для оберегов",
+      "(10-15)% уменьшение количества используемых зарядов оберегов"
+    ],
+    "mods": [
+      "+84 к максимуму здоровья",
+      "+28 к силе",
+      "25% увеличение максимума здоровья приспешников",
+      "Приспешники регенерируют 1,2% максимума здоровья в секунду",
+      "Применение Bunkerbuster сокращает время до возрождения приспешников на 1,5 сек."
+    ],
+    "icon": "https://cdn.poe2db.tw/image/art/2ditems/belts/uniques/siegebreaker.webp",
+    "statCardLinks": [
+      "Bunkerbuster"
+    ]
+  },
+  "Ashcaller": {
+    "en": "Ashcaller",
+    "name": "Призывающий пепел",
+    "kind": "Searing Wand",
+    "url": "https://poe2db.tw/us/Ashcaller#Deferred",
+    "sourceLang": "en",
+    "version": "1.0-preview",
+    "ignoreCatalog": true,
+    "properties": [
+      "Жезлы",
+      "Требуется: уровень 45, 80 Инт."
+    ],
+    "implicit": [
+      "Дарует умение Burning Effigy 14-го уровня",
+      "Дарует умение Spirits of Ngamahu 14-го уровня"
+    ],
+    "mods": [
+      "Получает 50% урона в виде дополнительного урона от огня",
+      "118% увеличение урона от огня",
+      "Следующие 3 применения огненных чар после получения насыщения огнём усилены предками",
+      "20% увеличение эффекта усиления предками для ваших умений за каждого призванного духа Нгамаху",
+      "+1 к максимуму насыщений огнём"
+    ],
+    "icon": "https://cdn.poe2db.tw/image/1.0.0/Ashwaker.webp"
+  },
+  "Hiltless": {
+    "en": "Hiltless",
+    "name": "Сплошное лезвие",
+    "kind": "Arced Blade",
+    "url": "https://poe2db.tw/us/Hiltless#Deferred",
+    "sourceLang": "en",
+    "version": "1.0-preview",
+    "ignoreCatalog": true,
+    "properties": [
+      "Двуручные мечи",
+      "Физический урон: 60-109",
+      "Шанс критического удара: 5%",
+      "Атак в секунду: 1,46",
+      "Требуется: уровень 27, 33 Сил., 24 Ловк."
+    ],
+    "implicit": [],
+    "mods": [
+      "99% увеличение физического урона",
+      "12% повышение скорости атаки",
+      "На вас действует Blood-Soaked",
+      "Умения, поглощающие Blood-Soaked, наносят от 4 до 8 добавленного физического урона за каждые 10 кровопотери",
+      "При использовании атаки вы получаете физический урон в размере 8% максимума здоровья",
+      "Полученный таким образом физический урон вызывает кровопотерю"
+    ]
   }
 }
