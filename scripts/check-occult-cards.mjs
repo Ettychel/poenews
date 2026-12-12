@@ -10,7 +10,7 @@ for (const query of ["Profane Ritual", "Нечестивый ритуал"]) {
 }
 const rows = model.rows.filter(row => row.anchor === "occult-skill-changes");
 assert.equal(rows.length, 18);
-const expectedKinds = {buff:[5,6,9,10,11,12,13,14,15,17,18], change:[1,2,7,8,16], new:[3,4], fix:[]};
+const expectedKinds = {buff:[5,6,9,10,12,13,14,15,17,18], change:[1,2,7,8,11,16], new:[3,4], fix:[]};
 for (const [kind, numbers] of Object.entries(expectedKinds)) {
   assert.deepEqual(rows.flatMap((note, i) => note.kind === kind ? [i + 1] : []), numbers);
   assert.deepEqual(model.search("",kind).filter(note=>note.anchor==="occult-skill-changes").map(note=>note.id),
@@ -18,7 +18,7 @@ for (const [kind, numbers] of Object.entries(expectedKinds)) {
 }
 assert.deepEqual(rows.filter(note => /[a-z]/i.test(note.name + note.text)).map(note => note.id),
   [1,3,4].map(n => rows[n-1].id));
-for (const n of [2,7,9,10,13,15,16,17,18]) assert.ok(rows[n-1].delta.length, rows[n-1].id);
+for (const n of [2,7,9,10,11,13,15,16,17,18]) assert.ok(rows[n-1].delta.length, rows[n-1].id);
 const row = n => rows[n - 1];
 function tokens(n, text, heading = false) {
   return model.tokens(text, row(n).id, heading).filter(token => token.id)
@@ -81,8 +81,12 @@ assert.equal(game("Dark Effigy").previousProperties["Расход маны: (12�
 assert.ok(!game("Hexblast").description.includes("половину"));
 assert.ok(!game("Hexblast").changedDescription);
 assert.ok(game("Hexblast").newMods[0].includes("65% меньше урона"));
+assert.ok(game("Hexblast").newQuality.some(s=>s.includes("50% больше урона")&&s.includes("больше половины")));
+assert.ok(game("Hexblast").removedQuality.some(({text})=>text.includes("10% больше урона")));
 assert.ok(game("Profane Ritual").newMods[0].includes("(39–326,1) ед. Разложения"));
 assert.ok(game("Ravenous Swarm").removedMods[0].text.includes("Длительность роя"));
+assert.ok(game("Ravenous Swarm").newMods.some(s=>s.includes("(3–127) брони")));
+assert.ok(game("Ravenous Swarm").mods.some(s=>s.includes("(3–5)")));
 assert.ok(variant(game("Skeletal Arsonist"), "Взрывная погибель").newMods[0].includes("детонаторами"));
 const roar = variant(game("Skeletal Brute"), "Сокрушающий рёв");
 assert.equal(roar.previousProperties["Перезарядка: 3 сек."], "8 сек.");

@@ -20,6 +20,21 @@ function applyAmmoRules(game) {
   }
 }
 
+const manaPrefix = /^Расход ресурсов:/iu;
+
+function applyFiringCost(game, {variant, cost}, key) {
+  game.properties = (game.properties ?? []).filter(line => !manaPrefix.test(line));
+  game.variants = (game.variants ?? []).map(section => ({
+    ...section,
+    properties:(section.properties ?? []).filter(line => !manaPrefix.test(line)),
+  }));
+  const firing = game.variants.find(section => section.title === variant);
+  if (!firing) throw new Error("Missing firing variant: " + key + ": " + variant);
+  firing.properties.unshift(cost);
+  firing.newProperties = [...firing.newProperties ?? [], cost];
+}
+
+
 export function applySkillCardChanges({termCards, dictionary, fold}, updates) {
   for (const [en, patch] of Object.entries(updates ?? {})) {
     const card = termCards.get(dictionary.get(fold(en)));
@@ -33,6 +48,7 @@ export function applySkillCardChanges({termCards, dictionary, fold}, updates) {
     const game = {...base, version: "1.0-delta"};
     applyCardEdits(game, patch, en);
     if (patch.statCardLinks) game.statCardLinks = patch.statCardLinks;
+    if (patch.qualityBonuses) game.qualityBonuses = patch.qualityBonuses;
     if (patch.variantChanges || patch.appendVariants || patch.dropVariants) {
       const variants = (game.variants ?? []).filter(variant => !patch.dropVariants?.includes(variant.title)).map(variant => ({...variant}));
       for (const [title, delta] of Object.entries(patch.variantChanges ?? {})) {
@@ -47,6 +63,7 @@ export function applySkillCardChanges({termCards, dictionary, fold}, updates) {
       applyAmmoRules(game);
       patchRows.push(...ammoRows);
     }
+    if (patch.firingCost) applyFiringCost(game, patch.firingCost, en);
     if (patch.grenade) {
       applyCardEdits(game,{edits:[
         {value:"Каждая выпущенная граната расходует один заряд перезарядки",style:"new"},

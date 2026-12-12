@@ -51,14 +51,10 @@ for(const [id,en] of [["quarterstaff-skill-changes:011","Broken Stance"],["passi
 }
 
 const danceRow="passive-skill-tree-changes:024";
+assert.equal(model.points.get(danceRow).kind,"removed");
 const danceTerms=targets(model.points.get(danceRow).text,danceRow);
-assert.equal(danceTerms.filter(card=>card.en==="Parry").length,4);
-assert.equal(danceTerms.filter(card=>card.en==="Heavy Stun").length,4);
-assert.equal(danceTerms.filter(card=>card.en==="Danced with Death").length,2);
-assert.equal(danceTerms.find(card=>card.en==="Danced with Death").game,undefined);
-const monsterPower=danceTerms.find(card=>card.en==="Monster Power");
-assert.equal(monsterPower.url,"https://poe2db.tw/ru/Monster_Power");
-assert.deepEqual(monsterPower.facts,[["Обычный","×1"],["Волшебный","×2"],["Редкий","×5"],["Уникальный","Всегда 20"]]);
+assert.ok(danceTerms.some(card=>card.en==="Withering Disintegration"&&card.game));
+assert.ok(!danceTerms.some(card=>card.en==="Parry"));
 assert.equal(model.termFor("Danced with Death"),undefined);
 
 const weak=titleCard("player-changes:017","Критическая уязвимость");
@@ -667,16 +663,16 @@ assert.match(model.termFor("Thrill of the Kill").game.current.mods[0],/шока 
 assert.match(model.termFor("Bone Shrapnel").game.current.variants[0].mods.join(" "),/пригвождённого врага попаданием/u);
 const armourExplosion=model.termFor("Armour Explosion").game.current.variants.find(v=>v.title==="Взрыв");
 assert.deepEqual(model.points.get("support-gem-changes:102").delta,[
-  ["Урон взрыва","30% от урона обычной атаки","(75–365)% урона от атаки (ур. 1–20)"],
+  ["Урон взрыва","30% от урона обычной атаки","(40–145)% урона от атаки (ур. 1–20)"],
   ["Радиус взрыва","1,4 м","1,6 м"],
 ]);
 assert.ok(armourExplosion.properties.includes("Уровень взрыва равен уровню камня усиленного умения"));
-assert.ok(armourExplosion.mods.includes("Урон от атаки на уровнях 1–20: (75–365)%"));
+assert.ok(armourExplosion.mods.includes("Урон от атаки на уровнях 1–20: (40–145)%"));
 assert.ok(armourExplosion.mods.includes("Радиус взрыва равен 1,6 м"));
 assert.match(model.points.get("support-gem-changes:102").text,/30% от урона обычной атаки, который зависит от уровня персонажа/u);
 const supportNotes=model.rows.filter(row=>row.anchor==="support-gem-changes");
-assert.equal(supportNotes.length,305);
-const audited=new Set(["support-gem-changes:096",...Object.values(editorial.supportCardChanges).flatMap(change=>change.rows)]);
+assert.equal(supportNotes.length,306);
+const audited=new Set(["support-gem-changes:096","support-gem-changes:306",...Object.values(editorial.supportCardChanges).flatMap(change=>change.rows)]);
 const source=read("patch-data.local.json");
 for(const row of source.patch.filter(row=>row.anchor==="support-gem-changes"&&/renamed|reworked/i.test(row.text))){
   assert.ok(audited.has(row.id),row.id);

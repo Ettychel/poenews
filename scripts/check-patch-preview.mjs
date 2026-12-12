@@ -199,7 +199,7 @@ assert.deepEqual(bleedingCard.related,["player-changes:008","player-changes:009"
 console.log("Hoghunt, fracture, Parry icon, Engage wording, Blade Conduit and Bleeding checked.");
 
 const auditedItemRows=styled.rows.filter(row=>row.anchor==="item-changes");
-assert.equal(auditedItemRows.length,177);
+assert.equal(auditedItemRows.length,256);
 for(const [id,en,ru,slug] of [
   ["009","Soul Core of Vizoma","Ядро душ Визомы","Soul_Core_of_Vizoma"],
   ["021","Legacy of Wanderlust","Наследие Странников","Legacy_of_Wanderlust"],
@@ -230,8 +230,8 @@ assert.equal(trarthanCannon.game?.url??trarthanCannon.url,
 assert.equal(trarthanCannon.game.kind,"Самострелы");
 assert.ok(trarthanCannon.game.properties.includes("Физический урон: 58–134"));
 assert.match(trarthanCannon.game.icon,/HandCannon\.webp$/u);
-assert.deepEqual(trarthanCannon.game.implicit,["Не может загружать или использовать боеприпасы"]);
-assert.match(styled.points.get("item-changes:084").text,/15–25%.*гранат/u);
+assert.deepEqual(trarthanCannon.game.implicit,["Не может загружать или использовать боеприпасы","(25–35)% увеличение скорости перезарядки умений-гранат"]);
+assert.match(styled.points.get("item-changes:084").text,/25–35\)%.*гранат/u);
 
 assert.equal(styled.points.get("item-changes:074").labels.length,10);
 assert.equal(styled.points.get("item-changes:075").labels.length,6);

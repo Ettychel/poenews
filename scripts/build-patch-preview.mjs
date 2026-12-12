@@ -2,9 +2,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {foldDecember10Addendum} from "./fold-december-10-addendum.mjs";
+import {foldDecember11Addendum} from "./fold-december-11-addendum.mjs";
 import { execFileSync } from "node:child_process";
 
-const [input = ".git/patch-683-latest.json", out = "public/patch-data.local.json", addendumInput = ".git/patch-683-dec10.json"] = process.argv.slice(2);
+const [input = ".git/patch-683-latest.json", out = "public/patch-data.local.json", addendumInput = ".git/patch-683-dec10.json", launchInput = ".git/patch-683-dec11.json"] = process.argv.slice(2);
 const post = JSON.parse(fs.readFileSync(input, "utf8"));
 const source = post.data;
 if (source?.author?.staff !== true || !source.title.includes("1.0.0") || source.content?.type !== "doc") {
@@ -95,6 +96,11 @@ if (fs.existsSync(addendumInput)) {
   const addendum=JSON.parse(fs.readFileSync(addendumInput,"utf8")).data;
   if (!addendum?.author?.staff || addendum.id !== source.id) throw Error("Invalid GGG addendum source");
   foldDecember10Addendum(addendum,{sections,patch,entities},textOf);
+}
+if (fs.existsSync(launchInput)) {
+  const launch = JSON.parse(fs.readFileSync(launchInput,"utf8")).data;
+  if (!launch?.author?.staff || launch.id !== source.id) throw Error("Invalid GGG launch addendum source");
+  foldDecember11Addendum(launch,{sections,patch,entities},textOf);
 }
 const anchors = new Set(sections.map(s=>s.id));
 if(new Set(patch.map(p=>p.id)).size!==patch.length || patch.some(p=>!anchors.has(p.anchor)||!p.text)) throw Error("Invalid patch ledger");

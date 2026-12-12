@@ -56,7 +56,14 @@ const all=groupPatchRows(model.rows,"all",model)
 assert.equal(all.length,model.rows.length);
 assert.equal(new Set(all.map(row=>row.id)).size,all.length);
 for(const [parent,children] of model.children){
-  const [note]=groupPatchNotes([model.points.get(parent)],model);
+  const find=(nodes)=>{
+    for (const node of nodes) {
+      if (node.row.id===parent) return node;
+      const match=find(node.children);
+      if (match) return match;
+    }
+  };
+  const note=find(groupPatchNotes([model.points.get(parent),...children],model));
   assert.deepEqual(note.children.map(x=>x.row.id),children.map(x=>x.id),parent);
 }
 console.log(model.children.size+" official note families preserve their original bullet ids and order.");
@@ -398,7 +405,7 @@ console.log("Conquerors league and its new mechanics are not classified as gener
 
 
 const balance=model.rows.filter(row=>row.category==="s12"&&/^Rebalanced Unique Item:/i.test(row.raw));
-assert.equal(balance.length,65);
+assert.equal(balance.length,67);
 for(const row of balance){
   const card=model.termFor(row.name);
   assert.equal(card.balanceRoot.id,row.id);
@@ -427,7 +434,7 @@ assert.equal(killjoy.kind,"Обмотки с пряжками");
 assert.equal(killjoy.previousProperties["Требуется: Уровень 45, 32 Ловк., 32 Инт."],"Уровень 16, 13 Ловк., 13 Инт.");
 assert.ok(model.termFor("Перстень ледяного клыка").game.current.previousMods);
 assert.ok(model.termFor("Брюхо Зверя").game.current.newMods.length);
-console.log("All 65 unique balance families have an integrated card or an in-card scoped comparison.");
+console.log("All 67 unique balance families have an integrated card or an in-card scoped comparison.");
 
 for(const [n,title,slug] of [[255,"Разбивающая злоба","Shattering_Spite"],[257,"Преломляющее зеркало","Mirror_of_Refraction"],[265,"Стрелы крещендо","Crescendo_Arrows"],[266,"Алмазные стрелы","Diamond_Arrows"],[283,"Дух кабана","Spirit_Of_The_Boar"],[297,"Расплавленное сокрушение","Molten_Crash"],[325,"Реквием","Requiem"],[329,"Петляющие снаряды","Coiling_Bolts"],[343,"Парящая полночь","Soaring_Midnight"],[344,"На крыльях ночи","Soaring_Midnight"],[351,"Взрывной ритм","Explosive_Rhythm"],[354,"Культивирующая сфера ваал","Vaal_Cultivation_Orb"],[359,"Доблесть","Valour"],[368,"Ритуал восстановления","Rite_of_Restoration"],[371,"Звёздный вердикт","The_Stars_Answer"],[385,"Ворон тумана","Mist_Raven"],[393,"Праведное нисхождение","Righteous_Descent"],[402,"Его гиблое явление","His_Foul_Emergence"],[403,"Его мрачный приказ","His_Grave_Command"],[407,"Звёздный прорыв","Starborn_Onslaught"]]){
   const row=point(n);

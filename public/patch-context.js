@@ -98,12 +98,16 @@ function gameRemovedStat(text,game){
   row.append(makePatchNode("span","Удалено: ","sr"),removedText);
   return row;
 }
-function gameStats(section,game,linkMod){
+function gameStats(section,game,linkMod,qualityTitle){
   const block=makePatchNode("div",null,"p-game-stats");
   for(const lines of [section.mods,section.quality]){
     const removed=lines===section.mods?section.removedMods??[]:section.removedQuality??[];
     if(!lines?.length&&!removed.length)continue;
-    if(lines===section.quality)block.append(makePatchNode("p","Дополнительные эффекты от качества","p-game-quality"));
+    if(lines===section.quality){
+      const label=makePatchNode("p",null,"p-game-quality");
+      label.append(qualityTitle&&linkMod?linkMod(qualityTitle):qualityTitle??"Дополнительные эффекты от качества");
+      block.append(label);
+    }
     const list=makePatchNode("ul");
     const appendRemoved=mod=>list.append(gameRemovedStat(mod.text,game));
     for(const mod of removed)if(mod.after===null)appendRemoved(mod);
@@ -191,6 +195,9 @@ function gameCardNode(game,linkGrant,linkMod,linkDescription){
     block.append(title);
     gameCardDetails(block,variant,game,linkGrant,linkMod,linkDescription);
     box.append(block);
+  }
+  for(const {title,effects,previousEffects} of game.qualityBonuses??[]){
+    box.append(gameStats({quality:effects,previousQuality:previousEffects},game,linkMod,title));
   }
   return box;
 }
