@@ -1,0 +1,68 @@
+.drops-main { padding: clamp(24px, 5vw, 64px) 0 42px; }
+.drops-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 60px);
+  margin-bottom: clamp(32px, 7vw, 68px);
+}
+.drops-hero h1 {
+  font-size: clamp(48px, 8vw, 90px);
+  line-height: 1;
+  letter-spacing: -.05em;
+  margin: 8px 0 12px;
+}
+.drops-lede { color: var(--muted); font-size: clamp(16px, 2vw, 20px); max-width: 39ch; }
+.drops-art { margin: 0; }
+.drops-art img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.drops-art figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.drops-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.drops-action {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 14px;
+  text-decoration: none;
+}
+.drops-action:first-child { color: var(--gold); border-color: #795c37; background: #291f14; }
+.drops-action:hover { border-color: var(--gold); }
+.drops-main h2 { font-size: clamp(27px, 4vw, 40px); margin: 0; }
+.drops-section-head { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; margin-bottom: 14px; }
+.drops-section-head p { color: var(--muted); font-size: 14px; }
+.drops-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.drops-card {
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr;
+  align-content: start;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 2px solid #947747;
+  padding: clamp(15px, 2vw, 22px);
+}
+.drops-card-support { border-top-color: #a68abf; }
+.drops-card-support .eyebrow { color: #d3b7eb; }
+.drops-reward {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+  background: #141210;
+  border: 1px solid var(--line);
+}
+.drops-card h3 { font: 24px/1.18 Georgia, serif; }
+.drops-card p:not(.eyebrow) { font-size: 15px; }
+.drops-window { color: var(--muted); font-variant-numeric: tabular-nums; }
+.drops-guide, .drops-faq { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 20px; }
+.drops-steps { padding-left: 1.4em; margin: 12px 0 0; }
+.drops-steps li + li { margin-top: 8px; }
+.drops-main :is(.drops-steps, .drops-faq) a { color: var(--gold); text-underline-offset: 3px; }
+.drops-faq details { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.drops-faq summary { cursor: pointer; font-weight: 600; }
+.drops-faq details p { color: var(--muted); padding: 6px 0 1px 18px; }
+@media (max-width: 760px) {
+  .drops-hero, .drops-grid { grid-template-columns: minmax(0, 1fr); }
+  .drops-card { grid-template-rows: none; }
+}

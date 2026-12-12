@@ -9,7 +9,7 @@ const patchPayload = [readJson("patch-data.local.json"), editorial, readJson("se
   readJson("patch-card-overrides.json")];
 const inlineJson = (id, value) => '<script type="application/json" id="' + id + '">' +
   JSON.stringify(value).replaceAll("<", "\\u003c") + "</script>";
-const mediaTypes = {svg:"svg+xml", png:"png", webp:"webp"};
+const mediaTypes = {svg:"svg+xml", png:"png", webp:"webp", jpg:"jpeg"};
 const asset = path => {
   const format = path.split(".").at(-1);
   return "data:image/" + mediaTypes[format] + ";base64," + fs.readFileSync("public/" + path).toString("base64");
@@ -56,12 +56,14 @@ const standalonePatch = embedAssets(inlineStyles(read("index.html")))
   .replaceAll('href="./"', 'href="./patch-1.0.html"')
   .replace(/<script src="\.\/patch-route\.js(?:\?v=\d+)?"><\/script>/u, "")
   .replaceAll('href="./summary/"', 'href="./summary.html"')
+  .replaceAll('href="./drops/"', 'href="./drops.html"')
   .replace('<body class="patch-page">', '<body class="patch-page" data-summary-url="./summary.html">')
   .replace("</body>", () => inlineJson("patch-section-assets", localTrees) +
     inlineJson("patch-embedded", patchPayload) + '<script type="module">' + bundle("patch-reader.js") + "</script></body>");
 fs.writeFileSync("patch-1.0.html", standalonePatch);
 
 const standaloneSummaryHtml = read("summary/index.html")
+  .replaceAll('href="../drops/"', 'href="./drops.html"')
   .replaceAll('href="../"', 'href="./patch-1.0.html"')
   .replaceAll('href="./"', 'href="./summary.html"')
   .replace(/(href|src)="\.\.\//gu, '$1="./');
@@ -72,4 +74,14 @@ const standaloneSummary = embedAssets(inlineStyles(standaloneSummaryHtml))
   .replace("</body>", () => inlineJson("summary-links", {summaryLinks:editorial.summaryLinks, sectionTitles:editorial.sectionTitles}) +
     '<script type="module">' + bundle("summary.js") + "</script></body>");
 fs.writeFileSync("summary.html", standaloneSummary);
-console.log("Standalone previews: patch-1.0.html and summary.html");
+const standaloneDropsHtml = read("drops/index.html")
+  .replaceAll('href="../summary/"', 'href="./summary.html"')
+  .replaceAll('href="../"', 'href="./patch-1.0.html"')
+  .replaceAll('href="./"', 'href="./drops.html"')
+  .replace(/(href|src)="\.\.\//gu, '$1="./')
+  .replace(/src="\.\/([a-z0-9-]+\.(?:jpg|webp))"/gu, (_, name) => 'src="' + asset("drops/" + name) + '"');
+const standaloneDrops = embedAssets(inlineStyles(standaloneDropsHtml))
+  .replace('<script defer src="./drops-time.js"></script>', "")
+  .replace("</body>", () => "<script>" + escapeScript(read("drops-time.js")) + "</script></body>");
+fs.writeFileSync("drops.html", standaloneDrops);
+console.log("Standalone previews: patch-1.0.html, summary.html, and drops.html");
