@@ -38,9 +38,9 @@ const sectionClassConfig = {
     title: "Мечи, парирование и стойки",
     intro: "Дуэлянт держит врагов в ближнем бою мечом. Парирование открывает контратаки, а стойки крови и песка меняют действие отдельных умений.",
     highlights: [
-      ["Кровавая контратака", "Bloodied Blade вызывает кровавый взрыв по цели после парирования. С зарядом ярости взрыв срабатывает на всех задетых врагах.", "new-class-the-duelist:010"],
-      ["Вихрь перенимает стихию", "Cyclone движется вместе с персонажем, перенимает эффект стихийной поверхности и выпускает волны или диски из соответствующей стойки.", "new-class-the-duelist:012"],
-      ["Волна и похищение маны", "Arcane Parry заряжается со временем: при полной зарядке успешное парирование выпускает волну и временно даёт оружию похищение маны.", "new-class-the-duelist:007"],
+      ["Кровавая контратака", "Окровавленный клинок вызывает кровавый взрыв по цели после парирования. С зарядом ярости взрыв срабатывает на всех задетых врагах.", "new-class-the-duelist:010"],
+      ["Вихрь перенимает стихию", "Вихрь движется вместе с персонажем, перенимает эффект стихийной поверхности и выпускает волны или диски из соответствующей стойки.", "new-class-the-duelist:012"],
+      ["Волна и похищение маны", "Колдовское парирование заряжается со временем: при полной зарядке успешное парирование выпускает волну и временно даёт оружию похищение маны.", "new-class-the-duelist:007"],
     ],
     trees: ["knight", "master"],
   },
@@ -49,9 +49,9 @@ const sectionClassConfig = {
     title: "Кинжалы, ловушки и скрытность",
     intro: "Тень может действовать через засаду, ловушки или призванные тени. Некоторые умения отдельно меняются при применении из скрытности.",
     highlights: [
-      ["Подрыв всей цепочки", "Detonate подрывает ловушки в порядке установки. Если использовать из скрытности, каждый подрыв считается атакой из засады.", "new-class-the-shadow:014"],
-      ["Отход в скрытность", "Shroud даёт рывок и оставляет на старом месте тень, которая наносит урон и ослепляет врагов.", "new-class-the-shadow:030"],
-      ["Извлечение пронзаний", "Blade Vortex извлекает пронзания из целей и превращает их во вращающиеся клинки. Созданные клинки продолжают вращаться после окончания поддержания.", "new-class-the-shadow:008"],
+      ["Подрыв всей цепочки", "Детонация подрывает ловушки в порядке установки. Если использовать из скрытности, каждый подрыв считается атакой из засады.", "new-class-the-shadow:014"],
+      ["Отход в скрытность", "Покров даёт рывок и оставляет на старом месте тень, которая наносит урон и ослепляет врагов.", "new-class-the-shadow:030"],
+      ["Извлечение проколов", "Вихрь клинков извлекает проколы из целей и превращает их во вращающиеся клинки. Созданные клинки продолжают вращаться после окончания поддержания.", "new-class-the-shadow:008"],
     ],
     trees: ["assassin", "infiltrator"],
   },
@@ -80,7 +80,7 @@ export const sectionHighlights = [
 
 const sectionTreeSpec = {
   knight: {
-    name: "The Knight",
+    name: "Рыцарь",
     row: "new-class-the-duelist:003",
     images: [["Knight1_RU","https://web.poecdn.com/public/news/2026-12-08/Knight1.png"],["Knight2_RU","https://web.poecdn.com/public/news/2026-12-08/Knight2.png"]],
     nodes: [
@@ -94,13 +94,13 @@ const sectionTreeSpec = {
     ],
   },
   master: {
-    name: "The Master at Arms",
+    name: "Мастер оружия",
     row: "new-class-the-duelist:004",
     images: [["Master1_RU","https://web.poecdn.com/public/news/2026-12-10/Master1.png"],["Master2_RU","https://web.poecdn.com/public/news/2026-12-10/Master2.png"],["Master3_RU","https://web.poecdn.com/public/news/2026-12-10/Master3.png"],["Master4_RU","https://web.poecdn.com/public/news/2026-12-10/Master4.png"],["Master5_RU","https://web.poecdn.com/public/news/2026-12-10/Master5.png"]],
     nodes: [],
   },
   assassin: {
-    name: "The Assassin",
+    name: "Убийца",
     row: "new-class-the-shadow:003",
     images: [["Assassin1_RU","https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part1.png"],["Assassin2_RU","https://web.poecdn.com/public/news/2026-12-08/Assassin_Tree_Part2.png"]],
     nodes: [
@@ -116,7 +116,7 @@ const sectionTreeSpec = {
     ],
   },
   infiltrator: {
-    name: "The Infiltrator",
+    name: "Лазутчик",
     row: "new-class-the-shadow:004",
     images: [["Infiltrator1_RU","https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part1.png"],["Infiltrator2_RU","https://web.poecdn.com/public/news/2026-12-08/Infiltrator_Part2.png"]],
     nodes: [

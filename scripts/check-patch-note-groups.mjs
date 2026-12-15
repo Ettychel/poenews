@@ -200,7 +200,7 @@ assert.ok(!apron.game.current.mods.some(mod=>mod.includes("131%")||mod.includes(
 const separateReworks=["Pledge of Absolution","Keelhaul"];
 const keelhaul=model.termFor("Keelhaul").game.current;
 assert.deepEqual(keelhaul.implicit,[
-  "Дарует умение: Geyser 19-го уровня","Имеет (1–3) ячейки для оберегов",
+  "Дарует умение: Гейзер 19-го уровня","Имеет (1–3) ячейки для оберегов",
   "38% увеличение восстановления маны от флаконов",
 ]);
 assert.ok(keelhaul.implicit.every(line=>!keelhaul.mods.includes(line)));
@@ -295,7 +295,7 @@ assert.deepEqual(icetomb.current.previousProperties,{
 });
 const idleHands=model.termFor("Idle Hands");
 assert.equal(idleHands.type,"Уникальный предмет");
-assert.match(point(142).text,/^Даёт умение Idle Hands:/u);
+assert.match(point(142).text,/^Дарует умение Праздные руки:/u);
 assert.ok(point(142).plainTerms.includes("Idle Hands"));
 assert.ok(idleHands.game.current.newGrantedSkills.includes("Дарует умение Idle Hands"));
 assert.equal(model.tokens("Idle Hands",id(142),true)[0].id,idleHands.id);
@@ -371,7 +371,7 @@ assert.ok(frostflame.game.variants[1].mods.some(line=>line.includes("кажды�
 const itemIncinerate=model.termFor("Candlemaker’s Incinerate");
 assert.notEqual(itemIncinerate,model.termFor("Испепеление"));
 assert.ok(itemIncinerate.game.description.includes("Восприимчивость"));
-for(const [row,card,name] of [[102,frostflame,"Frostflame"],[113,itemIncinerate,"Candlemaker’s Incinerate"]]){
+for(const [row,card,name] of [[102,frostflame,"Морозное пламя"],[113,itemIncinerate,"Испепеление свечедела"]]){
   const mentions=model.tokens(point(row).text,id(row)).filter(term=>term.id===card.id);
   assert.deepEqual(mentions.map(term=>term.text),[name]);
 }
@@ -458,9 +458,14 @@ assert.ok(!model.termFor("Fury of the King").game.current.implicit.join(" ").inc
 const rathpith=model.termFor("Rathpith Globe").game.current;
 assert.ok(rathpith.variants[0].mods.some(t=>t.includes("7% вашего максимума здоровья")));
 assert.ok(rathpith.variants.filter(v=>v.modifierKind==="cultivated").flatMap(v=>v.removedMods??[]).every(m=>m.text.includes("максимума маны")));
-for(const [n,terms] of [[412,["Извечные","Солипсист","Непревзойдённость"]],[413,["Стая Ворона"]],[414,["Чёрный герб"]],[415,["The Sands of Time","Sand Blink"]],[416,["Осколок Лоратты","Некротическое отравление"]],[417,["Крик борьбы"]],[418,["Светлая скорбь","Рунномастерский вышитый капюшон"]]]){
+for(const [n,terms] of [[412,["Извечные","Солипсист","Непревзойдённость"]],[413,["Стая Ворона"]],[414,["Чёрный герб"]],[415,["Шёлковые пески","Песчаный скачок"]],[416,["Осколок Лоратты","Некротическое отравление"]],[417,["Крик борьбы"]],[418,["Светлая скорбь","Рунномастерский вышитый капюшон"]]]){
   const row=point(n);
   const mentions=model.tokens(row.text,row.id).map(t=>model.termCards.get(t.id)?.title);
   for(const name of terms)assert.ok(mentions.includes(name),row.id+" "+name);
 }
 console.log("Localized unique-item terms, nested grants, and cultivated scopes verified.");
+
+assert.equal(model.termFor("Пески времени").game.kind,"Скипетр времени");
+assert.equal(model.termFor("Шёлковые пески").game.url,"https://poe2db.tw/ru/Sands_of_Silk");
+assert.equal(model.termFor("Песчаный скачок").game.url,"https://poe2db.tw/ru/Sand_Blink");
+assert.notEqual(model.termFor("Реквием").id,model.termFor("Requiem").id);

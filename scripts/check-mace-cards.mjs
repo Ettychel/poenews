@@ -13,7 +13,7 @@ for (const [kind, numbers] of Object.entries(expectedKinds)) {
   assert.deepEqual(model.search("",kind).filter(note=>note.anchor==="mace-skill-changes").map(note=>note.id),
     rows.filter(note=>note.kind===kind).map(note=>note.id));
 }
-assert.deepEqual(rows.filter(note => /[a-z]/i.test(note.name + note.text)).map(note => note.id), ["mace-skill-changes:007"]);
+assert.deepEqual(rows.filter(note => /[a-z]/i.test(note.name + note.text)).map(note => note.id), []);
 const wave = model.termFor("Sunder").game.variants.find(part => part.title === "Волна");
 assert.ok(Object.entries(wave.previousMods).some(([now,old]) => now.includes("25%") && old === "20%"));
 assert.ok(Object.entries(wave.previousMods).some(([now,old]) => now.includes("наследует её") && old.includes("6 сек.")));
@@ -41,7 +41,7 @@ for (const [i, name] of names.entries()) {
   assert.ok(card.related.includes(row(n).id), name);
 }
 for (const [n, text, name] of [[5, "заряд выносливости", "Заряд выносливости"],
-  [6, "Вздыбленную землю", "Вздыбленная земля"], [7, "Earthen Pillars", "Разлом земли"],
+  [6, "Вздыбленную землю", "Вздыбленная земля"], [7, "земляные столпы", "Разлом земли"],
   [7, "Вулканического разлома", "Вулканический разлом"], [10, "Сожжение", "Клич преисподней"], [12, "поджог", "Поджог"], [12, "разрушает броню", "Разрушение брони"]]) {
   assert.equal(tokens(n, row(n).text).find(([s]) => s === text)?.[1].title, name);
 }
@@ -70,7 +70,7 @@ assert.ok(!earthshatter.changedDescription);
 assert.match(earthshatter.description, /Боевой клич/u);
 assert.deepEqual(earthshatter.newMods, ["При атаке герой делает шаг вперёд"]);
 const pillars = variant(earthshatter, "Мощный удар");
-assert.equal(pillars.previousMods["Название столбов: Earthen Pillars"], "Шипы");
+assert.equal(pillars.previousMods["Название: Земляные столпы"], "Шипы");
 assert.equal(pillars.previousMods["Длительность столбов: 8 сек."], "6 сек.");
 assert.equal(pillars.previousMods["Лимит столбов: (6–9) на 7–20-м уровнях камня"], "6 на всех уровнях");
 assert.ok(game("Hammer of the Gods").mods.includes("Длительность Молотопада: 2,5 сек."));

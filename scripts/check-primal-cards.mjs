@@ -118,7 +118,7 @@ for (const model of models) {
     assert.ok(tokens(rows[i].text, rows[i].id).some(card => card.en === "Power Charge"));
   }
   assert.deepEqual(tokens(rows[6].text, rows[6].id).map(card => card.en), ["Power Charge"]);
-  assert.match(rows[6].text, /При использовании усиленного варианта умения/u);
+  assert.match(rows[6].text, /Во время использования улучшенного варианта умения/u);
   assert.deepEqual(Object.values(game("Flame Breath").previousProperties), ["10 сек.", "40%"]);
   assert.deepEqual(Object.values(game("Rolling Magma").previousProperties), ["80% от базовой", "70%"]);
   assert.ok(!game("Rolling Magma").properties.some(line => line.includes("85% от базовой")));

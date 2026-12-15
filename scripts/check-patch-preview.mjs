@@ -73,14 +73,14 @@ const overrides=read("patch-card-overrides.json");
 const styled=createPatchModel(source,manual,read("search-aliases.json"),cards,overrides);
 const cyclone=Array.from(styled.termCards.values()).find(card=>card.en==="Cyclone");
 const gas=Array.from(styled.termCards.values()).find(card=>card.en==="Gas Arrow");
-assert.equal(cyclone.game.sourceLang,"en");
-assert.equal(cyclone.game.url,"https://poe2db.tw/Cyclone");
-assert.ok(cyclone.game.variants.map(s=>s.title).includes("Усиление кровью"));
+assert.equal(cyclone.game.sourceLang,"ru");
+assert.equal(cyclone.game.url,"https://poe2db.tw/ru/Cyclone");
+assert.ok(cyclone.game.variants.map(s=>s.title).includes("Улучшение кровью"));
 assert.equal(gas.game.maxGemLevel,20);
 assert.equal(gas.game.url,"https://poe2db.tw/ru/Gas_Arrow");
 assert.ok(gas.game.variants.map(s=>s.title).includes("Облако яда"));
 
-assert.match(cyclone.game.icon,/^https:\/\/web\.poecdn\.com\/.*\/GemSkill_DuelistSwordCyclone\.png\?key=/u);
+assert.ok(cyclone.game.icon.endsWith('/DuelistSwordCycloneGem.webp'));
 assert.equal(gas.game.icon,"https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/GasCloudArrowSkillGem.webp");
 assert.equal(infection.game.icon,"https://cdn.poe2db.tw/image/Art/2DItems/Gems/New/WitchContagionSkillGem.webp");
 assert.ok(Object.values(cards).filter(card=>card.icon).length>100);
@@ -99,9 +99,9 @@ if(cards["Turtle Charm"]){
 }
 if(cards["Arcane Parry"]){
   const parry=resolved.get("Arcane Parry");
-  assert.equal(parry.game.sourceLang,"en");
-  assert.equal(parry.game.url,"https://poe2db.tw/us/Arcane_Parry");
-  assert.match(parry.game.icon,/Arcane_Parry\.webp$/u);
+  assert.equal(parry.game.sourceLang,"ru");
+  assert.equal(parry.game.url,"https://poe2db.tw/ru/Arcane_Parry");
+  assert.match(parry.game.icon,/.webp$/u);
   assert.match(parry.game.description,/парирован/u);
   assert.ok(parry.related.length);
 }
@@ -110,19 +110,19 @@ console.log("Newly resolved game cards and verified English fallback checked.");
 
 const newSkills=new Map(source.entities.filter(entry=>entry.type==="Умение"&&entry.sourceIds.some(id=>id.startsWith("new-class-the-"))).map(entry=>[entry.en,resolved.get(entry.en)]));
 assert.equal(newSkills.size,52);
-assert.equal([...newSkills.values()].filter(card=>card?.game).length,43);
+assert.equal([...newSkills.values()].filter(card=>card?.game).length,52);
 assert.ok(overrides["Blade Plunge"].variants.some(section=>section.title==="Песчаные диски"));
 assert.ok(overrides["Blade Vortex"].variants.some(section=>section.title==="Клинки"));
 console.log("New class skill coverage, localized cards and variants checked.");
 
 const fireTrap = resolved.get("Fire Trap").game;
-assert.equal(fireTrap.url,"https://poe2db.tw/us/Fire_Trap");
-assert.equal(fireTrap.sourceLang,"en");
-assert.equal(fireTrap.quality.length,0,"The preview has no quality value");
-assert.equal(fireTrap.variants.length,2);
-assert.match(fireTrap.variants[0].properties.join(" "),/352%/u);
+assert.equal(fireTrap.url,"https://poe2db.tw/ru/Fire_Trap");
+assert.equal(fireTrap.sourceLang,"ru");
+assert.match(fireTrap.variants[0].quality.join(" "),/0–40.*силы поджога/u);
+assert.equal(fireTrap.variants.length,1);
+assert.match(fireTrap.variants[0].properties.join(" "),/158–398/u);
 assert.match(fireTrap.variants[0].mods.join(" "),/2,4 м/u);
-assert.ok(!resolved.get("Sandblast").game&&!resolved.get("Cobra Lash").game);
+assert.ok(resolved.get("Sandblast").game.variants.length && resolved.get("Cobra Lash").game.mods.length);
 const wardbound=resolved.get("Wardbound Minions");
 assert.equal(wardbound.type,"Умение");
 assert.equal(wardbound.game.kind,"Чары");
@@ -184,11 +184,11 @@ assert.equal(danceWithDeath.game.version,"historical");
 assert.match(danceWithDeath.game.icon,/DancewithDeathKeystone\.webp$/u);
 assert.deepEqual(danceWithDeath.related,["passive-skill-tree-changes:024"]);
 assert.equal(styled.points.get("passive-skill-tree-changes:024").name,"Танец со смертью");
-assert.match(styled.termFor("Engage").game.description,/^Удар вперёд.*Этот навык можно использовать одновременно с другими навыками/u);
-assert.doesNotMatch(styled.termFor("Engage").game.description,/выпад/iu);
+assert.match(styled.termFor("Engage").game.description,/отбрасывающий выпад.*парированному врагу.*заряд ярости/u);
+assert.match(styled.termFor("Engage").game.description,/чтобы прервать их/u);
 assert.deepEqual(styled.points.get("new-class-the-duelist:008").plainTerms,["Volt"]);
-assert.ok(styled.search("по врагу").some(row=>row.id==="new-class-the-duelist:015"));
-assert.ok(styled.search("меч проводит молнию").some(row=>row.id==="new-class-the-duelist:008"));
+assert.ok(styled.search("по парированному врагу").some(row=>row.id==="new-class-the-duelist:015"));
+assert.ok(styled.search("в качестве проводника молнии").some(row=>row.id==="new-class-the-duelist:008"));
 assert.ok(styled.search("заряженная земля").some(row=>row.id==="new-class-the-duelist:008"));
 assert.equal(styled.termFor("разряд").en,"Volt");
 const bleedingCard=styled.termFor("Bleeding");

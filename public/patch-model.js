@@ -279,9 +279,10 @@ export function createPatchModel(payload, editorial, aliasData, gameCatalog={}, 
   for(const [rowId,aliases] of Object.entries(editorial.rowCardAliases??{})){
     const scoped=contextualTerms.get(rowId)??new Map();
     for(const [label,target] of Object.entries(aliases)){
-      const id=dictionary.get(foldPatch(target));
+      const alias=typeof target==="string"?{target}:target;
+      const id=dictionary.get(foldPatch(alias.target));
       if(!id)continue;
-      scoped.set(foldPatch(label),{id,bodyOnly:true});
+      scoped.set(foldPatch(label),{id,bodyOnly:!alias.heading});
     }
     contextualTerms.set(rowId,scoped);
   }

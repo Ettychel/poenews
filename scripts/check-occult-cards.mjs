@@ -17,7 +17,7 @@ for (const [kind, numbers] of Object.entries(expectedKinds)) {
     rows.filter(note=>note.kind===kind).map(note=>note.id));
 }
 assert.deepEqual(rows.filter(note => /[a-z]/i.test(note.name + note.text)).map(note => note.id),
-  [1,3,4].map(n => rows[n-1].id));
+  []);
 for (const n of [2,7,9,10,11,13,15,16,17,18]) assert.ok(rows[n-1].delta.length, rows[n-1].id);
 const row = n => rows[n - 1];
 function tokens(n, text, heading = false) {
@@ -28,7 +28,7 @@ function game(en) { return model.termFor(en).game; }
 function variant(card, name) { return card.variants.find(part => part.title === name); }
 
 assert.deepEqual(tokens(1, row(1).name, true), []);
-const names = ["Похищение сущности","Soul Extraction","Soul Rend","Поимка призрака","Подношение костей",
+const names = ["Похищение сущности","Извлечение души","Разрыв души","Поимка призрака","Подношение костей",
   "Подношение костей","Инфекция","Слабость","Тёмное чучело","Взрыв порчи","Нечестивый ритуал","Прожорливый рой",
   "Скелет-поджигатель","Скелет-громила","Скелет-маг льда","Скелет-снайпер","Беззащитность"];
 const checked = new Set();
@@ -38,7 +38,7 @@ for (const [i, name] of names.entries()) {
   assert.equal(cards.length, 1, row(n).id);
   const [[,card]] = cards;
   assert.equal(card.title, name);
-  assert.equal(card.game.version, [3,4].includes(n) ? "1.0" : "1.0-delta");
+  assert.equal(card.game.version, [3,4].includes(n) ? "catalog" : "1.0-delta");
   assert.ok(card.game.description && card.related.includes(row(n).id), name);
   if (n !== 4) assert.ok(card.game.icon && card.game.url, name);
   if (![3,4].includes(n)) {
@@ -48,15 +48,15 @@ for (const [i, name] of names.entries()) {
   checked.add(card.id);
 }
 assert.equal(checked.size, 16);
-const aliases = [[1,"Похищения сущности","Похищение сущности"],[1,"Soul Extraction","Soul Extraction"],
+const aliases = [[1,"Похищения сущности","Похищение сущности"],[1,"Извлечение души","Извлечение души"],
   [1,"Разлагающая порча","Разлагающая порча"],[3,"Разложение","Разложение"],[4,"Раздирающий посох","Раздирающий посох"],
   [8,"Разложения","Разложение"],[12,"Разложения","Разложение"],[14,"Взрывная погибель","Скелет-поджигатель"],
   [14,"детонаторами","Детонатор"],[15,"Сокрушающий рёв","Скелет-громила"],[16,"Ледяная броня","Скелет-маг льда"],
   [17,"Газовая стрела","Скелет-снайпер"]];
 for (const [n, text, title] of aliases) assert.equal(tokens(n, row(n).text).find(([s]) => s === text)?.[1].title, title);
 assert.equal(model.termFor("Gas Arrow").title, "Газовая стрела");
-assert.equal(game("Soul Rend").kind, "Умение от предмета");
-assert.ok(!game("Soul Rend").icon && !game("Soul Rend").properties);
+assert.equal(game("Soul Rend").kind, "Чары");
+assert.match(game("Soul Rend").url,/\/ru\/Soulrend$/u); assert.ok(game("Soul Rend").variants.some(v=>v.title==="Постепенный урон"));
 assert.equal(game("Rending Staff").name, "Раздирающий посох");
 assert.ok(game("Soul Extraction").description.includes("увеличенный урон"));
 assert.equal(row(6).kind, "buff");

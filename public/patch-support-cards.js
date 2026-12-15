@@ -55,7 +55,7 @@ export function applySupportCardChanges(model, updates) {
     for (const alias of [title, ...patch.aliases ?? []]) {
       const key = fold(alias);
       const existing = termCards.get(dictionary.get(key));
-      if (!existing || existing.id === card.id || (existing.en === title && !existing.game && !existing.effect)) {
+      if (!existing || existing.id === card.id || (fold(existing.en) === key && existing.type?.startsWith("Камень поддержки") && !existing.game && !existing.effect)) {
         dictionary.set(key, card.id);
       } else {
         for (const id of ids) {

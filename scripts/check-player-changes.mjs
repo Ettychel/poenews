@@ -38,7 +38,7 @@ for (const file of ["patch-data", "patch-data.local"]) {
   assert.deepEqual(model.termFor("Necrotic Poison").game.descriptionCardLinks,["Gaseous Poison"]);
   assert.equal(model.termFor("Marohi Erqi").title,"Марохи Эрки");
   assert.equal(model.termFor("Decimating Strike").title,"Истребляющий удар");
-  assert.match(model.termFor("Marohi Erqi").game.previousMods["Opening Blows накладывают сильное оглушение на врагов"],/полным здоровьем/);
+  assert.match(model.termFor("Marohi Erqi").game.previousMods["Открывающие удары накладывают сильное оглушение на врагов"],/полным здоровьем/);
   assert.equal(model.termFor("Dreadfist").game.removedMods.length,1);
   assert.ok(row("004").delta.length && row("007").delta.length && row("029").delta.length);
   const primate = model.termFor(row("036").name).game;

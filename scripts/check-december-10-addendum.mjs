@@ -9,9 +9,9 @@ const ids=Object.entries(groups).flatMap(([s,nums])=>nums.map(n=>s+':'+String(n)
 assert.equal(ids.length,26);
 for(const id of ids)assert.equal(model.points.get(id)?.lang,'ru',id);
 for(const [id,parent] of [[421,420],[422,420],[424,423],[426,425],[427,425]])assert.equal(model.points.get('unique-items:'+id).parent,'unique-items:'+parent);
-for(const [old,title,id] of [["Domhan's Despair","Silver Wolves Heirloom","016"],["Iter Exilium","Echo of Kalandra","031"]]){
+for(const [old,title,id,localized] of [["Domhan's Despair","Silver Wolves Heirloom","016","Наследство Серебряных Волков"],["Iter Exilium","Echo of Kalandra","031","Эхо Каландры"]]){
  assert.equal(model.termFor(old).id,model.termFor(title).id);
- assert.equal(model.points.get("unique-items:"+id).name,title);
+ assert.equal(model.points.get("unique-items:"+id).name,localized);
 }
 assert.ok(model.search('Festering Wounds').some(r=>r.id==='player-changes:022'));
 assert.match(model.points.get('player-changes:022').text,/20% запасённого урона/);
@@ -39,10 +39,10 @@ const game=en=>model.termFor(en).game;
 const ako=game("Ako's Answer");
 assert.equal(ako.kind,"Барьерный боевой посох");
 assert.equal(ako.mods.length,7);
-assert.ok(ako.implicit.includes("+15% к шансу блока"));
-assert.ok(ako.properties.includes("Физический урон: 92-154"));
-assert.ok(game("The Fallen Formation").mods.some(s=>s.includes("22%")&&s.includes("уклонения")));
-assert.equal(game("Enduring Legacy").variants[0].mods.length,2);
+assert.ok(ako.implicit.includes("+(12–18)% к шансу блока"));
+assert.ok(ako.properties.includes("Физический урон: (102–124) — (171–208)"));
+assert.ok(game("The Fallen Formation").mods.some(s=>s.includes("(2–4)%")&&s.includes("регенерируют ману")));
+assert.match(game("Enduring Legacy").variants[0].mods[0],/60 духа/);
 assert.ok(game("Redblade Banner").mods.some(s=>s.includes("двойной уровень угрозы")));
 assert.match(game("Redblade Ferocity").description,/нельзя обновить/);
 assert.ok(game("Fairgraves' Curse").implicit.some(s=>s.includes("Фантомная стрела")));

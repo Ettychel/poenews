@@ -66,17 +66,17 @@ assert.equal(model.termFor("Necrotic Poison").game.source,"official-patch");
 assert.equal(model.termFor("Necrotic Poison").game.icon,undefined);
 assert.equal(model.termFor("Decay").title,"Разложение");
 assert.equal(model.termFor("Разложения").id,model.termFor("Decay").id);
-assert.equal(model.points.get("support-gem-changes:029").name,"Decay");
-const ancestralAdvantage=titleCard("support-gem-changes:016","Ancestral Advantage");
-assert.equal(ancestralAdvantage.game.url,"https://poe2db.tw/us/Ancestral_Advantage");
+assert.equal(model.points.get("support-gem-changes:029").name,"Тлен");
+const ancestralAdvantage=titleCard("support-gem-changes:016","Преимущество предков");
+assert.equal(ancestralAdvantage.game.url,"https://poe2db.tw/ru/Ancestral_Advantage");
 assert.equal(ancestralAdvantage.game.kind,"Камень поддержки");
-assert.ok(ancestralAdvantage.game.properties.includes("Требования камня поддержки: +5 силы"));
-assert.match(ancestralAdvantage.game.description,/поглощать эффект парирования/u);
-assert.match(ancestralAdvantage.game.mods[0],/удар или удар по земле.*не чаще одного раза в 2 секунды/u);
+assert.ok(ancestralAdvantage.game.properties.includes("Требования камней поддержки: +5 Сила"));
+assert.match(ancestralAdvantage.game.description,/поглощать отрицательный эффект парирования/u);
+assert.match(ancestralAdvantage.game.mods[0],/ударов или мощных ударов.*каждые 2 сек/u);
 const previewSupports = [
-  ["033", "Durability II", "Durability_II", /ещё 3 попадания/u],
-  ["042", "Galvanising Blades I", "Galvanising_Blades", /на 3% больше урона/u],
-  ["051", "Impaling Blade III", "Impaling_Blade_III", /Прокалывает 5 раз/u],
+  ["033", "Прочность II", "Durability_II", /\+3 раз/u],
+  ["042", "Побуждающие клинки I", "Galvanising_Blades_I", /на 3% больше урона/u],
+  ["051", "Прокалывающий клинок III", "Impaling_Blade_III", /Прокол.*3 раз/u],
 ];
 for (const [ordinal, name, slug, mod] of previewSupports) {
   const id = "support-gem-changes:" + ordinal;
@@ -84,14 +84,14 @@ for (const [ordinal, name, slug, mod] of previewSupports) {
   const card = titleCard(id, name);
   assert.equal(row.name, name);
   assert.equal(card.game.kind, "Камень поддержки");
-  assert.equal(card.game.url, "https://poe2db.tw/us/" + slug);
-  assert.equal(card.game.sourceLang, "en");
-  assert.match(card.game.mods.join(" "), mod);
+  assert.equal(card.game.url, "https://poe2db.tw/ru/" + slug);
+  assert.equal(card.game.sourceLang, "ru");
+  assert.match([...card.game.mods,...card.game.variants.flatMap(v=>v.mods)].join(" "), mod);
   assert.ok(getPatchRowLead(row, model));
 }
-assert.ok(!model.termFor("Galvanising Blades II").game, "Do not reuse the tier I card for tier II");
-assert.ok(!model.termFor("Impaling Blade I").game, "Do not substitute another tier or Rending Blade");
-const remnantSupport=titleCard("support-gem-changes:013","Abundant Remnants I");
+assert.match(model.termFor("Galvanising Blades II").game.mods.join(" "),/на 4% больше урона/u);
+assert.doesNotMatch(model.termFor("Impaling Blade I").game.variants[0].mods.join(" "),/накладывает Прокол/u);
+const remnantSupport=titleCard("support-gem-changes:013","Изобильные сгустки I");
 assert.ok(remnantSupport.game.properties.includes("Сгусток"));
 assert.match(remnantSupport.game.mods[0],/25%.*дополнительный сгусток/u);
 assert.doesNotMatch(remnantSupport.game.description,/остат/u);
@@ -101,12 +101,12 @@ for(const ordinal of verifiedNewSupports) {
   const row=model.points.get(id);
   const card=titleCard(id,row.name);
   assert.equal(card?.type,"Камень поддержки",id);
-  assert.ok(card.game?.description && card.game.mods?.length,id);
-  assert.match(card.game.url,/^https:\/\/poe2db\.tw\/us\//u);
+  assert.ok(card.game?.description && (card.game.mods?.length||card.game.variants?.some(v=>v.mods?.length)),id);
+  assert.match(card.game.url,/^https:\/\/poe2db\.tw\/ru\//u);
 }
 const occultIntro=model.points.get("occult-skill-changes:001");
 assert.deepEqual(targets(occultIntro.text,occultIntro.id).map(card=>card.en),["Essence Drain","Soul Extraction","Decaying Hex"]);
-assert.match(occultIntro.text,/Новое умение Soul Extraction и переработанный камень поддержки Разлагающая порча/u);
+assert.match(occultIntro.text,/Новое умение Извлечение души и переработанный камень поддержки Разлагающая порча/u);
 const triggeredRow=model.points.get("skill-changes:020");
 const triggeredList=triggeredRow.text.split("Изменение касается: ")[1];
 assert.doesNotMatch(triggeredList,/[«»]/u);
@@ -158,7 +158,7 @@ assert.equal(iceFragments.game.sources.length,2);
 const [empoweredSparks]=targets("Заряженные искры",triggeredRow.id);
 assert.deepEqual(empoweredSparks.game.descriptionCardLinks,["Charged Sparks","Polar Sparks"]);
 for(const name of empoweredSparks.game.descriptionCardLinks){
-  assert.equal(targets(name,"")[0]?.game.current.name,name);
+  assert.equal(targets(name,"")[0]?.game.current.name,{"Charged Sparks":"Заряженные искры","Polar Sparks":"Полярные искры"}[name]);
 }
 assert.match(empoweredSparks.game.variants[0].title,/до 1\.0/u);
 assert.ok(empoweredSparks.game.variants[0].properties.includes("Шанс крит. попадания: 9%"));
@@ -203,9 +203,9 @@ assert.ok(profaneVariant.properties.includes("Расход ресурсов пр
 assert.ok(profaneVariant.mods.length===1 && profaneVariant.mods[0].includes("со временем накладывает Разложение"));
 const decaySupport=model.points.get("support-gem-changes:029");
 assert.equal(decaySupport.text,"Добавлен новый камень поддержки.");
-assert.equal(getPatchRowLead(decaySupport,model),null);
+assert.match(getPatchRowLead(decaySupport,model),/накладывающие Разложение/u);
 assert.ok(!decaySupport.plainTerms.includes("Decay"));
-assert.equal(model.tokens(decaySupport.name,decaySupport.id,true)[0].id,model.termFor("Decay").id);
+assert.ok(model.tokens(decaySupport.name,decaySupport.id,true).some(token=>model.termCards.get(token.id)?.en==='Decay Support'));
 assert.equal(model.termFor("Decay").game.kind,"Отрицательный эффект");
 assert.equal(model.termFor("Decay").game.url,"https://poe2db.tw/ru/Decay#decaybuff");
 assert.equal(model.termFor("Freeze").game.icon,undefined);
@@ -342,7 +342,7 @@ for(const [i,pct] of [[248,25],[249,35]]){
  assert.deepEqual(inline244(i),["Hazard","Chance can Surpass 100%"]);
  assert.match(cur244(i).mods[0],new RegExp(pct+"% превосходящим шансом"));
 }
-assert.equal(cards244(250)[0].title,"Subjugation");
+assert.equal(cards244(250)[0].title,"Подчинение");
 assert.match(cur244(250).mods[0],/2%.*1 000.*50%/);
 assert.match(cur244(250).removedMods[0].text,/Преломляющий распад.*80%/);
 assert.ok(inline244(250).includes("Refractive Dissolution"));
@@ -377,7 +377,7 @@ for(const [offset,kind] of supportKinds224.entries()){
   assert.equal(cards224(i).length,i===228?3:1,row.id);
   assert.equal(Boolean(row.delta.length),kind!=="removed",row.id);
 }
-assert.equal(cards224(224)[0].title,"Pin");
+assert.equal(cards224(224)[0].title,"Пригвождение");
 assert.equal(cards224(224)[0].game.previous.url,"https://poe2db.tw/ru/Pin_I");
 assert.ok(cur224(224).statCardLinks.includes("Pinned"));
 assert.ok(cur224(229).properties.includes("Перезарядка: 1 сек."));
@@ -389,9 +389,9 @@ assert.match(cur224(230).mods[0],/30% увеличение эффекта вос
 assert.deepEqual(inline224(231),["Heavy Stun"]);
 assert.match(cur224(231).mods[0],/15% больше урона чарами на 8 секунд/);
 assert.deepEqual(inline224(233),["Combo"]);
-assert.equal(cards224(234)[0].title,"Pervasive Profanity");
+assert.equal(cards224(234)[0].title,"Повсеместная нечестивость");
 assert.match(cur224(235).mods[0],/40% увеличение скорости снарядов/);
-assert.equal(cards224(236)[0].title,"Phasing");
+assert.equal(cards224(236)[0].title,"Спектральные снаряды");
 assert.match(cur224(236).mods.join(" "),/не сталкиваются с врагами в пределах 6 м/);
 assert.ok(cur224(236).removedMods.some(({text})=>text.includes("пронзить")));
 for(const [i,less,more] of [[238,25,10],[239,30,15]]){
@@ -422,9 +422,9 @@ for(const [offset,kind] of verifiedSupportKinds204.entries()){
 }
 assert.match(cur204(204).mods.join(" "),/8 секунд/);
 assert.match(cur204(205).mods.join(" "),/4 секунд/);
-assert.equal(cards204(205)[0].title,"Tectonic Ground");
+assert.equal(cards204(205)[0].title,"Тектоническая земля");
 assert.deepEqual(inline204(206),["Elemental Penetration"]);
-assert.equal(model.termFor("Elemental Penetration").game.url,"https://poe2db.tw/us/Elemental_Penetration");
+assert.equal(model.termFor("Elemental Penetration").game.url,"https://poe2db.tw/ru/Elemental_Penetration");
 assert.deepEqual(inline204(207),["Detonation Time"]);
 for(const [index,card] of cards204(207).entries()){
   const now=card.game.current;
@@ -448,11 +448,11 @@ for(const i of [214,215]){
   assert.ok(inline204(i).includes("Mysticism"));
 }
 assert.ok(cur204(215).mods.some(mod=>mod.includes("35%")));
-assert.equal(cards204(216)[0].title,"Burst Nova");
+assert.equal(cards204(216)[0].title,"Залп кольцом");
 assert.ok(cur204(216).properties.includes("Перезарядка: 4 сек."));
 assert.match(cur204(217).mods[0],/500 рунического барьера/);
 assert.ok(cur204(217).mods.some(mod=>mod.includes("улучшают 2")));
-assert.equal(cards204(218)[0].title,"Overamplification");
+assert.equal(cards204(218)[0].title,"Переусиление");
 assert.deepEqual(inline204(220),["Perfection Buff"]);
 assert.match(cur204(220).mods.join(" "),/Совершенства: 3.*8% больше/);
 assert.ok(cur204(221).properties.includes("Ранг: 3"));
@@ -500,8 +500,8 @@ for(const [i,roman,magnitude,faster] of [[195,"I",30,20],[196,"II",40,25],[197,"
 assert.deepEqual(inlineSupport184(198),["Impending Doom"]);
 assert.match(currentSupport184(198,"Обречённость").variants[0].mods[0],/при убийстве врага/);
 assert.deepEqual(inlineSupport184(202),["Inhibitor","Inhibitor"]);
-assert.equal(supportCard184(202,"Charge Inhibitor").game.previous.name,"Ингибитор");
-assert.doesNotMatch(currentSupport184(202,"Charge Inhibitor").mods.join(" "),/4%|насыщени/);
+assert.equal(supportCard184(202,"Ингибитор зарядов").game.previous.name,"Ингибитор");
+assert.doesNotMatch(currentSupport184(202,"Ингибитор зарядов").mods.join(" "),/4%|насыщени/);
 assert.deepEqual(inlineSupport184(203),["Shock","Electrocute","Shock"]);
 assert.doesNotMatch(currentSupport184(203,"Возбуждение").mods[0],/поражения током|убийств/);
 
@@ -531,8 +531,8 @@ assert.ok(eonyr164.properties.includes("Перезарядка: нет"));
 assert.ok(eonyr164.properties.every(line=>!line.includes("уровень")));
 assert.match(eonyr164.mods.join(" "),/радиус взрыва равен 2 м.*15%.*не участвует/iu);
 assert.ok(!eonyr164.newMods?.some(value=>value.includes("электризации")));
-assert.equal(currentSupport164(168,"Inferno").url,undefined);
-assert.match(supportCard164(168,"Inferno").game.previous.url,/Eternal_Flame_III/);
+assert.equal(currentSupport164(168,"Пекло").url,undefined);
+assert.match(supportCard164(168,"Пекло").game.previous.url,/Eternal_Flame_III/);
 const fan164=currentSupport164(173,"Раздувшееся пламя");
 for(const v of fan164.variants){
   assert.equal(v.previousProperties["Максимум зарядов перезарядки: 10"],"5");
@@ -545,8 +545,8 @@ const riposte164=currentSupport164(179,"Яростное парирование"
 assert.match(riposte164.mods[0],/поглощают эффект Парирован.*заряд ярости/);
 assert.match(riposte164.mods[1],/не могут накладывать эффект Парирован/);
 assert.doesNotMatch(riposte164.mods.join(" "),/Неустойчивость/);
-assert.match(currentSupport164(180,"Fresh Clip").mods[0],/1%.*8 секунд/);
-assert.match(currentSupport164(181,"Rapid Clip").mods[0],/2%.*4 секунды/);
+assert.match(currentSupport164(180,"Сменный магазин").mods[0],/1%.*8 секунд/);
+assert.match(currentSupport164(181,"Быстрый магазин").mods[0],/2%.*4 секунды/);
 assert.equal(currentSupport164(182,"Из холода в жар").removedMods.length,3);
 const frozen164=currentSupport164(183,"Замёрзший гнев");
 assert.match(frozen164.description,/наносящие удары.*тотемов.*приспешников/);
@@ -757,8 +757,8 @@ assert.deepEqual(tooltip264(274),["Default Attack Damage"]);
 assert.match(current264(274).variants[1].mods[0],/1–20-м уровнях камня усиленного умения.*50–156/);
 assert.deepEqual(tooltip264(275),["Ignite","Shock"]);
 assert.deepEqual(tooltip264(276),["Reload Speed"]);
-assert.equal(cards264(277)[0].title,"Relentless Stun");
-assert.equal(cards264(281)[0].title,"Acute Affliction");
+assert.equal(cards264(277)[0].title,"Беспрестанное оглушение");
+assert.equal(cards264(281)[0].title,"Острый недуг");
 assert.ok(tooltip264(278).includes("Heavy Stun"));
 assert.deepEqual(tooltip264(279),["Critical Damage Bonus"]);
 assert.deepEqual(tooltip264(280),["Damaging Ailments"]);
@@ -803,7 +803,7 @@ assert.deepEqual(tooltip284(287),["Empower"]);
 assert.match(current284(287).mods[0],/25% шансом/);
 assert.ok(current284(288).properties.includes("Множитель расхода ресурсов: 150%"));
 assert.equal(current284(289).mods.filter(stat=>stat.includes("за последние 8 секунд")).length,2);
-assert.equal(cards284(290)[0].title,"Seismic Upheaval");
+assert.equal(cards284(290)[0].title,"Сейсмическое возмущение");
 assert.deepEqual(tooltip284(293),["Armour Break"]);
 for(const [n,bounds,old] of [[294,"10–200",4],[295,"15–300",6]]) {
  const card=current284(n);

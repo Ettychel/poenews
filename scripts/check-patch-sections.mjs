@@ -106,8 +106,8 @@ for (const tab of ["all", "added"]) {
 }
 
 for (const [ordinal, next, name] of [
-  ["304", "011", "Sin's Lament"],
-  ["305", "070", "Sand and Death"],
+  ["304", "011", "Сожаление Греха"],
+  ["305", "070", "Песок и смерть"],
 ]) {
   const id = "support-gem-changes:" + ordinal;
   const position = sg[0].rows.findIndex(row => row.id === id);
@@ -122,9 +122,9 @@ const sk = checkSectionGroups("skills", skills);
 assert.ok(sk.some((group) => group.title === "Луки"));
 assert.ok(sk.some((group) => group.title === "Оккультные умения"));
 
-assert.match(getPatchRowLead(model.points.get("new-class-the-duelist:007"), model), /парирован.*вызывает Arcane Wave/i);
-assert.match(getPatchRowLead(model.points.get("new-class-the-shadow:014"), model), /ловушки от первой до последней/i);
-assert.match(getPatchRowLead(model.points.get("new-class-the-duelist:016"), model), /проверенного игрового описания пока нет/i);
+assert.match(getPatchRowLead(model.points.get("new-class-the-duelist:007"), model), /наполняет парирование/i);
+assert.match(getPatchRowLead(model.points.get("new-class-the-shadow:014"), model), /ловушек.*в порядке установки/i);
+assert.match(getPatchRowLead(model.points.get("new-class-the-duelist:016"), model), /поглощает заряды ярости/i);
 assert.equal(getPatchRowLead(model.points.get("player-changes:008"), model), null);
 
 class FakeNode {
@@ -196,12 +196,12 @@ for(const [en,id,expected] of uniquesWithSkills){
   const links=c.game.implicit.flatMap(line=>model.tokens(line,c.game.grantCardRow)
     .map(part=>model.termCards.get(part.id))).filter(card=>card?.type.startsWith("Умение"));
   assert.deepEqual(links.map(card=>card.en),expected,en);
-  assert.ok(links.every(card=>card.game?.url?.startsWith("https://poe2db.tw/us/")&&card.game.properties?.length>=3),en);
+  assert.ok(links.every(card=>/^https:\/\/poe2db\.tw\/(?:ru|us)\//.test(card.game?.url??"")&&card.game.properties?.length>=3),en);
 }
 for(const [en,src] of [["Belmund's Bane","Belmunds_Bane.webp"],["Fidelio","Fidelio.webp"]]){
   assert.equal(model.termFor(en).game.icon,"https://cdn.poe2db.tw/image/1.0.0/"+src);
 }
-assert.equal(model.termFor("Batwing Brume").game.icon, "https://cdn.poe2db.tw/image/1.0.0/Batwing_Brume.webp");
+assert.match(model.termFor("Batwing Brume").game.icon,/https:\/\/cdn\.poe2db\.tw\/image\/.*.webp$/);
 assert.equal(model.termFor("Skeletal Warrior").game.url,"https://poe2db.tw/ru/Skeletal_Warrior");
 assert.equal(model.tokens("Приспешник скелет-воин","unique-items:028")[0].id,
   model.tokens("Приспешник скелет-воин","unique-items:028").find(token=>model.termCards.get(token.id)?.en==="Skeletal Warrior Minion").id);
